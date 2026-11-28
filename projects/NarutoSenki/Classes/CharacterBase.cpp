@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CharacterBase.h"
 #include "Core/Provider.hpp"
 #include "HudLayer.h"
@@ -987,7 +988,14 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 			if (key == "f")
 			{
 				auto frame = getSpriteFrame(keyValue);
-				spriteFrames.pushBack(frame);
+				if (frame)
+				{
+				        spriteFrames.pushBack(frame);
+				}
+				else
+				{
+				        CCLOG("createAnimation: missing sprite frame: %s", keyValue.c_str());
+				}
 			}
 			else
 			{
@@ -2966,7 +2974,7 @@ void CharacterBase::removeAllClones()
 	{
 		if (c->getMaster() == this)
 		{
-			std::erase(unitArray, c);
+			unitArray.erase(std::remove(unitArray.begin(), unitArray.end(), c), unitArray.end());
 		}
 	}
 }

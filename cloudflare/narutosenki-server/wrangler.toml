@@ -5,6 +5,11 @@ compatibility_date = "2026-11-29"
 [observability]
 enabled = true
 
+[[d1_databases]]
+binding = "DB"
+database_name = "narutosenki-accounts"
+database_id = "3295cb94-cb53-4490-a1ab-288d15cee587"
+
 [[durable_objects.bindings]]
 name = "MATCH_ROOM"
 class_name = "MatchRoom"

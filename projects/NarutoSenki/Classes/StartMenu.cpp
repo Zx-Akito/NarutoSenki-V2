@@ -518,19 +518,32 @@ void StartMenu::onProfileBtn(Ref *sender)
 
 	const std::string user = trimmedUserDefaultString("ns_account_username");
 	const std::string id = trimmedUserDefaultString("ns_account_game_id");
-	const std::string pt = trimmedUserDefaultString("ns_account_point");
-	const std::string cn = trimmedUserDefaultString("ns_account_coin");
-	const std::string gr = trimmedUserDefaultString("ns_account_group_id");
+	const std::string pwr = trimmedUserDefaultString("ns_account_coin");
+	const std::string pts = trimmedUserDefaultString("ns_account_point");
+	const std::string group = trimmedUserDefaultString("ns_account_group_id");
 
-	char infoBuf[512];
-	std::snprintf(infoBuf, sizeof(infoBuf),
-		"ID: %s\nUser: %s\nPoints: %s\nCoins: %s\nGroup: %s", id.c_str(), user.c_str(), pt.c_str(), cn.c_str(),
-		gr.c_str());
-	auto *info = CCLabelTTF::create(infoBuf, FONT_NAME, 11);
-	info->setHorizontalAlignment(kCCTextAlignmentLeft);
-	info->setAnchorPoint(Vec2(0.5f, 0.5f));
-	info->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 8));
-	profileLayer->addChild(info, 2);
+	const float cx = winSize.width / 2;
+	const float cy = winSize.height / 2;
+
+	// profile_bg.png already contains the parchment, field bars and stat artwork.
+	// Place only the account values over their matching fields.
+	auto addProfileValue = [this](const std::string &value, const Vec2 &position, float fontSize, const ccColor3B &color) {
+		if (value.empty()) return;
+		auto *label = CCLabelTTF::create(value.c_str(), FONT_NAME, fontSize);
+		label->setColor(color);
+		label->setAnchorPoint(Vec2(0.5f, 0.5f));
+		label->setPosition(position);
+		profileLayer->addChild(label, 2);
+	};
+
+	const ccColor3B darkText = ccc3(35, 35, 35);
+	const std::string displayId = id.size() > 12 ? id.substr(0, 12) : id;
+	addProfileValue(user, Vec2(cx + 55, cy + 43), 11, darkText);
+	if (group != "0") addProfileValue(group, Vec2(cx + 55, cy + 19), 10, darkText);
+	addProfileValue(displayId, Vec2(cx - 25, cy - 11), 8, darkText);
+	addProfileValue("ONLINE", Vec2(cx + 62, cy - 11), 10, ccc3(20, 190, 25));
+	addProfileValue(pwr.empty() ? "0" : pwr, Vec2(cx - 22, cy - 48), 10, darkText);
+	addProfileValue(pts.empty() ? "0" : pts, Vec2(cx + 61, cy - 48), 10, darkText);
 
 	auto *closeBtn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("profile_closeBtn.png"),
 		Sprite::createWithSpriteFrameName("profile_closeBtn.png"), this, menu_selector(StartMenu::onProfileLayerClose));

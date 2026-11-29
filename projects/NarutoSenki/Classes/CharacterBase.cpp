@@ -5157,6 +5157,12 @@ bool CharacterBase::findEnemy2(Role role)
 {
 	if (role == Role::Hero)
 	{
+		// In 1 VS 1 training there are no friendly lane units to lead the
+		// opponent toward the player. Search the full lane so the bot can
+		// acquire the opposing hero from its spawn point.
+		if (getGameMode() == GameMode::OneVsOne)
+			return findEnemy(Role::Hero, 0x7fffffff);
+
 		return findEnemy2By(getGameLayer()->_CharacterArray);
 	}
 	else if (role == Role::Flog)

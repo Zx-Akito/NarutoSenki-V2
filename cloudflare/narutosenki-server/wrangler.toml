@@ -1,4 +1,4 @@
-name = "narutosenki-server"
+name = "narutosenki-v2"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
 

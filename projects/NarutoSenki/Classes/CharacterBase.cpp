@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CharacterBase.h"
 #include "Core/Provider.hpp"
 #include "HudLayer.h"
@@ -9,6 +10,24 @@
 
 CharacterBase::CharacterBase()
 {
+    idleArray = nullptr;
+    walkArray = nullptr;
+    hurtArray = nullptr;
+    airHurtArray = nullptr;
+    knockDownArray = nullptr;
+    floatArray = nullptr;
+    deadArray = nullptr;
+    nattackArray = nullptr;
+    skill1Array = nullptr;
+    skill2Array = nullptr;
+    skill3Array = nullptr;
+    skill4Array = nullptr;
+    skill5Array = nullptr;
+    skillSPC1Array = nullptr;
+    skillSPC2Array = nullptr;
+    skillSPC3Array = nullptr;
+    skillSPC4Array = nullptr;
+    skillSPC5Array = nullptr;
 	_state = State::WALK;
 
 	_idleAction = nullptr;
@@ -968,6 +987,9 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 	if (ationArray == nullptr || ationArray->count() == 0)
 		return nullptr;
 
+        if (fps == 0)
+                return nullptr;
+
 	Vector<SpriteFrame *> spriteFrames;
 	Vector<FiniteTimeAction *> list;
 	Animation *tempAnimation;
@@ -987,14 +1009,24 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 			if (key == "f")
 			{
 				auto frame = getSpriteFrame(keyValue);
-				spriteFrames.pushBack(frame);
+				if (frame)
+				{
+				        spriteFrames.pushBack(frame);
+				}
+				else
+				{
+				        CCLOG("createAnimation: missing sprite frame: %s", keyValue.c_str());
+				}
 			}
 			else
 			{
-				tempAnimation = Animation::createWithSpriteFrames(spriteFrames, 1.0f / fps);
-				tempAction = Animate::create(tempAnimation);
-
-				list.pushBack(tempAction);
+				if (!spriteFrames.empty())
+				{
+				        tempAnimation = Animation::createWithSpriteFrames(spriteFrames, 1.0f / fps);
+				        tempAction = Animate::create(tempAnimation);
+				        if (tempAction)
+				                list.pushBack(tempAction);
+				}
 				if (key == "setAttackBox")
 				{
 					auto call = CallFunc::create(std::bind(&CharacterBase::setAttackBox, this, keyValue));
@@ -1119,9 +1151,12 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				}
 				else if (key == "setShadow")
 				{
-					auto frame = spriteFrames.at(spriteFrames.size() - 1);
-					auto call = CallFunc::create(std::bind(&CharacterBase::setShadow, this, frame));
-					list.pushBack(call);
+					if (!spriteFrames.empty())
+					{
+					        auto frame = spriteFrames.back();
+					        auto call = CallFunc::create(std::bind(&CharacterBase::setShadow, this, frame));
+					        list.pushBack(call);
+					}
 				}
 				else if (key == "setTransform")
 				{
@@ -1156,20 +1191,26 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 		list.pushBack(tempAction);
 	}
 
-	if (isLoop)
-	{
-		seq = RepeatForever::create(Sequence::create(list));
-	}
-	else
-	{
-		if (isReturnToIdle)
-		{
-			auto call = CallFunc::create(std::bind(&CharacterBase::idle, this));
-			list.pushBack(call);
-		}
+        if (isLoop)
+        {
+                if (list.empty())
+                        return nullptr;
 
-		seq = Sequence::create(list);
-	}
+                seq = RepeatForever::create(Sequence::create(list));
+        }
+        else
+        {
+                if (isReturnToIdle)
+                {
+                        auto call = CallFunc::create(std::bind(&CharacterBase::idle, this));
+                        list.pushBack(call);
+                }
+
+                if (list.empty())
+                        return nullptr;
+
+                seq = Sequence::create(list);
+        }
 
 	return seq;
 }
@@ -2966,7 +3007,7 @@ void CharacterBase::removeAllClones()
 	{
 		if (c->getMaster() == this)
 		{
-			std::erase(unitArray, c);
+			unitArray.erase(std::remove(unitArray.begin(), unitArray.end(), c), unitArray.end());
 		}
 	}
 }

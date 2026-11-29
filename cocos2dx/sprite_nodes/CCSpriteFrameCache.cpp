@@ -360,21 +360,59 @@ void CCSpriteFrameCache::removeSpriteFramesFromFile(const char *plist)
     std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(plist);
     CCDictionary *dict = CCDictionary::createWithContentsOfFileThreadSafe(fullPath.c_str());
 
-    removeSpriteFramesFromDictionary((CCDictionary *)dict);
+    if (dict)
+    {
+        removeSpriteFramesFromDictionary(dict);
+    }
+    else
+    {
+        CCLOG("CCSpriteFrameCache: Unable to load plist for removal: %s", fullPath.c_str());
+    }
 
-    // remove it from the cache
     set<string>::iterator ret = m_pLoadedFileNames->find(plist);
     if (ret != m_pLoadedFileNames->end())
     {
         m_pLoadedFileNames->erase(ret);
     }
 
-    dict->release();
+    if (dict)
+    {
+        dict->release();
+    }
 }
 
 void CCSpriteFrameCache::removeSpriteFramesFromDictionary(CCDictionary *dictionary)
 {
+    CCLOG("SPRITE_CACHE_DIAG: remove dictionary=%p cache=%p aliases=%p loaded=%p",
+          dictionary, m_pSpriteFrames, m_pSpriteFramesAliases, m_pLoadedFileNames);
+
+    if (!dictionary)
+    {
+        CCLOG("SPRITE_CACHE_DIAG: null plist dictionary");
+        return;
+    }
+
+    if (!m_pSpriteFrames)
+    {
+        CCLOG("SPRITE_CACHE_DIAG: null sprite-frame cache; aborting removal");
+        return;
+    }
+
+    if (!m_pLoadedFileNames)
+    {
+        CCLOG("SPRITE_CACHE_DIAG: null loaded-file set");
+        return;
+    }
+
     CCDictionary *framesDict = (CCDictionary *)dictionary->objectForKey("frames");
+    if (!framesDict)
+    {
+        CCLOG("SPRITE_CACHE_DIAG: plist has no frames dictionary");
+        return;
+    }
+
+    CCLOG("SPRITE_CACHE_DIAG: frames=%p", framesDict);
+
     CCArray *keysToRemove = CCArray::create();
 
     CCDictElement *pElement = NULL;

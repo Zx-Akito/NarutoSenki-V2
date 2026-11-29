@@ -23,6 +23,11 @@ function safeNickname(value) {
   return s.slice(0, 32) || "Player";
 }
 
+function safeHero(value) {
+  const hero = String(value ?? "").replace(/[\\u0000-\\u001f\\u007f"]/g, "").trim();
+  return hero.slice(0, 48);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -117,6 +122,67 @@ export class MatchRoom extends DurableObject {
         ws.serializeAttachment(session);
         return;
 
+      case "select_update":
+      case "select_lock": {
+        if (!session.matchId) return;
+        const hero = safeHero(message.hero);
+        if (!hero) return;
+
+        session.hero = hero;
+        if (message.type === "select_lock") session.locked = true;
+        ws.serializeAttachment(session);
+
+        const peerEntry = [...this.sessions.entries()].find(([peer, peerSession]) =>
+          peer !== ws &&
+          peerSession?.matchId === session.matchId &&
+          peer.readyState === WebSocket.OPEN
+        );
+        if (!peerEntry) return;
+
+        const [peer, peerSession] = peerEntry;
+        send(peer, { type: message.type, hero });
+
+        if (message.type === "select_lock" && session.locked && peerSession.locked &&
+            !session.matchStarted && !peerSession.matchStarted) {
+          session.matchStarted = true;
+          peerSession.matchStarted = true;
+          ws.serializeAttachment(session);
+          peer.serializeAttachment(peerSession);
+
+          const seed = Math.floor(Math.random() * 2147483646) + 1;
+          const base = {
+            type: "match_start",
+            matchId: session.matchId,
+            delayMs: 1500,
+            mapId: 1,
+            seed,
+            opponentIsBot: false,
+          };
+
+          send(ws, {
+            ...base,
+            team: session.forcedTeam ?? 0,
+            yourHero: session.hero,
+            enemyHero: peerSession.hero,
+            yourTeamCsv: session.hero,
+            enemyTeamCsv: peerSession.hero,
+            yourNickname: session.nickname,
+            enemyNickname: peerSession.nickname,
+          });
+          send(peer, {
+            ...base,
+            team: peerSession.forcedTeam ?? 1,
+            yourHero: peerSession.hero,
+            enemyHero: session.hero,
+            yourTeamCsv: peerSession.hero,
+            enemyTeamCsv: session.hero,
+            yourNickname: peerSession.nickname,
+            enemyNickname: session.nickname,
+          });
+        }
+        return;
+      }
+
       case "latency_ping":
         send(ws, { type: "latency_pong", seq: message.seq ?? 1 });
         return;
@@ -162,8 +228,16 @@ export class MatchRoom extends DurableObject {
     // player A gets the Konoha side, player B gets the opposing side.
     sa.matchId = matchId;
     sa.queued = false;
+    sa.forcedTeam = 0;
+    sa.hero = null;
+    sa.locked = false;
+    sa.matchStarted = false;
     sb.matchId = matchId;
     sb.queued = false;
+    sb.forcedTeam = 1;
+    sb.hero = null;
+    sb.locked = false;
+    sb.matchStarted = false;
     a.serializeAttachment(sa);
     b.serializeAttachment(sb);
 

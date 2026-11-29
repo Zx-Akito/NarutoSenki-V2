@@ -250,6 +250,11 @@ void CCSpriteFrameCache::addSpriteFramesWithFile(const char *pszPlist)
     {
         std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(pszPlist);
         CCDictionary *dict = CCDictionary::createWithContentsOfFileThreadSafe(fullPath.c_str());
+        if (!dict)
+        {
+            CCLOG("CCSpriteFrameCache: Unable to load plist: %s", fullPath.c_str());
+            return;
+        }
 
         string texturePath("");
 

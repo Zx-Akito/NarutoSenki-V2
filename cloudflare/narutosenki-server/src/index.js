@@ -24,7 +24,7 @@ function safeNickname(value) {
 }
 
 function safeHero(value) {
-  const hero = String(value ?? "").replace(/["\\u0000-\\u001f\\u007f]/g, "").trim();
+  const hero = String(value ?? "").replace(/["\u0000-\u001f\u007f]/g, "").trim();
   return hero.slice(0, 48);
 }
 

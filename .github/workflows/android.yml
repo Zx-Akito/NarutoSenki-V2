@@ -129,11 +129,17 @@ jobs:
             exit 0
           fi
 
-          APK="$(find projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -1)"
-          if [ -z "$APK" ]; then
-            echo "::error::Built APK was not found."
+          APK="$(find "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+
+          if [ -z "$APK" ] || [ ! -f "$APK" ] || [ ! -r "$APK" ]; then
+            echo "::error::Built APK was not found or is not readable."
+            echo "APK output directory:"
+            ls -la "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" || true
             exit 1
           fi
+
+          echo "Sending APK: $APK"
+          ls -lh "$APK"
 
           export CAPTION="$(python3 - <<'PY'
           import html, os

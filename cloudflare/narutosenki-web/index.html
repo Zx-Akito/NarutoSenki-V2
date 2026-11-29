@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NarutoSenki Online</title>
+<meta name="description" content="NarutoSenki Online account portal">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="bg"></div>
+<header class="nav">
+  <a class="brand" href="./">NARUTO<span>SENKI</span></a>
+  <nav><a href="./">Home</a><a href="#download">Download</a><a href="#account">Account</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div class="badge">ONLINE MULTIPLAYER</div>
+  <h1>Enter the <span>Battle</span></h1>
+  <p>Create your NarutoSenki account here, then use the same username and password in the game.</p>
+  <div class="actions"><a class="button primary" href="#account">Create account</a><a class="button" href="#download">Game info</a></div>
+</section>
+<section id="account" class="card account">
+  <div class="tabs"><button class="tab active" data-mode="register">REGISTER</button><button class="tab" data-mode="login">LOGIN</button></div>
+  <form id="accountForm">
+    <label>Username<input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required placeholder="your_username"></label>
+    <label>Password<input id="password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"></label>
+    <button class="button primary full" id="submit" type="submit">Create account</button>
+  </form>
+  <p id="status" class="status"></p>
+  <div id="accountBox" hidden><strong id="welcome"></strong><p>You are logged in. This account can be used by the game.</p><button id="logout" class="button">Log out</button></div>
+</section>
+<section id="download" class="info"><h2>NarutoSenki Online</h2><p>One account for the website and multiplayer game. Your password is hashed before it is stored by the server.</p></section>
+</main>
+<footer>© NarutoSenki Online</footer>
+<script src="./app.js"></script>
+</body>
+</html>

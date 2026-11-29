@@ -10,6 +10,9 @@ public:
 	Menu *pauseMenu = nullptr;
 	Menu *soundMenu = nullptr;
 	Menu *preMenu = nullptr;
+	Menu *graphicsMenu = nullptr;
+	MenuItemFont *graphicsQualityItem = nullptr;
+	MenuItemFont *graphicsShadowsItem = nullptr;
 	Layer *exitLayer = nullptr;
 	MenuItem *bgm_btn = nullptr;
 	MenuItem *voice_btn = nullptr;
@@ -25,4 +28,7 @@ private:
 	void onBGM(Ref *sender);
 	void onPreload(Ref *sender);
 	void onVoice(Ref *sender);
+	void onGraphicsQuality(Ref *sender);
+	void onGraphicsShadows(Ref *sender);
+	void updateGraphicsLabels();
 };

@@ -1617,6 +1617,9 @@ void CharacterBase::setCharFlip()
 
 void CharacterBase::setShadow(SpriteFrame *frame)
 {
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true))
+		return;
+
 	auto charN = Sprite::createWithSpriteFrame(frame);
 	charN->setVisible(false);
 	if (isKonohaGroup())

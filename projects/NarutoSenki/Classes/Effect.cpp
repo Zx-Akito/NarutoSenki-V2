@@ -15,6 +15,10 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 
 	auto runAnim = [&](const string &prefix, size_t frameCount, uint8_t fps, bool isLoop)
 	{
+		const int quality = UserDefault::sharedUserDefault()->getIntegerForKey("graphicsQuality", 1);
+		if (quality <= 0)
+			fps = (uint8_t)MAX(6, (int)fps * 3 / 4);
+		setOpacity((GLubyte)(quality <= 0 ? 190 : (quality >= 2 ? 255 : 225)));
 		runAction(createEffectAnimation(prefix, frameCount, fps, isLoop));
 	};
 

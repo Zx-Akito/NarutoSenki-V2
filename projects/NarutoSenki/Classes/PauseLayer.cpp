@@ -92,6 +92,16 @@ bool PauseLayer::init(RenderTexture *snapshoot, bool overlayLiveBackdrop)
 	preMenu->setPosition(Vec2(pauseMenu->getPositionX(), preMenu->getPositionY() - 84));
 	addChild(preMenu, 4);
 
+
+	// Graphics preferences are local-only and never affect multiplayer packets.
+	graphicsQualityItem = MenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsQuality));
+	graphicsShadowsItem = MenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsShadows));
+	updateGraphicsLabels();
+	graphicsMenu = Menu::create(graphicsQualityItem, graphicsShadowsItem, nullptr);
+	graphicsMenu->alignItemsVerticallyWithPadding(8);
+	graphicsMenu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 150));
+	addChild(graphicsMenu, 4);
+
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isBGM") == false)
 	{
 		bgm_btn->selected();
@@ -161,6 +171,35 @@ void PauseLayer::onPreload(Ref *sender)
 		UserDefault::sharedUserDefault()->setBoolForKey("isPreload", true);
 		pre_btn->unselected();
 	}
+}
+
+
+void PauseLayer::updateGraphicsLabels()
+{
+	const int quality = UserDefault::sharedUserDefault()->getIntegerForKey("graphicsQuality", 1);
+	const bool shadows = UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true);
+	const char *qualityName = quality <= 0 ? "Low" : (quality >= 2 ? "High" : "Medium");
+	if (graphicsQualityItem)
+		graphicsQualityItem->setString(std::string("Graphics: ") + qualityName);
+	if (graphicsShadowsItem)
+		graphicsShadowsItem->setString(shadows ? "Afterimages: ON" : "Afterimages: OFF");
+}
+
+void PauseLayer::onGraphicsQuality(Ref *)
+{
+	UserDefault *settings = UserDefault::sharedUserDefault();
+	const int current = settings->getIntegerForKey("graphicsQuality", 1);
+	settings->setIntegerForKey("graphicsQuality", (current + 1) % 3);
+	settings->flush();
+	updateGraphicsLabels();
+}
+
+void PauseLayer::onGraphicsShadows(Ref *)
+{
+	UserDefault *settings = UserDefault::sharedUserDefault();
+	settings->setBoolForKey("graphicsShadows", !settings->getBoolForKey("graphicsShadows", true));
+	settings->flush();
+	updateGraphicsLabels();
 }
 
 void PauseLayer::onResume(Ref *sender)

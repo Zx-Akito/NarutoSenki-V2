@@ -158,6 +158,19 @@ jobs:
           PY
           )"
 
+          APK_SIZE=$(stat -c%s "$APK")
+          if [ "$APK_SIZE" -gt 52428800 ]; then
+            APK_MB=$(( (APK_SIZE + 1048575) / 1048576 ))
+            echo "APK is ${APK_MB} MiB, above Telegram Bot API 50 MiB limit."
+            CAPTION="${CAPTION}\n\n<b>APK:</b> ${APK_MB} MiB\n<b>Telegram:</b> APK exceeds the 50 MiB Bot API limit. APK remains available as the Actions artifact."
+            curl --fail-with-body --silent --show-error \
+              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${CAPTION}" \
+              -d "parse_mode=HTML"
+            exit 0
+          fi
+
           curl --fail-with-body --silent --show-error \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
             -F "chat_id=${TELEGRAM_CHAT_ID}" \

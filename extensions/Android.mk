@@ -5,6 +5,9 @@ LOCAL_MODULE    := cocos_extension_static
 
 LOCAL_MODULE_FILENAME := libextension
 
+LOCAL_C_INCLUDES += $(LOCAL_PATH)/../cocos2dx/platform/third_party/android/prebuilt/libcurl/include
+LOCAL_STATIC_LIBRARIES += cocos_curl_static
+
 LOCAL_SRC_FILES := \
 network/HttpClient.cpp \
 GUI/CCControlExtension/CCControl.cpp \
@@ -82,4 +85,5 @@ LOCAL_CFLAGS := -fexceptions
 include $(BUILD_STATIC_LIBRARY)
 
 $(call import-module,cocos2dx)
+$(call import-module,platform/third_party/android/prebuilt/libcurl)
 $(call import-module,CocosDenshion/android)

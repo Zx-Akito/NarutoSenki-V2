@@ -3385,7 +3385,7 @@ void CharacterBase::removeAllClones()
 	{
 		if (c->getMaster() == this)
 		{
-			std::erase(unitArray, c);
+			ns_erase(unitArray, c);
 		}
 	}
 }

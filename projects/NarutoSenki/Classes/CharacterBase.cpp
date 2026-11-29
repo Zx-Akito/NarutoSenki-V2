@@ -1366,6 +1366,9 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 	if (ationArray == nullptr || ationArray->count() == 0)
 		return nullptr;
 
+	if (fps == 0)
+		return nullptr;
+
 	Vector<SpriteFrame *> spriteFrames;
 	Vector<FiniteTimeAction *> list;
 	Animation *tempAnimation;

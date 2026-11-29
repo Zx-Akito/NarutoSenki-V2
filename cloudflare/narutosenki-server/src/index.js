@@ -116,7 +116,7 @@ function authToken(request) {
 }
 
 function publicAccount(row) {
-  return { id: row.id, username: row.username, created_at: row.created_at };
+  return { id: row.id, username: row.username, created_at: row.created_at, group_id: row.group_id ?? "0", pwr: row.pwr ?? 0, pts: row.pts ?? 0, coins: row.coins ?? 0 };
 }
 
 function send(ws, value) {
@@ -198,7 +198,7 @@ export default {
       }
 
       const account = await env.DB.prepare(
-        "SELECT id, username, password_hash, created_at FROM accounts WHERE username = ?1 LIMIT 1"
+        "SELECT id, username, password_hash, created_at, group_id, pwr, pts, coins FROM accounts WHERE username = ?1 LIMIT 1"
       ).bind(username).first();
 
       if (!account || !(await verifyPassword(password, account.password_hash))) {
@@ -226,7 +226,7 @@ export default {
       if (!token) return json({ ok: false, error: "Not authenticated." }, 401);
 
       const row = await env.DB.prepare(
-        "SELECT a.id, a.username, a.created_at, s.expires_at FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ?1 LIMIT 1"
+        "SELECT a.id, a.username, a.created_at, a.group_id, a.pwr, a.pts, a.coins, s.expires_at FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ?1 LIMIT 1"
       ).bind(token).first();
 
       if (!row || new Date(row.expires_at).getTime() <= Date.now()) {

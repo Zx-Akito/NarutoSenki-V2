@@ -1,92 +1,153 @@
-const API="https://narutosenki-v2-fix.mlbbat.workers.dev";
-let mode="register";
-const form=document.getElementById("accountForm");
-const statusEl=document.getElementById("status");
-const submit=document.getElementById("submit");
+const API = "https://narutosenki-v2-fix.mlbbat.workers.dev";
+const TOKEN_KEY = "narutosenki_token";
+let mode = "login";
+let currentAccount = null;
 
-document.querySelectorAll(".tab").forEach((button)=>{
-  button.addEventListener("click",()=>{
-    mode=button.dataset.mode;
-    document.querySelectorAll(".tab").forEach((tab)=>tab.classList.toggle("active",tab===button));
-    submit.textContent=mode==="register"?"Create account":"Log in";
-    document.getElementById("password").autocomplete=mode==="register"?"new-password":"current-password";
-    setStatus("");
-  });
-});
+const modal = document.getElementById("authModal");
+const form = document.getElementById("accountForm");
+const statusEl = document.getElementById("status");
+const submit = document.getElementById("submit");
+const authView = document.getElementById("authView");
+const profileView = document.getElementById("profileView");
 
-function setStatus(message,ok=false){
-  statusEl.textContent=message;
-  statusEl.className="status"+(ok?" ok":" err");
+function setStatus(message, ok = false) {
+  statusEl.textContent = message;
+  statusEl.className = "status" + (ok ? " ok" : "");
 }
 
-form.addEventListener("submit",async(event)=>{
-  event.preventDefault();
-  setStatus("Please wait…");
-  submit.disabled=true;
+function setMode(nextMode) {
+  mode = nextMode;
+  document.querySelectorAll(".auth-tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.mode === mode);
+  });
+  submit.innerHTML = mode === "register" ? "CREATE ACCOUNT <span>↗</span>" : "LOGIN <span>↗</span>";
+  document.getElementById("password").autocomplete = mode === "register" ? "new-password" : "current-password";
+  setStatus("");
+}
 
-  const body={
-    username:document.getElementById("username").value.trim(),
-    password:document.getElementById("password").value
+function openModal() {
+  modal.hidden = false;
+  document.body.classList.add("modal-open");
+  if (currentAccount) showProfile(currentAccount);
+  else {
+    authView.hidden = false;
+    profileView.hidden = true;
+    setMode("login");
+    setTimeout(() => document.getElementById("username").focus(), 30);
+  }
+}
+
+function closeModal() {
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
+document.querySelectorAll("[data-open-account]").forEach((button) => button.addEventListener("click", openModal));
+document.getElementById("accountOpen").addEventListener("click", openModal);
+document.getElementById("modalClose").addEventListener("click", closeModal);
+document.querySelectorAll("[data-close-modal]").forEach((el) => el.addEventListener("click", closeModal));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !modal.hidden) closeModal();
+});
+document.querySelectorAll(".auth-tab").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#090909" : "#f4f1e8";
+});
+
+function displayValue(value, fallback = "0") {
+  return value === undefined || value === null || value === "" ? fallback : String(value);
+}
+
+function showProfile(account) {
+  if (!account || typeof account !== "object") return;
+  currentAccount = account;
+  authView.hidden = true;
+  profileView.hidden = false;
+  document.getElementById("welcome").textContent = displayValue(account.username, "PLAYER").toUpperCase();
+  document.getElementById("profileName").textContent = displayValue(account.username, "—");
+  document.getElementById("profileGroup").textContent = displayValue(account.group_id ?? account.groupId);
+  document.getElementById("profileId").textContent = displayValue(account.id, "—");
+  document.getElementById("profilePwr").textContent = displayValue(account.pwr ?? account.power);
+  document.getElementById("profilePts").textContent = displayValue(account.pts ?? account.point);
+  document.getElementById("profileCoins").textContent = displayValue(account.coins ?? account.coin);
+  document.getElementById("accountOpen").textContent = account.username.toUpperCase();
+}
+
+function clearProfile() {
+  currentAccount = null;
+  localStorage.removeItem(TOKEN_KEY);
+  authView.hidden = false;
+  profileView.hidden = true;
+  document.getElementById("accountOpen").textContent = "LOGIN / REGISTER";
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "content-type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.ok) throw new Error(data.error || "Request failed. Please try again.");
+  return data;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submit.disabled = true;
+  setStatus(mode === "register" ? "Creating your account…" : "Signing in…");
+  const body = {
+    username: document.getElementById("username").value.trim(),
+    password: document.getElementById("password").value,
   };
 
-  try{
-    const response=await fetch(API+"/api/"+mode,{
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify(body)
+  try {
+    const data = await apiRequest("/api/" + mode, {
+      method: "POST",
+      body: JSON.stringify(body),
     });
-    const data=await response.json();
 
-    if(!response.ok||!data.ok) throw new Error(data.error||"Request failed");
-
-    if(mode==="login"){
-      localStorage.setItem("narutosenki_token",data.token);
-      showAccount(data.account);
-      setStatus("Login successful.",true);
-    }else{
-      setStatus("Account created. You can now log in from the game.",true);
-      document.querySelector('[data-mode="login"]').click();
+    if (mode === "register") {
+      setMode("login");
+      document.getElementById("password").value = "";
+      setStatus("Account created. Sign in with your new account.", true);
+      return;
     }
-  }catch(error){
-    setStatus(error.message||"Could not connect to server.");
-  }finally{
-    submit.disabled=false;
+
+    localStorage.setItem(TOKEN_KEY, data.token);
+    showProfile(data.account);
+    setStatus("");
+  } catch (error) {
+    setStatus(error.message || "Unable to connect to the account server.");
+  } finally {
+    submit.disabled = false;
   }
 });
 
-async function checkSession(){
-  const token=localStorage.getItem("narutosenki_token");
-  if(!token)return;
-
-  try{
-    const response=await fetch(API+"/api/me",{
-      headers:{authorization:"Bearer "+token}
+async function checkSession() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  try {
+    const data = await apiRequest("/api/me", {
+      method: "GET",
+      headers: { authorization: "Bearer " + token },
     });
-    const data=await response.json();
-
-    if(response.ok&&data.ok){
-      showAccount(data.account.username);
-    }else{
-      localStorage.removeItem("narutosenki_token");
-    }
-  }catch{}
+    showProfile(data.account);
+  } catch {
+    clearProfile();
+  }
 }
 
-function showAccount(account){
-  const value=(key,fallback="0")=>account?.[key]===undefined||account?.[key]===null||account?.[key]===""?fallback:String(account[key]);
-  document.getElementById("welcome").textContent="Welcome, "+value("username","");
-  document.getElementById("profileName").textContent=value("username","—");
-  document.getElementById("profileGroup").textContent=value("group_id");
-  document.getElementById("profileId").textContent=value("id","—");
-  document.getElementById("profilePwr").textContent=value("pwr");
-  document.getElementById("profilePts").textContent=value("pts");
-  document.getElementById("profileCoins").textContent=value("coins");
-  document.getElementById("accountBox").hidden=false;
-}
-
-document.getElementById("logout").addEventListener("click",()=>{
-  localStorage.removeItem("narutosenki_token");
-  location.reload();
+document.getElementById("logout").addEventListener("click", () => {
+  clearProfile();
+  document.getElementById("password").value = "";
+  setMode("login");
+  closeModal();
 });
 
 checkSession();

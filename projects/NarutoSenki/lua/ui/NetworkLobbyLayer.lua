@@ -258,7 +258,7 @@ function NetworkLobbyLayer:handleWebSocketEvent(eventName, payload)
             _G.__networkVsBot = extractJsonBoolField(payload, 'opponentIsBot') == true
             self:setStatus('Match found: ' .. tostring(self.matchId or '?'))
             _G.__networkLobbyLayer = nil
-            enterSelectLayer(GameMode.Classic, false, true)
+            enterSelectLayer(GameMode.OneVsOne, false, true)
         elseif messageType == 'opponent_left' then
             self:setStatus('Opponent left')
             self:setWaitSubtitle(0)

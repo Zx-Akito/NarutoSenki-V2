@@ -35,7 +35,7 @@ static std::string loginJsonEscape(const std::string &value)
 
 static bool loginJsonString(const std::string &json, const char *key, std::string *out)
 {
-	const std::string marker = std::string("\\\"") + key + "\\\"";
+	const std::string marker = std::string("\"") + key + "\"";
 	size_t p = json.find(marker);
 	if (p == std::string::npos) return false;
 	p = json.find(':', p + marker.size());
@@ -47,7 +47,7 @@ static bool loginJsonString(const std::string &json, const char *key, std::strin
 	const size_t start = p;
 	while (p < json.size())
 	{
-		if (json[p] == '\\\\' && p + 1 < json.size()) { p += 2; continue; }
+		if (json[p] == '\\' && p + 1 < json.size()) { p += 2; continue; }
 		if (json[p] == '"') { *out = json.substr(start, p - start); return true; }
 		++p;
 	}
@@ -722,8 +722,8 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 	while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
 
 	const std::string url = apiBase + "/api/login";
-	const std::string payload = std::string("{\\"username\\":\\"") + loginJsonEscape(user) +
-		"\\",\\"password\\":\\"" + loginJsonEscape(pw) + "\\"}";
+	const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(user) +
+		"\",\"password\":\"" + loginJsonEscape(pw) + "\\"}";
 	auto *request = new CCHttpRequest();
 	request->setUrl(url.c_str());
 	request->setRequestType(CCHttpRequest::kHttpPost);

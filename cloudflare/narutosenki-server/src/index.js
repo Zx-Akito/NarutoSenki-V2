@@ -72,13 +72,29 @@ async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Arr
 }
 
 async function verifyPassword(password, stored) {
-  const parts = String(stored).split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
-  const iterations = Number(parts[1]);
+  const value = String(stored);
+  let iterations;
+  let saltText;
+  let hashText;
+
+  const parts = value.split("$");
+  if (parts.length === 4 && parts[0] === "pbkdf2_sha256") {
+    iterations = Number(parts[1]);
+    saltText = parts[2];
+    hashText = parts[3];
+  } else if (value.startsWith("pbkdf2_sha256$100000") && value.length === 88) {
+    // Compatibility with accounts created before the missing separators were fixed.
+    iterations = 100000;
+    saltText = value.slice(20, 44);
+    hashText = value.slice(44);
+  } else {
+    return false;
+  }
+
   if (!Number.isInteger(iterations) || iterations < 1) return false;
 
-  const salt = fromBase64(parts[2]);
-  const expected = fromBase64(parts[3]);
+  const salt = fromBase64(saltText);
+  const expected = fromBase64(hashText);
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(password),

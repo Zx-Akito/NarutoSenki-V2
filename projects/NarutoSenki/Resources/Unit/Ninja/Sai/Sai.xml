@@ -79,7 +79,7 @@
 			<p type="attackType">nAttack</p>
 			<p type="attackValue">60</p>
 			<p type="attackRangeX">16</p>
-			<p type="attackRangeY">48</p>
+			<p type="attackRangeY">28</p>
 			<p type="cd">0</p>
 		</data>
 		<frame>
@@ -184,6 +184,7 @@
 		</data>
 		<frame>
 			<e type="setSound">Audio/Effect/ougis.ogg</e>
+			<e type="setCommand">setGainCKR</e>
 			<e type="setCommand">setInvincible</e>
 			<e type="setSound">Audio/Sai/sai_skill3.ogg</e>
 			<e type="setSound">Audio/Effect/ougis.ogg</e>
@@ -204,6 +205,7 @@
 		</data>
 		<frame>
 			<e type="setSound">Audio/Effect/ougis.ogg</e>
+			<e type="setCommand">setGainCKR</e>
 			<e type="setCommand">setInvincible</e>
 			<f>Sai_Skill05_001</f>
 			<e type="setOugis">10</e>
@@ -225,6 +227,7 @@
 			<e type="setCommand">reInvincible</e>
 		</frame>
 	</action>
+
 	<action name="skill06">
 		<frame></frame>
 	</action>
@@ -237,6 +240,7 @@
 	<action name="skill09">
 		<frame></frame>
 	</action>
+
 	<action name="skill10">
 		<data>
 			<p type="attackType">Summon</p>
@@ -263,7 +267,6 @@
 			<p type="cd">0</p>
 		</data>
 		<frame>
-
 			<f>Sai_Skill11_01</f>
 			<f>Sai_Skill11_02</f>
 			<f>Sai_Skill11_03</f>
@@ -291,4 +294,5 @@
 			<e type="setMon">Mouse</e>
 		</frame>
 	</action>
+
 </unit>

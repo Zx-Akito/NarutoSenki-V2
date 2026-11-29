@@ -27,6 +27,7 @@ GUI/CCEditBox/CCEditBoxImplAndroid.cpp \
 CocoStudio/Armature/CCArmature.cpp \
 CCBReader/CCData.cpp \
 CocoStudio/Json/CocoLoader.cpp \
+CocoStudio/Json/DictionaryHelper.cpp \
 CocoStudio/Armature/CCBone.cpp \
 CocoStudio/Armature/animation/CCArmatureAnimation.cpp \
 CocoStudio/Armature/animation/CCProcessBase.cpp \

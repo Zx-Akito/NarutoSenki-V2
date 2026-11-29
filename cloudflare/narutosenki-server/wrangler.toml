@@ -1,4 +1,4 @@
-name = "narutosenki-v2"
+name = "narutosenki-v2-fix"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
 

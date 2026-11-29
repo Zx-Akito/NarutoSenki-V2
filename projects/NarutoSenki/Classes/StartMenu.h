@@ -72,6 +72,7 @@ public:
 	void onProfileBtn(Ref *sender);
 	void onLoginLayerClose(Ref *sender);
 	void onLoginLayerSubmit(Ref *sender);
+	void onLoginHttpResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
 	void onProfileLayerClose(Ref *sender);
 	void onProfileLogout(Ref *sender);
 	void rebuildLoginAccountMenu();
@@ -119,5 +120,6 @@ private:
 	void onExit();
 
 	vector<MenuButton *> _menuArray;
+	bool loginRequestPending;
 	static std::string trimmedUserDefaultString(const char *key);
 };

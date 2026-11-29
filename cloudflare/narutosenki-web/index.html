@@ -28,7 +28,19 @@
     <button class="button primary full" id="submit" type="submit">Create account</button>
   </form>
   <p id="status" class="status"></p>
-  <div id="accountBox" hidden><strong id="welcome"></strong><p>You are logged in. This account can be used by the game.</p><button id="logout" class="button">Log out</button></div>
+  <div id="accountBox" class="account-profile" hidden>
+    <div class="profile-heading"><div><span class="eyebrow">PLAYER PROFILE</span><strong id="welcome"></strong></div><span class="online"><i></i> ONLINE</span></div>
+    <div class="profile-grid">
+      <div class="profile-field"><span>NAME</span><strong id="profileName">—</strong></div>
+      <div class="profile-field"><span>GROUP</span><strong id="profileGroup">0</strong></div>
+      <div class="profile-field wide"><span>ID</span><strong id="profileId">—</strong></div>
+      <div class="stat-field"><span>PWR</span><strong id="profilePwr">0</strong></div>
+      <div class="stat-field"><span>PTS</span><strong id="profilePts">0</strong></div>
+      <div class="stat-field coins"><span>COINS</span><strong id="profileCoins">0</strong></div>
+    </div>
+    <p class="profile-note">Your account details are shared with the game login.</p>
+    <button id="logout" class="button">Log out</button>
+  </div>
 </section>
 <section id="download" class="info"><h2>NarutoSenki Online</h2><p>One account for the website and multiplayer game. Your password is hashed before it is stored by the server.</p></section>
 </main>

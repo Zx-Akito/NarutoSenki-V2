@@ -216,7 +216,8 @@ void BattleRuntimeSystem::onGameStart(GameLayer *layer, bool skipInitFlogs, floa
 		if (hero->isCom())
 		{
 			const char *remoteHeroName = GetNetworkEnemyHeroName();
-			if (!GetNetworkOpponentIsBot() && remoteHeroName && strlen(remoteHeroName) > 0 &&
+			if (GamePlatformWsConnected() && !GetNetworkOpponentIsBot() &&
+				remoteHeroName && strlen(remoteHeroName) > 0 &&
 				hero->getName() == remoteHeroName)
 			{
 				hero->unschedule(schedule_selector(CharacterBase::setAI));

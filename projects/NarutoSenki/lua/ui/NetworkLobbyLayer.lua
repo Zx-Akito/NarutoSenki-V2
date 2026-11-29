@@ -4,7 +4,7 @@
 -- WebSocket: narutosenki-server (`npm run dev`, default PORT=3003). Production: wss://…
 -- Production endpoint is set after the first Cloudflare deployment.
 -- Keep this as the only client-side endpoint that needs changing.
-local NS_NETWORK_WS_URL = 'wss://REPLACE_WITH_YOUR_WORKER.workers.dev/ws'
+local NS_NETWORK_WS_URL = 'wss://narutosenki-v2-fix.mlbbat.workers.dev/ws'
 
 -- utils.save sets global `save` and does not historically return a table; do not bind require() to a local.
 require('utils.save')

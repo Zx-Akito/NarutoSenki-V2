@@ -8,6 +8,15 @@
 #include "MyUtils/CCScrewLayer.h"
 #include "GUI/CCEditBox/CCEditBox.h"
 
+namespace cocos2d
+{
+namespace extension
+{
+class CCHttpClient;
+class CCHttpResponse;
+}
+}
+
 // declare menuButton
 enum class MenuButtonType
 {

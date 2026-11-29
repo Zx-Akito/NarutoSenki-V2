@@ -723,7 +723,7 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 
 	const std::string url = apiBase + "/api/login";
 	const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(user) +
-		"\",\"password\":\"" + loginJsonEscape(pw) + "\\"}";
+		"\",\"password\":\"" + loginJsonEscape(pw) + "\"}";
 	auto *request = new CCHttpRequest();
 	request->setUrl(url.c_str());
 	request->setRequestType(CCHttpRequest::kHttpPost);

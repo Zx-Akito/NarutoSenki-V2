@@ -111,3 +111,50 @@ jobs:
           name: NarutoSenki-V2-debug-apk
           path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Send APK to Telegram group
+        if: success()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          BUILD_BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_MESSAGE: ${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message || 'Manual workflow build' }}
+          WEBSITE_URL: "https://my-angge.x10.mx/"
+        shell: bash
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "::warning::Telegram upload skipped. Add the TELEGRAM_BOT_TOKEN repository secret."
+            exit 0
+          fi
+
+          APK="$(find projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -1)"
+          if [ -z "$APK" ]; then
+            echo "::error::Built APK was not found."
+            exit 1
+          fi
+
+          export CAPTION="$(python3 - <<'PY'
+          import html, os
+          branch = html.escape(os.environ.get("BUILD_BRANCH", "unknown"))
+          message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed"))
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
+          print(
+              "<b> NarutoSenki V2 — APK Build</b>\n\n"
+              "<b>Branch:</b> <code>" + branch + "</code>\n"
+              "<b>Commit by:</b> Astro Renz\n"
+              "<b>Commit message:</b> " + message + "\n"
+              "<b>Commit hash:</b> <code>#" + commit + "</code>\n\n"
+              '<a href="' + website + '">Visit Astro Renz</a>'
+          )
+          PY
+          )"
+
+          curl --fail-with-body --silent --show-error \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "document=@${APK}" \
+            -F "caption=${CAPTION}" \
+            -F "parse_mode=HTML"

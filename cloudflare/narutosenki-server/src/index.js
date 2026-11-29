@@ -12,6 +12,97 @@ function json(value, status = 200) {
   });
 }
 
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+function normalizeUsername(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function validUsername(username) {
+  return /^[a-z0-9_]{3,24}$/.test(username);
+}
+
+function validPassword(password) {
+  return typeof password === "string" && password.length >= 6 && password.length <= 128;
+}
+
+function toBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function fromBase64(value) {
+  const binary = atob(value);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+function constantTimeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Array(16))) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt,
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    key,
+    256,
+  );
+  return `pbkdf2_sha256$100000${toBase64(salt)}${toBase64(new Uint8Array(bits))}`;
+}
+
+async function verifyPassword(password, stored) {
+  const parts = String(stored).split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
+  const iterations = Number(parts[1]);
+  if (!Number.isInteger(iterations) || iterations < 1) return false;
+
+  const salt = fromBase64(parts[2]);
+  const expected = fromBase64(parts[3]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    key,
+    expected.length * 8,
+  );
+  return constantTimeEqual(new Uint8Array(bits), expected);
+}
+
+function authToken(request) {
+  const value = request.headers.get("authorization") ?? "";
+  return value.startsWith("Bearer ") ? value.slice(7).trim() : "";
+}
+
+function publicAccount(row) {
+  return { id: row.id, username: row.username, created_at: row.created_at };
+}
+
 function send(ws, value) {
   if (ws.readyState === WebSocket.OPEN) {
     ws.send(typeof value === "string" ? value : JSON.stringify(value));
@@ -37,6 +128,102 @@ export default {
         ok: true,
         service: "narutosenki-server",
         websocket: "/ws",
+      });
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: {
+        ...JSON_HEADERS,
+        "access-control-allow-methods": "GET,POST,OPTIONS",
+        "access-control-allow-headers": "content-type,authorization",
+      }});
+    }
+
+    if (url.pathname === "/api/register" && request.method === "POST") {
+      const body = await readJson(request);
+      const username = normalizeUsername(body?.username);
+      const password = body?.password;
+
+      if (!validUsername(username)) {
+        return json({ ok: false, error: "Username must be 3-24 characters using letters, numbers, or underscore." }, 400);
+      }
+      if (!validPassword(password)) {
+        return json({ ok: false, error: "Password must be 6-128 characters." }, 400);
+      }
+
+      const existing = await env.DB.prepare(
+        "SELECT id FROM accounts WHERE username = ?1 LIMIT 1"
+      ).bind(username).first();
+      if (existing) {
+        return json({ ok: false, error: "Username already exists." }, 409);
+      }
+
+      const id = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      const passwordHash = await hashPassword(password);
+
+      await env.DB.prepare(
+        "INSERT INTO accounts (id, username, password_hash, created_at) VALUES (?1, ?2, ?3, ?4)"
+      ).bind(id, username, passwordHash, createdAt).run();
+
+      return json({
+        ok: true,
+        account: { id, username, created_at: createdAt },
+      }, 201);
+    }
+
+    if (url.pathname === "/api/login" && request.method === "POST") {
+      const body = await readJson(request);
+      const username = normalizeUsername(body?.username);
+      const password = body?.password;
+
+      if (!validUsername(username) || typeof password !== "string") {
+        return json({ ok: false, error: "Invalid username or password." }, 401);
+      }
+
+      const account = await env.DB.prepare(
+        "SELECT id, username, password_hash, created_at FROM accounts WHERE username = ?1 LIMIT 1"
+      ).bind(username).first();
+
+      if (!account || !(await verifyPassword(password, account.password_hash))) {
+        return json({ ok: false, error: "Invalid username or password." }, 401);
+      }
+
+      const token = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      await env.DB.prepare(
+        "INSERT INTO sessions (token, account_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)"
+      ).bind(token, account.id, createdAt, expiresAt).run();
+
+      return json({
+        ok: true,
+        token,
+        expires_at: expiresAt,
+        account: publicAccount(account),
+      });
+    }
+
+    if (url.pathname === "/api/me" && request.method === "GET") {
+      const token = authToken(request);
+      if (!token) return json({ ok: false, error: "Not authenticated." }, 401);
+
+      const row = await env.DB.prepare(
+        "SELECT a.id, a.username, a.created_at, s.expires_at FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ?1 LIMIT 1"
+      ).bind(token).first();
+
+      if (!row || new Date(row.expires_at).getTime() <= Date.now()) {
+        if (row) {
+          await env.DB.prepare("DELETE FROM sessions WHERE token = ?1").bind(token).run();
+        }
+        return json({ ok: false, error: "Session expired." }, 401);
+      }
+
+      return json({
+        ok: true,
+        account: publicAccount(row),
+        expires_at: row.expires_at,
       });
     }
 

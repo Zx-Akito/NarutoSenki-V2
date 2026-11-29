@@ -551,8 +551,6 @@ void StartMenu::onProfileBtn(Ref *sender)
 		Sprite::createWithSpriteFrameName("yes_btn2.png"), this, menu_selector(StartMenu::onProfileLogout));
 	auto *profileMenu = Menu::create(closeBtn, logoutBtn, nullptr);
 	profileMenu->setPosition(Vec2(0, 0));
-	const float cx = winSize.width / 2;
-	const float cy = winSize.height / 2;
 	const float halfH = bg->getContentSize().height * 0.5f;
 	closeBtn->setPosition(Vec2(cx - 55, cy - halfH + 28));
 	logoutBtn->setPosition(Vec2(cx + 55, cy - halfH + 28));

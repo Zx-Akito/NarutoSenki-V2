@@ -95,7 +95,7 @@ bool PauseLayer::init(RenderTexture *snapshoot, bool overlayLiveBackdrop)
 
 	// Graphics preferences are local-only and never affect multiplayer packets.
 	graphicsQualityItem = CCMenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsQuality));
-	graphicsShadowsItem = MenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsShadows));
+	graphicsShadowsItem = CCMenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsShadows));
 	updateGraphicsLabels();
 	graphicsMenu = Menu::create(graphicsQualityItem, graphicsShadowsItem, nullptr);
 	graphicsMenu->alignItemsVerticallyWithPadding(8);
@@ -180,7 +180,7 @@ void PauseLayer::updateGraphicsLabels()
 	const bool shadows = UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true);
 	const char *qualityName = quality <= 0 ? "Low" : (quality >= 2 ? "High" : "Medium");
 	if (graphicsQualityItem)
-		graphicsQualityItem->setString(std::string("Graphics: ") + qualityName);
+		graphicsQualityItem->setString((std::string("Graphics: ") + qualityName).c_str());
 	if (graphicsShadowsItem)
 		graphicsShadowsItem->setString(shadows ? "Afterimages: ON" : "Afterimages: OFF");
 }

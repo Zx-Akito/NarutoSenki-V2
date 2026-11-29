@@ -41,7 +41,7 @@ form.addEventListener("submit",async(event)=>{
 
     if(mode==="login"){
       localStorage.setItem("narutosenki_token",data.token);
-      showAccount(data.account.username);
+      showAccount(data.account);
       setStatus("Login successful.",true);
     }else{
       setStatus("Account created. You can now log in from the game.",true);
@@ -72,8 +72,15 @@ async function checkSession(){
   }catch{}
 }
 
-function showAccount(username){
-  document.getElementById("welcome").textContent="Welcome, "+username;
+function showAccount(account){
+  const value=(key,fallback="0")=>account?.[key]===undefined||account?.[key]===null||account?.[key]===""?fallback:String(account[key]);
+  document.getElementById("welcome").textContent="Welcome, "+value("username","");
+  document.getElementById("profileName").textContent=value("username","—");
+  document.getElementById("profileGroup").textContent=value("group_id");
+  document.getElementById("profileId").textContent=value("id","—");
+  document.getElementById("profilePwr").textContent=value("pwr");
+  document.getElementById("profilePts").textContent=value("pts");
+  document.getElementById("profileCoins").textContent=value("coins");
   document.getElementById("accountBox").hidden=false;
 }
 

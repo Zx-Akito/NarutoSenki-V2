@@ -5,10 +5,56 @@
 #include "Constants/GameAuthConfig.h"
 #include "Constants/UiFlowKeys.hpp"
 #include "GameLoginHttp.h"
+#include "network/HttpClient.h"
 #include "MyUtils/KTools.h"
 #include "GUI/CCControlExtension/CCScale9Sprite.h"
 
 USING_NS_CC_EXT;
+
+
+namespace
+{
+struct LoginRequestData
+{
+	std::string username;
+};
+
+static std::string loginJsonEscape(const std::string &value)
+{
+	std::string out;
+	for (char c : value)
+	{
+		if (c == '"' || c == '\\') out += '\\';
+		if (c == '\n') { out += "\\n"; continue; }
+		if (c == '\r') { out += "\\r"; continue; }
+		if (c == '\t') { out += "\\t"; continue; }
+		out += c;
+	}
+	return out;
+}
+
+static bool loginJsonString(const std::string &json, const char *key, std::string *out)
+{
+	const std::string marker = std::string("\\\"") + key + "\\\"";
+	size_t p = json.find(marker);
+	if (p == std::string::npos) return false;
+	p = json.find(':', p + marker.size());
+	if (p == std::string::npos) return false;
+	++p;
+	while (p < json.size() && std::isspace(static_cast<unsigned char>(json[p]))) ++p;
+	if (p >= json.size() || json[p] != '"') return false;
+	++p;
+	const size_t start = p;
+	while (p < json.size())
+	{
+		if (json[p] == '\\\\' && p + 1 < json.size()) { p += 2; continue; }
+		if (json[p] == '"') { *out = json.substr(start, p - start); return true; }
+		++p;
+	}
+	return false;
+}
+} // namespace
+
 
 GameMode s_GameMode = GameMode::Classic;
 std::array<std::unique_ptr<IGameModeHandler>, GameMode::__Internal_Max_Length> s_ModeHandlers = {
@@ -220,6 +266,7 @@ StartMenu::StartMenu()
 	loginPwEdit = nullptr;
 	loginUserFieldBg = nullptr;
 	loginPwFieldBg = nullptr;
+	loginRequestPending = false;
 }
 
 bool StartMenu::init()
@@ -650,6 +697,7 @@ void StartMenu::onLoginLayerClose(Ref *sender)
 
 void StartMenu::onLoginLayerSubmit(Ref *sender)
 {
+	if (loginRequestPending) return;
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.wav");
 
 	const char *userRaw = loginUserEdit ? loginUserEdit->getText() : nullptr;
@@ -658,18 +706,11 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 	std::string pw = pwRaw ? pwRaw : "";
 
 	auto trimInPlace = [](std::string &s) {
-		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
-		{
-			s.pop_back();
-		}
-		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front())))
-		{
-			s.erase(s.begin());
-		}
+		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.pop_back();
+		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front()))) s.erase(s.begin());
 	};
 	trimInPlace(user);
 	trimInPlace(pw);
-
 	if (user.empty() || pw.empty())
 	{
 		addChild(CCTips::create("LoginEmpty"), 5000);
@@ -677,43 +718,59 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 	}
 
 	std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
-	if (apiBase.empty())
+	if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+	while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+
+	const std::string url = apiBase + "/api/login";
+	const std::string payload = std::string("{\\"username\\":\\"") + loginJsonEscape(user) +
+		"\\",\\"password\\":\\"" + loginJsonEscape(pw) + "\\"}";
+	auto *request = new CCHttpRequest();
+	request->setUrl(url.c_str());
+	request->setRequestType(CCHttpRequest::kHttpPost);
+	request->setRequestData(payload.c_str(), static_cast<unsigned int>(payload.size()));
+	std::vector<std::string> headers;
+	headers.push_back("Content-Type: application/json");
+	request->setHeaders(headers);
+	request->setResponseCallback(this, httpresponse_selector(StartMenu::onLoginHttpResponse));
+	request->setUserData(new LoginRequestData{user});
+	loginRequestPending = true;
+	CCHttpClient::getInstance()->send(request);
+	request->release();
+}
+
+void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *response)
+{
+	loginRequestPending = false;
+	auto *request = response ? response->getHttpRequest() : nullptr;
+	auto *requestData = request ? static_cast<LoginRequestData *>(request->getUserData()) : nullptr;
+	const std::string username = requestData ? requestData->username : "";
+	if (request) request->setUserData(nullptr);
+	delete requestData;
+
+	std::string body;
+	if (response && response->getResponseData())
 	{
-		apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+		const auto *data = response->getResponseData();
+		body.assign(data->begin(), data->end());
 	}
-	const std::string apiKey = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_key");
-
-	const GameLoginResult res = GameLoginHttp::postLogin(apiBase, user, pw, apiKey);
-
-	if (!res.ok)
+	std::string token, accountId, serverError;
+	if (!response || !response->isSucceed() || response->getResponseCode() != 200 ||
+		!loginJsonString(body, "token", &token) || !loginJsonString(body, "id", &accountId) ||
+		token.empty() || accountId.empty())
 	{
-		CCLOG("Login failed: %s", res.errorMessage.c_str());
+		loginJsonString(body, "error", &serverError);
+		CCLOG("Cloudflare login failed (HTTP %ld): %s", response ? response->getResponseCode() : 0,
+			serverError.empty() ? (response ? response->getErrorBuffer() : "No response") : serverError.c_str());
 		addChild(CCTips::create("LoginFail"), 5000);
 		return;
 	}
 
-	const int sqliteCoinRaw = KTools::readCoinFromSQL();
-	int sqliteCoin = sqliteCoinRaw < 0 ? 0 : sqliteCoinRaw;
-	if (sqliteCoin > 999999999)
-		sqliteCoin = 999999999;
-	const GameSyncCoinResult syncRes =
-		GameLoginHttp::postSyncCoin(apiBase, user, pw, static_cast<uint32_t>(sqliteCoin), apiKey);
-	std::string coinStored = res.coin;
-	if (syncRes.ok)
-	{
-		coinStored = syncRes.coin;
-	}
-	else
-	{
-		CCLOG("Convex sync-coin (SQLite): %s", syncRes.errorMessage.c_str());
-		coinStored = std::to_string(sqliteCoin);
-	}
-
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", user);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", res.id);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", res.point);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", coinStored);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", res.groupId);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", username);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", accountId);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_token", token);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", "0");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", "0");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "0");
 	UserDefault::sharedUserDefault()->flush();
 
 	onLoginLayerClose(nullptr);

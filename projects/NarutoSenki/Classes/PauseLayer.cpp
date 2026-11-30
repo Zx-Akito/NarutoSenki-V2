@@ -214,6 +214,7 @@ void PauseLayer::onGraphicsQuality(Ref *)
 
 	// Update filtering on the live scene immediately; character shadow opacity
 	// follows the new quality level from its normal update loop.
+	GraphicsSettings::applyTextureFiltering(getGameLayer());
 	GraphicsSettings::applyToRunningScene();
 	updateGraphicsLabels();
 }

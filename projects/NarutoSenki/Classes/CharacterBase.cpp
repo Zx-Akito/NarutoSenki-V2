@@ -13,6 +13,7 @@
 #include "Utils/Debug/UnitDebug.hpp"
 #include "Data/Fonts.h"
 #include "label_nodes/CCLabelBMFont.h"
+#include "GraphicsSettings.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
@@ -452,10 +453,13 @@ void CharacterBase::setShadows()
 	if (_shadow || !getGameLayer() || isTower())
 		return;
 
-	if (!UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true))
+	if (!GraphicsSettings::shadowsEnabled())
 		return;
 
-	_shadow = Sprite::create("Effects/Shadows.png");
+	// Use the dedicated ground-shadow frame from Shadows.plist rather than the full atlas image.
+	_shadow = Sprite::createWithSpriteFrameName("shadows");
+	if (!_shadow)
+		_shadow = Sprite::create("Effects/Shadows.png");
 	if (!_shadow)
 		return;
 
@@ -552,7 +556,7 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 
 void CharacterBase::update(float dt)
 {
-	const bool shadowsEnabled = UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true);
+	const bool shadowsEnabled = GraphicsSettings::shadowsEnabled();
 	if (shadowsEnabled)
 	{
 		if (!_shadow && getGameLayer() && !isTower())

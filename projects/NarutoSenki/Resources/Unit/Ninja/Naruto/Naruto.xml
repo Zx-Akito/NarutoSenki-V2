@@ -153,7 +153,6 @@
 			<f>Naruto_Skill02_02</f>
 			<f>Naruto_Skill02_03</f>
 			<f>Naruto_Skill02_04</f>
-			<e type="setDelay">10</e>
 			<e type="setClone">10</e>
 		</frame>
 	</action>

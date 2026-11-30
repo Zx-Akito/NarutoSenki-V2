@@ -155,6 +155,37 @@ export default {
       }});
     }
 
+    if (url.pathname === "/api/public/stats" && request.method === "GET") {
+      const counts = await env.DB.prepare(
+        "SELECT COUNT(*) AS registered_players, SUM(CASE WHEN pts > 0 THEN 1 ELSE 0 END) AS ranked_players FROM accounts"
+      ).first();
+      const onlineResponse = await env.MATCH_ROOM.get(env.MATCH_ROOM.idFromName("global-lobby"))
+        .fetch("https://match-room.internal/stats");
+      const onlineData = await onlineResponse.json().catch(() => ({ online_now: 0 }));
+      return json({
+        ok: true,
+        registered_players: Number(counts?.registered_players ?? 0),
+        ranked_players: Number(counts?.ranked_players ?? 0),
+        online_now: Number(onlineData.online_now ?? 0),
+      });
+    }
+
+    if (url.pathname === "/api/leaderboard" && request.method === "GET") {
+      const requestedLimit = Number(url.searchParams.get("limit") ?? 8);
+      const limit = Number.isInteger(requestedLimit) ? Math.min(20, Math.max(1, requestedLimit)) : 8;
+      const result = await env.DB.prepare(
+        "SELECT username, pts, pwr FROM accounts WHERE pts > 0 OR pwr > 0 ORDER BY pts DESC, pwr DESC, username ASC LIMIT ?1"
+      ).bind(limit).all();
+      return json({
+        ok: true,
+        players: (result.results ?? []).map((row) => ({
+          username: row.username,
+          pts: Number(row.pts ?? 0),
+          pwr: Number(row.pwr ?? 0),
+        })),
+      });
+    }
+
     if (url.pathname === "/api/register" && request.method === "POST") {
       const body = await readJson(request);
       const username = normalizeUsername(body?.username);
@@ -280,6 +311,12 @@ export class MatchRoom extends DurableObject {
   }
 
   async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/stats" && request.method === "GET") {
+      const onlineNow = [...this.sessions.entries()].filter(([ws]) => ws.readyState === WebSocket.OPEN).length;
+      return json({ ok: true, online_now: onlineNow });
+    }
+
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
 

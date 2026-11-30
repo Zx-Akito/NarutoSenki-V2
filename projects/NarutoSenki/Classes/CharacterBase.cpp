@@ -466,7 +466,7 @@ void CharacterBase::setShadows()
 	_shadow->setAnchorPoint(Vec2(0.5f, 0.5f));
 	_shadow->setScaleX(1.0f);
 	_shadow->setScaleY(0.38f);
-	_shadow->setOpacity(105);
+	_shadow->setOpacity(GraphicsSettings::groundShadowOpacity());
 	getGameLayer()->addChild(_shadow, -getPositionY() - 1);
 	_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
 }
@@ -1669,7 +1669,7 @@ void CharacterBase::setShadow(SpriteFrame *frame)
 		charN->setColor(ccRED);
 	}
 
-	charN->setOpacity(180);
+	charN->setOpacity(GraphicsSettings::afterimageOpacity());
 	charN->setAnchorPoint(Vec2(0.5, 0));
 	charN->setFlipX(_isFlipped);
 	charN->setPosition(getPosition());

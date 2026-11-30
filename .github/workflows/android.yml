@@ -304,13 +304,13 @@ jobs:
                       filename = os.path.basename(apk_path)
                       size_mb = os.path.getsize(apk_path) / (1024 * 1024)
                       caption = (
-                          "<b>NarutoSenki V2 — APK Build</b>\\n\\n"
-                          "<b>File:</b> <code>" + html.escape(filename) + "</code>\\n"
-                          "<b>Branch:</b> <code>" + branch + "</code>\\n"
-                          "<b>Commit by:</b> Astro Renz\\n"
-                          "<b>Commit message:</b> " + message + "\\n"
-                          "<b>Commit hash:</b> <code>#" + commit + "</code>\\n"
-                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
+                          "<b>NarutoSenki V2 — APK Build</b>\n\n"
+                          "<b>File:</b>\n<pre>" + html.escape(filename) + "</pre>\n\n"
+                          "<b>Branch:</b>\n<pre>" + branch + "</pre>\n\n"
+                          "<b>Commit by:</b> Astro Renz\n"
+                          "<b>Commit message:</b> " + message + "\n"
+                          "<b>Commit hash:</b> #" + commit + "\n"
+                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
                           '<a href="' + website + '">Visit Astro Renz</a>'
                       )
                       kwargs = {

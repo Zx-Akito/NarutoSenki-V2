@@ -30,7 +30,7 @@ ns.CharactersLayout = {
         -- },
     -- Page Four
     -- {
-        'Guy',			_None,			_None,			_None,			_None,      --[[ Right ]] _None,		_None,		    _None,
+        -- _None,			_None,			_None,			_None,      --[[ Right ]] _None,		_None,		    _None,
         -- _None,			_None,			_None,			_None,      --[[ Right ]] _None,		_None,		    _None,
         -- _None,			_None,			_None,			_None,      --[[ Right ]] _None,		_None,		    _None,
     -- },

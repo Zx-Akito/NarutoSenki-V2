@@ -12,6 +12,9 @@ on:
       - master
       - implement-network
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     runs-on: ubuntu-22.04
@@ -157,7 +160,32 @@ jobs:
           asyncio.run(main())
           PY
 
+      - name: Prepare official release signing
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        working-directory: projects/NarutoSenki/proj.android-studio
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > app/release.jks
+          test -s app/release.jks
+          echo "ORG_GRADLE_PROJECT_RELEASE_STORE_FILE=release.jks" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Build debug APK
+        if: github.event_name != 'workflow_dispatch' || inputs.release_tag == ''
         working-directory: projects/NarutoSenki/proj.android-studio
         run: |
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
@@ -165,15 +193,47 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Upload APK
+      - name: Upload debug APK
+        if: github.event_name != 'workflow_dispatch' || inputs.release_tag == ''
         uses: actions/upload-artifact@v4
         with:
           name: NarutoSenki-V2-debug-apk
           path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      - name: Build signed release APKs
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        working-directory: projects/NarutoSenki/proj.android-studio
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Upload release APKs
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: NarutoSenki-V2-${{ inputs.release_tag }}-release-apks
+          path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Publish stable GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: NarutoSenki V2 ${{ inputs.release_tag }}
+          body: |
+            Official stable release of NarutoSenki V2.
+
+            Install the APK matching your device architecture:
+            - arm64-v8a: most modern 64-bit Android devices
+            - armeabi-v7a: compatible 32-bit Android devices
+          draft: false
+          prerelease: false
+          files: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/release/*.apk
+
       - name: Send APK to Telegram group (MTProto)
-        if: success()
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.release_tag == '')
         continue-on-error: true
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}

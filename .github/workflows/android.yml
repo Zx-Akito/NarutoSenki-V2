@@ -125,8 +125,37 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
 
       - name: Install Android SDK and NDK
+        shell: bash
         run: |
-          sdkmanager             "platform-tools"             "platforms;android-31"             "build-tools;31.0.0"             "ndk;18.1.5063045"
+          set -euo pipefail
+
+          # Install separately and retry transient/corrupt Google SDK downloads.
+          packages=(
+            "platform-tools"
+            "platforms;android-31"
+            "build-tools;31.0.0"
+            "ndk;18.1.5063045"
+          )
+
+          for package in "${packages[@]}"; do
+            installed=false
+            for attempt in 1 2 3; do
+              echo "Installing $package (attempt $attempt/3)"
+              if sdkmanager --install "$package"; then
+                installed=true
+                break
+              fi
+
+              echo "Install failed; clearing SDK download cache before retry."
+              rm -f "$HOME/.android/cache/"* 2>/dev/null || true
+              sleep 10
+            done
+
+            if [ "$installed" != true ]; then
+              echo "::error::Could not install SDK package after 3 attempts: $package"
+              exit 1
+            fi
+          done
 
       - name: Configure legacy NDK for Gradle
         working-directory: projects/NarutoSenki/proj.android-studio

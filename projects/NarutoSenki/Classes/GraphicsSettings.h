@@ -46,12 +46,12 @@ namespace GraphicsSettings
 
     // Apply texture filtering to the currently running scene. This is a live
     // render-state change; it does not recreate the scene or restart the app.
-    inline void applyTextureFiltering(Node *node)
+    inline void applyTextureFiltering(CCNode *node)
     {
         if (!node)
             return;
 
-        Sprite *sprite = dynamic_cast<Sprite *>(node);
+        CCSprite *sprite = dynamic_cast<CCSprite *>(node);
         if (sprite && sprite->getTexture())
         {
             if (lowQuality())
@@ -64,16 +64,16 @@ namespace GraphicsSettings
         if (!children)
             return;
 
-        Ref *child = nullptr;
+        CCObject *child = nullptr;
         CCARRAY_FOREACH(children, child)
         {
-            applyTextureFiltering(dynamic_cast<Node *>(child));
+            applyTextureFiltering(dynamic_cast<CCNode *>(child));
         }
     }
 
     inline void applyToRunningScene()
     {
-        Scene *scene = Director::sharedDirector()->getRunningScene();
+        CCScene *scene = CCDirector::sharedDirector()->getRunningScene();
         if (scene)
             applyTextureFiltering(scene);
     }

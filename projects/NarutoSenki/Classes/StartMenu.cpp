@@ -878,8 +878,12 @@ void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *re
 		const auto *data = response->getResponseData();
 		body.assign(data->begin(), data->end());
 	}
-	if (!response || !response->isSucceed() || response->getResponseCode() != 200 ||
-		body.find("\"ok\":true") == std::string::npos)
+	if (!response)
+	{
+		CCLOG("[Account] Session verification request failed; keeping the saved session for a later retry.");
+		return;
+	}
+	if (response->getResponseCode() == 401)
 	{
 		UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", "");
 		UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", "");
@@ -891,8 +895,14 @@ void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *re
 		rebuildLoginAccountMenu();
 		return;
 	}
+	if (!response->isSucceed() || response->getResponseCode() != 200 ||
+		body.find("\"ok\":true") == std::string::npos)
+	{
+		CCLOG("[Account] Session verification returned HTTP %ld; keeping the saved session.", response->getResponseCode());
+		return;
+	}
 
-	std::string username, accountId, group, power, points, coins;
+	std::string username, accountId;
 	if (loginJsonString(body, "username", &username)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", username);
 	if (loginJsonString(body, "id", &accountId)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", accountId);
 	auto readNumber = [&body](const char *key) -> std::string {
@@ -905,13 +915,9 @@ void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *re
 		while (end < body.size() && (std::isdigit(static_cast<unsigned char>(body[end])) || body[end] == '-')) ++end;
 		return end > p ? body.substr(p, end - p) : "0";
 	};
-	group = readNumber("group_id");
-	power = readNumber("pwr");
-	points = readNumber("pts");
-	coins = readNumber("coins");
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", group);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", points);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", coins);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", readNumber("group_id"));
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", readNumber("pts"));
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", readNumber("coins"));
 	UserDefault::sharedUserDefault()->flush();
 }
 

@@ -376,15 +376,14 @@ jobs:
                       filename = html.escape(os.path.basename(apk_path))
                       size_mb = os.path.getsize(apk_path) / (1024 * 1024)
                       caption = (
-                          "<b>NarutoSenki V2 — APK Build</b>\n\n"
-                          "<b>Branch:</b>\n"
-                          "<pre>" + branch + "</pre>\n"
-                          "<b>Commit by:</b> Astro Renz\n"
-                          "<b>Commit message:</b> " + message + "\n"
-                          "<b>Commit hash:</b>\n"
-                          "<pre>#" + commit + "</pre>\n"
-                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
-                          '<a href="' + website + '">Visit Astro Renz</a>'
+                          "NarutoSenki V2 — APK Build\n\n"
+                          "Branch:\n"
+                          + branch + "\n\n"
+                          "Commit by: Astro Renz\n"
+                          "Commit message: " + message + "\n"
+                          "Commit hash: #" + commit + "\n"
+                          "APK size: " + f"{size_mb:.2f} MiB" + "\n\n"
+                          "Visit Astro Renz: " + os.environ.get("WEBSITE_URL", "")
                       )
                       kwargs = {
                           "entity": chat_id,

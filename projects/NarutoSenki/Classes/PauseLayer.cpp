@@ -211,6 +211,10 @@ void PauseLayer::onGraphicsQuality(Ref *)
 	const int current = GraphicsSettings::quality();
 	settings->setIntegerForKey("graphicsQuality", (current + 1) % 3);
 	settings->flush();
+
+	// Update filtering on the live scene immediately; character shadow opacity
+	// follows the new quality level from its normal update loop.
+	GraphicsSettings::applyToRunningScene();
 	updateGraphicsLabels();
 }
 
@@ -219,6 +223,10 @@ void PauseLayer::onGraphicsShadows(Ref *)
 	UserDefault *settings = UserDefault::sharedUserDefault();
 	settings->setBoolForKey("graphicsShadows", !GraphicsSettings::shadowsEnabled());
 	settings->flush();
+
+	// CharacterBase checks this preference during its normal frame update, so
+	// the shadow change is visible immediately without reloading the game.
+	GraphicsSettings::applyToRunningScene();
 	updateGraphicsLabels();
 }
 

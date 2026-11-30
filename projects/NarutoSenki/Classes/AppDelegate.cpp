@@ -3,6 +3,7 @@
 #include "script_support/CCScriptSupport.h"
 
 #include "Systems/Initializer.hpp"
+#include "GraphicsSettings.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
 #include <CoreFoundation/CoreFoundation.h>
@@ -609,6 +610,14 @@ bool AppDelegate::applicationDidFinishLaunching()
 	Director *pDirector = Director::sharedDirector();
 
 	pDirector->setOpenGLView(eglView);
+	// Keep the original game coordinate system intact. Graphics quality changes texture/effect
+	// treatment and enables optional HD resource lookup without changing multiplayer coordinates.
+	// Dedicated HD assets can be dropped into Resources/HD with the same relative filenames.
+	if (GraphicsSettings::highQuality())
+		FileUtils::sharedFileUtils()->addSearchPath("HD");
+	else if (GraphicsSettings::lowQuality())
+		FileUtils::sharedFileUtils()->addSearchPath("SD");
+
 	// eglView->setDesignResolutionSize(480, 320, kResolutionFixedHeight);
 
 	// turn on display FPS

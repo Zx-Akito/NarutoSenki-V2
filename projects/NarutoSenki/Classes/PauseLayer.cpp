@@ -94,8 +94,8 @@ bool PauseLayer::init(RenderTexture *snapshoot, bool overlayLiveBackdrop)
 
 
 	// Graphics preferences are local-only and never affect multiplayer packets.
-	graphicsQualityItem = CCMenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsQuality));
-	graphicsShadowsItem = CCMenuItemFont::create("", this, menu_selector(PauseLayer::onGraphicsShadows));
+	graphicsQualityItem = CCMenuItemLabel::create(CCLabelBMFont::create("", Fonts::Default), this, menu_selector(PauseLayer::onGraphicsQuality));
+	graphicsShadowsItem = CCMenuItemLabel::create(CCLabelBMFont::create("", Fonts::Default), this, menu_selector(PauseLayer::onGraphicsShadows));
 	updateGraphicsLabels();
 	graphicsMenu = Menu::create(graphicsQualityItem, graphicsShadowsItem, nullptr);
 	graphicsMenu->alignItemsVerticallyWithPadding(8);

@@ -77,6 +77,9 @@ public:
 	void onExitCallBack();
 
 	void onNewsBtn(Ref *sender);
+	void onLeaderboardBtn(Ref *sender);
+	void onLeaderboardHttpResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void closeLeaderboardLayer();
 	void onLoginBtn(Ref *sender);
 	void onProfileBtn(Ref *sender);
 	void onLoginLayerClose(Ref *sender);
@@ -106,6 +109,7 @@ public:
 	Menu *loginAccountMenu;
 	Layer *loginLayer;
 	Layer *profileLayer;
+	Layer *leaderboardLayer;
 	cocos2d::extension::CCEditBox *loginUserEdit;
 	cocos2d::extension::CCEditBox *loginPwEdit;
 	Sprite *loginUserFieldBg;
@@ -133,5 +137,6 @@ private:
 	vector<MenuButton *> _menuArray;
 	bool loginRequestPending;
 	bool registrationMode;
+	bool leaderboardRequestPending;
 	static std::string trimmedUserDefaultString(const char *key);
 };

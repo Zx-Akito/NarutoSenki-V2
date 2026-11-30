@@ -340,7 +340,7 @@ jobs:
 
           async def progress(current, total):
               percent = current * 100 / total if total else 0
-              print(f"Upload: {percent:.1f}% ({current}/{total} bytes)", end="\\r", flush=True)
+              print(f"Upload: {percent:.1f}% ({current}/{total} bytes)", end="\r", flush=True)
 
           async def main():
               client = TelegramClient("narutosenki_ci", api_id, api_hash)
@@ -350,14 +350,14 @@ jobs:
                       filename = html.escape(os.path.basename(apk_path))
                       size_mb = os.path.getsize(apk_path) / (1024 * 1024)
                       caption = (
-                          "<b>NarutoSenki V2 — APK Build</b>\\n\\n"
-                          "<b>Branch:</b>\\n"
-                          "<pre>" + branch + "</pre>\\n"
-                          "<b>Commit by:</b> Astro Renz\\n"
-                          "<b>Commit message:</b> " + message + "\\n"
-                          "<b>Commit hash:</b>\\n"
-                          "<pre>#" + commit + "</pre>\\n"
-                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
+                          "<b>NarutoSenki V2 — APK Build</b>\n\n"
+                          "<b>Branch:</b>\n"
+                          "<pre>" + branch + "</pre>\n"
+                          "<b>Commit by:</b> Astro Renz\n"
+                          "<b>Commit message:</b> " + message + "\n"
+                          "<b>Commit hash:</b>\n"
+                          "<pre>#" + commit + "</pre>\n"
+                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
                           '<a href="' + website + '">Visit Astro Renz</a>'
                       )
                       kwargs = {
@@ -370,9 +370,9 @@ jobs:
                       }
                       if topic_id:
                           kwargs["reply_to"] = int(topic_id)
-                      print(f"\\nSending APK {index}/{len(apk_paths)}: {os.path.basename(apk_path)}")
+                      print(f"\nSending APK {index}/{len(apk_paths)}: {os.path.basename(apk_path)}")
                       await client.send_file(**kwargs)
-                      print(f"\\nSent: {os.path.basename(apk_path)}")
+                      print(f"\nSent: {os.path.basename(apk_path)}")
               finally:
                   await client.disconnect()
 

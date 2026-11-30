@@ -570,6 +570,7 @@ void CharacterBase::update(float dt)
 	if (_shadow)
 	{
 		_shadow->setVisible(shadowsEnabled);
+		_shadow->setOpacity(GraphicsSettings::groundShadowOpacity());
 		_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
 		getGameLayer()->reorderChild(_shadow, -getPositionY() - 1);
 	}

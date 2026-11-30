@@ -702,7 +702,7 @@ void StartMenu::onLoginBtn(Ref *sender)
 		registrationMode ? "Already registered? Login" : "Create a new account",
 		FONT_NAME, 10);
 	modeLabel->setColor(ccc3(255, 230, 150));
-	auto modeButton = MenuItemLabel::create(modeLabel, this, menu_selector(StartMenu::onLoginModeToggle));
+	auto modeButton = CCMenuItemLabel::create(modeLabel, this, menu_selector(StartMenu::onLoginModeToggle));
 	auto modeMenu = Menu::create(modeButton, nullptr);
 	modeMenu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 65));
 	loginLayer->addChild(modeMenu, 4);

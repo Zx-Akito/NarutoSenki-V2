@@ -449,6 +449,22 @@ void CharacterBase::setHPbar()
 
 void CharacterBase::setShadows()
 {
+	if (_shadow || !getGameLayer() || isTower())
+		return;
+
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true))
+		return;
+
+	_shadow = Sprite::create("Effects/Shadows.png");
+	if (!_shadow)
+		return;
+
+	_shadow->setAnchorPoint(Vec2(0.5f, 0.5f));
+	_shadow->setScaleX(1.0f);
+	_shadow->setScaleY(0.38f);
+	_shadow->setOpacity(105);
+	getGameLayer()->addChild(_shadow, -getPositionY() - 1);
+	_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
 }
 
 void CharacterBase::changeHPbar()
@@ -536,6 +552,24 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 
 void CharacterBase::update(float dt)
 {
+	const bool shadowsEnabled = UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true);
+	if (shadowsEnabled)
+	{
+		if (!_shadow && getGameLayer() && !isTower())
+			setShadows();
+	}
+	else if (_shadow)
+	{
+		_shadow->setVisible(false);
+	}
+
+	if (_shadow)
+	{
+		_shadow->setVisible(shadowsEnabled);
+		_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
+		getGameLayer()->reorderChild(_shadow, -getPositionY() - 1);
+	}
+
 	if (_healBuffEffect)
 	{
 		_healBuffEffect->setPositionX(getContentSize().width / 2 + (_isFlipped ? 2 : -2));

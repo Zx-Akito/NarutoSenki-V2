@@ -20,6 +20,16 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 			fps = (uint8_t)MAX(6, (int)fps * 3 / 4);
 		setOpacity((GLubyte)(quality <= 0 ? 190 : (quality >= 2 ? 255 : 225)));
 		runAction(createEffectAnimation(prefix, frameCount, fps, isLoop));
+
+		// Graphics quality controls texture filtering for effect sprites.
+		// Low keeps pixel edges crisp; High uses linear filtering for smoother scaled effects.
+		if (getTexture())
+		{
+			if (quality >= 2)
+				getTexture()->setAntiAliasTexParameters();
+			else
+				getTexture()->setAliasTexParameters();
+		}
 	};
 
 	// hit effects

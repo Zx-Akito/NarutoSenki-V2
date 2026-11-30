@@ -52,7 +52,7 @@ function SelectLayer:init()
 
     tools.addSprites('Record.plist', 'Record2.plist', 'Select.plist',
                      'UI.plist', 'Report.plist', 'Ougis.plist', 'Ougis2.plist',
-                     'Map.plist', 'Gears.plist')
+                     'Map.plist', 'Gears.plist', 'Ranking.plist')
 
     -- if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID then
     -- if not KTools:checkMD5() then
@@ -413,8 +413,140 @@ function SelectLayer:onQuestBtn()
 end
 
 function SelectLayer:onRankingButtonClick()
-    -- not support
-    self:setTip('ComingSoon')
+    -- V2 keeps match records locally. The old source ranking depended on a
+    -- retired remote PHP endpoint, so show a real all-time local leaderboard
+    -- rather than calling an unavailable service.
+    if self._rankingLayer then
+        self._rankingLayer:removeFromParent()
+        self._rankingLayer = nil
+    end
+
+    local width, height = display.width, display.height
+    local layer = display.newLayer()
+    self._rankingLayer = layer
+    self:addChild(layer, 900)
+
+    local shade = CCLayerColor:create(ccc4(0, 0, 0, 185))
+    layer:addChild(shade, 0)
+
+    local panel = display.newSprite('#ranking_bg.png', width / 2, height / 2 - 8)
+    layer:addChild(panel, 1)
+
+    local panelX = panel:getPositionX()
+    local panelY = panel:getPositionY()
+    local panelSize = panel:getContentSize()
+
+    local logo = display.newSprite('#ranking_logo.png', panelX,
+                                   panelY + panelSize.height / 2 + 15)
+    layer:addChild(logo, 2)
+
+    local title = display.newSprite('#ranking_title1.png')
+    title:setAnchorPoint(0, 0)
+    title:setPosition(panelX - panelSize.width / 2 + 10,
+                      panelY + panelSize.height / 2 - 18)
+    layer:addChild(title, 3)
+
+    local heading = ui.newTTFLabelWithShadow({
+        text = 'ALL-TIME CHARACTER RECORDS',
+        size = 10,
+        x = panelX,
+        y = panelY + 76,
+        align = ui.TEXT_ALIGN_CENTER,
+        dimensions = CCSize(300, 18),
+        valign = ui.TEXT_VALIGN_CENTER
+    })
+    layer:addChild(heading, 4)
+
+    local records = {}
+    local characters = ns.CharactersLayout or {}
+    for _, character in ipairs(characters) do
+        if character and character ~= 'None' and character ~= 'None2' and character ~= 'None3' then
+            local wins = tonumber(tools.readWinNumFromSQL(character)) or 0
+            local losses = tonumber(tools.readLoseNumFromSQL(character)) or 0
+            records[#records + 1] = {
+                name = character,
+                wins = wins,
+                losses = losses
+            }
+        end
+    end
+
+    table.sort(records, function(a, b)
+        if a.wins ~= b.wins then return a.wins > b.wins end
+        if a.losses ~= b.losses then return a.losses < b.losses end
+        return a.name < b.name
+    end)
+
+    if #records == 0 then
+        local empty = ui.newTTFLabelWithShadow({
+            text = 'No match records yet. Play a match to begin.',
+            size = 10,
+            x = panelX,
+            y = panelY + 22,
+            align = ui.TEXT_ALIGN_CENTER,
+            dimensions = CCSize(300, 24),
+            valign = ui.TEXT_VALIGN_CENTER
+        })
+        layer:addChild(empty, 5)
+    else
+        local visibleCount = math.min(#records, 6)
+        for i = 1, visibleCount do
+            local record = records[i]
+            local rowY = panelY + 48 - ((i - 1) * 25)
+            local row = display.newSprite('#ranking_line.png', panelX, rowY)
+            layer:addChild(row, 3)
+
+            if i <= 5 then
+                local medal = display.newSprite('#num_top' .. tostring(i) .. '.png',
+                                                panelX - 150, rowY)
+                layer:addChild(medal, 5)
+            else
+                local rank = ui.newTTFLabelWithShadow({
+                    text = tostring(i),
+                    size = 11,
+                    x = panelX - 150,
+                    y = rowY,
+                    align = ui.TEXT_ALIGN_CENTER,
+                    dimensions = CCSize(24, 20),
+                    valign = ui.TEXT_VALIGN_CENTER
+                })
+                layer:addChild(rank, 5)
+            end
+
+            local name = ui.newTTFLabelWithShadow({
+                text = record.name,
+                size = 10,
+                x = panelX - 125,
+                y = rowY,
+                align = ui.TEXT_ALIGN_LEFT,
+                dimensions = CCSize(170, 20),
+                valign = ui.TEXT_VALIGN_CENTER
+            })
+            layer:addChild(name, 5)
+
+            local result = ui.newTTFLabelWithShadow({
+                text = string.format('%dW / %dL', record.wins, record.losses),
+                size = 10,
+                x = panelX + 112,
+                y = rowY,
+                align = ui.TEXT_ALIGN_RIGHT,
+                dimensions = CCSize(85, 20),
+                valign = ui.TEXT_VALIGN_CENTER
+            })
+            layer:addChild(result, 5)
+        end
+    end
+
+    local closeButton = ui.newImageMenuItem({
+        image = '#return_btn.png',
+        listener = function()
+            layer:removeFromParent()
+            if self._rankingLayer == layer then self._rankingLayer = nil end
+        end
+    })
+    local closeMenu = ui.newMenu({closeButton})
+    closeMenu:setPosition(width - 38, 38)
+    layer:addChild(closeMenu, 10)
 end
 
 function SelectLayer:onSkillMenuButtonClick()

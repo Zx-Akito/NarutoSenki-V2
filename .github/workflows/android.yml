@@ -239,6 +239,11 @@ jobs:
     needs: build-android
     if: success() && (github.event_name != 'workflow_dispatch' || inputs.release_tag == '')
     steps:
+      - name: Checkout source history for change details
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Download all APKs
         uses: actions/download-artifact@v4
         with:
@@ -254,12 +259,20 @@ jobs:
           TELEGRAM_CHAT_ID: "@naruto_senki_modern"
           TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
           BUILD_BRANCH: ${{ github.ref_name }}
-          BUILD_COMMIT: ${{ github.sha }}
-          BUILD_MESSAGE: ${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message || 'Manual workflow build' }}
           WEBSITE_URL: "https://my-angge.x10.mx/"
         shell: bash
         run: |
           python3 -m pip install --user --upgrade telethon
+
+          SOURCE_COMMIT="$(git log -1 --format=%H -- . ':(exclude).github/workflows/**')"
+          if [ -z "$SOURCE_COMMIT" ]; then
+            echo "::error::Could not identify the latest non-workflow source commit."
+            exit 1
+          fi
+          export BUILD_COMMIT="$SOURCE_COMMIT"
+          export BUILD_MESSAGE="$(git show -s --format=%s "$SOURCE_COMMIT")"
+          echo "APK source commit: $BUILD_COMMIT"
+          echo "APK source message: $BUILD_MESSAGE"
 
           mapfile -t APKS < <(find "$GITHUB_WORKSPACE/telegram-apks" -type f -name '*.apk' | sort)
           if [ "${#APKS[@]}" -eq 0 ]; then
@@ -309,11 +322,12 @@ jobs:
                       size_mb = os.path.getsize(apk_path) / (1024 * 1024)
                       caption = (
                           "<b>NarutoSenki V2 — APK Build</b>\\n\\n"
-                          "<b>Branch:</b> " + branch + "\\n"
+                          "<b>Branch:</b>\\n"
+                          "<pre>" + branch + "</pre>\\n"
                           "<b>Commit by:</b> Astro Renz\\n"
                           "<b>Commit message:</b> " + message + "\\n"
-                          "<b>Commit hash:</b> #" + commit + "\\n"
-                          "<b>APK:</b> " + filename + "\\n"
+                          "<b>Commit hash:</b>\\n"
+                          "<pre>#" + commit + "</pre>\\n"
                           "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
                           '<a href="' + website + '">Visit Astro Renz</a>'
                       )

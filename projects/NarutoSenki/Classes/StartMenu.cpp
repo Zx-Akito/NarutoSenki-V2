@@ -576,6 +576,7 @@ void StartMenu::onProfileLogout(Ref *sender)
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.wav");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", "");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_token", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "");

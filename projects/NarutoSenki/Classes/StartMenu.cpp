@@ -777,8 +777,8 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 
 	const std::string endpoint = registrationMode ? "/api/register" : "/api/login";
 	const std::string url = apiBase + endpoint;
-	const std::string payload = std::string("{\\"username\\":\\"") + loginJsonEscape(user) +
-		"\\",\\"password\\":\\"" + loginJsonEscape(pw) + "\\"}";
+	const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(user) +
+		"\",\"password\":\"" + loginJsonEscape(pw) + "\"}";
 	auto *request = new CCHttpRequest();
 	request->setUrl(url.c_str());
 	request->setRequestType(CCHttpRequest::kHttpPost);
@@ -813,7 +813,7 @@ void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *respon
 	if (wasRegister)
 	{
 		delete requestData;
-		if (!response || !response->isSucceed() || status != 201 || body.find("\\"ok\\":true") == std::string::npos)
+		if (!response || !response->isSucceed() || status != 201 || body.find("\"ok\":true") == std::string::npos)
 		{
 			std::string serverError;
 			loginJsonString(body, "error", &serverError);
@@ -826,8 +826,8 @@ void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *respon
 		std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
 		if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
 		while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
-		const std::string payload = std::string("{\\"username\\":\\"") + loginJsonEscape(username) +
-			"\\",\\"password\\":\\"" + loginJsonEscape(password) + "\\"}";
+		const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(username) +
+			"\",\"password\":\"" + loginJsonEscape(password) + "\"}";
 		auto *loginRequest = new CCHttpRequest();
 		loginRequest->setUrl((apiBase + "/api/login").c_str());
 		loginRequest->setRequestType(CCHttpRequest::kHttpPost);
@@ -879,7 +879,7 @@ void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *re
 		body.assign(data->begin(), data->end());
 	}
 	if (!response || !response->isSucceed() || response->getResponseCode() != 200 ||
-		body.find("\\"ok\\":true") == std::string::npos)
+		body.find("\"ok\":true") == std::string::npos)
 	{
 		UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", "");
 		UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", "");

@@ -1,4 +1,5 @@
 #include "label_nodes/CCLabelBMFont.h"
+#include "GraphicsSettings.h"
 #pragma once
 #include "Defines.h"
 
@@ -12,8 +13,8 @@ public:
 	Menu *soundMenu = nullptr;
 	Menu *preMenu = nullptr;
 	Menu *graphicsMenu = nullptr;
-	CCMenuItemLabel *graphicsQualityItem = nullptr;
-	CCMenuItemLabel *graphicsShadowsItem = nullptr;
+	MenuItem *graphicsQualityItem = nullptr;
+	MenuItem *graphicsShadowsItem = nullptr;
 	Layer *exitLayer = nullptr;
 	MenuItem *bgm_btn = nullptr;
 	MenuItem *voice_btn = nullptr;

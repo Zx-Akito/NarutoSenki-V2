@@ -21,6 +21,11 @@ struct LoginRequestData
 	bool isRegister;
 };
 
+struct LeaderboardRequestData
+{
+	bool statsOnly;
+};
+
 static std::string loginJsonEscape(const std::string &value)
 {
 	std::string out;
@@ -270,6 +275,8 @@ StartMenu::StartMenu()
 	loginPwFieldBg = nullptr;
 	loginRequestPending = false;
 	registrationMode = false;
+	leaderboardLayer = nullptr;
+	leaderboardRequestPending = false;
 }
 
 bool StartMenu::init()
@@ -415,6 +422,13 @@ bool StartMenu::init()
 	news_btn->setAnchorPoint(Vec2(0, 0.5f));
 	menu->setPosition(15, winSize.height - 50);
 	addChild(menu, 5);
+	// Public server leaderboard shortcut. This uses the same Cloudflare API as login.
+	auto *rankLabel = CCLabelTTF::create("RANK", FONT_NAME, 10);
+	rankLabel->setColor(ccc3(255, 230, 150));
+	auto *rankBtn = CCMenuItemLabel::create(rankLabel, this, menu_selector(StartMenu::onLeaderboardBtn));
+	auto *rankMenu = Menu::create(rankBtn, nullptr);
+	rankMenu->setPosition(62, winSize.height - 50);
+	addChild(rankMenu, 5);
 
 	setNotice();
 
@@ -462,6 +476,7 @@ void StartMenu::onExit()
 		profileLayer->removeFromParent();
 		profileLayer = nullptr;
 	}
+	closeLeaderboardLayer();
 	if (loginAccountMenu)
 	{
 		loginAccountMenu->removeFromParent();
@@ -1002,6 +1017,157 @@ void StartMenu::setNotice()
 		notice_layer->addChild(clipper);
 
 		addChild(notice_layer);
+	}
+}
+
+
+void StartMenu::onLeaderboardBtn(Ref *sender)
+{
+	if (leaderboardLayer != nullptr)
+	{
+		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/cancel.wav");
+		closeLeaderboardLayer();
+		return;
+	}
+	if (leaderboardRequestPending)
+	{
+		return;
+	}
+
+	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.wav");
+	leaderboardLayer = Layer::create();
+
+	auto *bg = Sprite::createWithSpriteFrameName("confirm_bg.png");
+	bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+	bg->setScale(1.05f);
+	leaderboardLayer->addChild(bg, 1);
+
+	auto *title = CCLabelTTF::create("LEADERBOARD", FONT_NAME, 16);
+	title->setColor(ccc3(255, 230, 150));
+	title->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 72));
+	leaderboardLayer->addChild(title, 2);
+
+	auto *loading = CCLabelTTF::create("Loading ranking...", FONT_NAME, 11);
+	loading->setColor(ccc3(230, 230, 230));
+	loading->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+	leaderboardLayer->addChild(loading, 2);
+	loading->setTag(1001);
+
+	auto *closeLabel = CCLabelTTF::create("CLOSE", FONT_NAME, 10);
+	closeLabel->setColor(ccc3(255, 230, 150));
+	auto *closeBtn = CCMenuItemLabel::create(closeLabel, this, menu_selector(StartMenu::onLeaderboardBtn));
+	closeBtn->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 82));
+	auto *closeMenu = Menu::create(closeBtn, nullptr);
+	closeMenu->setPosition(Vec2::ZERO);
+	leaderboardLayer->addChild(closeMenu, 3);
+
+	addChild(leaderboardLayer, 900);
+
+	std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+	if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+	while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+
+	auto *request = new CCHttpRequest();
+	request->setUrl((apiBase + "/api/leaderboard?limit=8").c_str());
+	request->setRequestType(CCHttpRequest::kHttpGet);
+	request->setResponseCallback(this, httpresponse_selector(StartMenu::onLeaderboardHttpResponse));
+	request->setUserData(new LeaderboardRequestData{false});
+	leaderboardRequestPending = true;
+	CCHttpClient::getInstance()->send(request);
+	request->release();
+}
+
+void StartMenu::closeLeaderboardLayer()
+{
+	if (leaderboardLayer)
+	{
+		leaderboardLayer->removeAllChildren();
+		leaderboardLayer->removeFromParent();
+		leaderboardLayer = nullptr;
+	}
+	leaderboardRequestPending = false;
+}
+
+void StartMenu::onLeaderboardHttpResponse(CCHttpClient *client, CCHttpResponse *response)
+{
+	leaderboardRequestPending = false;
+	auto *request = response ? response->getHttpRequest() : nullptr;
+	auto *requestData = request ? static_cast<LeaderboardRequestData *>(request->getUserData()) : nullptr;
+	if (request) request->setUserData(nullptr);
+	delete requestData;
+
+	if (!leaderboardLayer)
+	{
+		return;
+	}
+
+	std::string body;
+	if (response && response->getResponseData())
+	{
+		const auto *data = response->getResponseData();
+		body.assign(data->begin(), data->end());
+	}
+
+	auto *loading = leaderboardLayer->getChildByTag(1001);
+	if (loading) loading->removeFromParent();
+
+	if (!response || !response->isSucceed() || response->getResponseCode() != 200)
+	{
+		auto *error = CCLabelTTF::create("Unable to load leaderboard.", FONT_NAME, 11);
+		error->setColor(ccc3(255, 150, 150));
+		error->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+		leaderboardLayer->addChild(error, 2);
+		return;
+	}
+
+	// The API returns {"ok":true,"players":[{"username":"...","pts":...,"pwr":...},...]}.
+	// Parse the small public response without adding another JSON library dependency.
+	const float startY = winSize.height / 2 + 45;
+	int shown = 0;
+	size_t cursor = 0;
+	while (shown < 8)
+	{
+		size_t u = body.find("\"username\"", cursor);
+		if (u == std::string::npos) break;
+		size_t colon = body.find(':', u);
+		size_t q1 = colon == std::string::npos ? std::string::npos : body.find('\"', colon + 1);
+		if (q1 == std::string::npos) break;
+		size_t q2 = body.find('\"', q1 + 1);
+		if (q2 == std::string::npos) break;
+		std::string username = body.substr(q1 + 1, q2 - q1 - 1);
+
+		auto readNumber = [&body](size_t from, const char *key) -> std::string {
+			const std::string marker = std::string("\"") + key + "\"";
+			size_t p = body.find(marker, from);
+			if (p == std::string::npos || (p = body.find(':', p + marker.size())) == std::string::npos) return "0";
+			++p;
+			while (p < body.size() && std::isspace(static_cast<unsigned char>(body[p]))) ++p;
+			size_t end = p;
+			while (end < body.size() && (std::isdigit(static_cast<unsigned char>(body[end])) || body[end] == '-')) ++end;
+			return end > p ? body.substr(p, end - p) : "0";
+		};
+
+		const std::string pts = readNumber(q2 + 1, "pts");
+		const std::string pwr = readNumber(q2 + 1, "pwr");
+		std::string row = std::to_string(shown + 1) + ". " + username + "   " + pts + " pts";
+		if (pwr != "0") row += "  PWR " + pwr;
+
+		auto *label = CCLabelTTF::create(row.c_str(), FONT_NAME, 9);
+		label->setColor(ccc3(235, 235, 235));
+		label->setAnchorPoint(Vec2(0.5f, 0.5f));
+		label->setPosition(Vec2(winSize.width / 2, startY - shown * 18));
+		leaderboardLayer->addChild(label, 2);
+
+		++shown;
+		cursor = q2 + 1;
+	}
+
+	if (shown == 0)
+	{
+		auto *empty = CCLabelTTF::create("No ranked players yet.", FONT_NAME, 11);
+		empty->setColor(ccc3(230, 230, 230));
+		empty->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+		leaderboardLayer->addChild(empty, 2);
 	}
 }
 

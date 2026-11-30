@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<unit>
+
+	<action name="Idle">
+		<data>
+			<p type="attackType">Guy</p>
+			<p type="attackValue">6000</p>
+			<p type="attackRangeX">63</p>
+			<p type="attackRangeY">80</p>
+			<p type="cd">224</p>
+		</data>
+		<frame>
+			<f>Guy_Idle_01</f>
+			<f>Guy_Idle_03</f>
+		</frame>
+	</action>
+
+	<action name="Walk">
+		<frame>
+			<f>Guy_Walk_01</f>
+			<f>Guy_Walk_02</f>
+			<f>Guy_Walk_03</f>
+			<f>Guy_Walk_04</f>
+			<f>Guy_Walk_05</f>
+			<f>Guy_Walk_06</f>
+		</frame>
+	</action>
+
+	<action name="Hurt">
+		<frame>
+			<e type="setMove">32</e>
+			<f>Guy_Hurt_01</f>
+			<f>Guy_Hurt_02</f>
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+		</frame>
+	</action>
+
+	<action name="AirHurt">
+		<frame>
+			<f>Guy_AirHurt_01</f>
+		</frame>
+	</action>
+
+	<action name="KnockDown">
+		<frame>
+			<f>Guy_KnockDown_01</f>
+			<e type="setDelay">10</e>
+			<f>Guy_KnockDown_02</f>
+			<e type="setDelay">60</e>
+			<f>Guy_KnockDown_03</f>
+		</frame>
+	</action>
+
+	<action name="Float">
+		<frame>
+			<f>Guy_Float_01</f>
+			<e type="setDelay">10</e>
+			<f>Guy_Float_02</f>
+			<e type="setDelay">10</e>
+		</frame>
+	</action>
+
+	<action name="Dead">
+		<frame>
+			<f>Guy_KnockDown_01</f>
+			<f>Guy_KnockDown_02</f>
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+		</frame>
+	</action>
+
+	<action name="nAttack">
+		<data>
+			<p type="attackType">nAttack</p>
+			<p type="attackValue">60</p>
+			<p type="attackRangeX">10</p>
+			<p type="attackRangeY">48</p>
+			<p type="cd">0</p>
+		</data>
+		<frame>
+			<f>Guy_NAttack_01</f>
+			<f>Guy_NAttack_02</f>			
+			<f>Guy_NAttack_03</f>
+			<e type="setAttackBox">n_hit</e>
+			<e type="setSound">Audio/Effect/combo1.wav</e>
+			<f>Guy_NAttack_04</f>		
+			<e type="setMove">32</e>
+			<f>Guy_NAttack_05</f>
+			<e type="setAttackBox">n_hit</e>
+			<e type="setSound">Audio/Effect/combo2.wav</e>
+			<f>Guy_NAttack_06</f>			
+			<e type="setDelay">10</e>
+			<f>Guy_NAttack_07</f>
+			<e type="setMove">16</e>
+    <e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_NAttack_08</f>
+			<e type="setMove">8</e>	
+			<e type="setSound">Audio/Effect/combo3.wav</e>
+			<e type="setAttackBox">l_hit</e>		
+			<f>Guy_NAttack_09</f>			
+		</frame>
+	</action>
+
+	<action name="skill01">
+		<data>
+			<p type="attackType">cAttack</p>
+			<p type="attackValue">660</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">48</p>
+			<p type="cd">10</p>
+      <p type="combatPoint">1380</p>
+		</data>
+		<frame>
+          
+	    	<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill01_01</f>			
+			<f>Guy_Skill01_02</f>
+			<e type="setCharge">200</e>			
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill01_03</f>			
+			<e type="setAttackBox">o_hit</e>
+			<f>Guy_Skill01_04</f>
+			<f>Guy_Skill01_05</f>			
+			<e type="setAttackBox">o_hit</e>
+			<f>Guy_Skill01_06</f>
+			<f>Guy_Skill01_07</f>		
+		</frame>
+	</action>	
+	<action name="skill02">
+		<data>
+			<p type="attackType">aAttack</p>
+			<p type="attackValue">365</p>
+			<p type="attackRangeX">10</p>
+			<p type="attackRangeY">32</p>
+			<p type="cd">15</p>
+      <p type="combatPoint">1880</p>
+		</data>
+		<frame>
+          
+	      	<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill02_01</f>
+			<f>Guy_Skill02_02</f>	   
+			<e type="setAttackBox">c_hit</e>
+			<e type="setChargeB">84</e>     	
+			<f>Guy_Skill02_03</f>
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill02_04</f>
+			<e type="setAttackBox">c_hit</e>
+        	<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill02_05</f>
+			<e type="setCharge">84</e>
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill02_06</f>
+			<e type="setAttackBox">l_hit</e>	
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill02_07</f>	
+			<f>Guy_Skill02_12</f>
+			<e type="setAttackBox">l_hit</e>
+			<e type="setChargeB">32</e>
+			<f>Guy_Skill02_08</f>	
+			<e type="setSound">Audio/Effect/damage_o2.wav</e>
+			<f>Guy_Skill02_09</f>
+			<f>Guy_Skill02_10</f>
+    <e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_NAttack_08</f>
+			<e type="setMove">8</e>	
+			<e type="setSound">Audio/Effect/combo3.wav</e>
+			<e type="setAttackBox">bf_hit</e>	
+                <e type="setJump">false</e>
+			<f>Guy_NAttack_09</f>
+			<e type="setMove">8</e>
+                <e type="setDelay">10</e>
+                <f>Guy_Skill04_21</f>
+			<e type="setMove">8</e>
+                <e type="setDelay">10</e>
+			<e type="setMove">8</e>
+                <f>Guy_Skill04_23</f>
+			<e type="setMove">8</e>
+                <e type="setDelay">10</e>
+                <f>Guy_Skill04_24</f>     
+                <e type="setDelay">10</e>			
+			<f>Guy_Skill02_11</f>
+			<f>Guy_Skill02_12</f>
+			<e type="setDelay">10</e>
+		</frame>
+	</action>
+	<action name="skill03">
+		<data>
+			<p type="attackType">cAttack</p>
+			<p type="attackValue">500</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">40</p>
+			<p type="cd">25</p>
+      <p type="combatPoint">2380</p>
+		</data>
+		<frame>
+          
+			<e type="setSound">Audio/Effect/combo1.wav</e>
+			<f>Guy_NAttack_04</f>		
+			<e type="setMove">52</e>
+			<f>Guy_NAttack_05</f>
+			<e type="setAttackBox">l_hit</e>
+			<e type="setSound">Audio/Effect/combo2.wav</e>
+			<f>Guy_NAttack_06</f>			
+			<e type="setDelay">10</e>
+			<f>Guy_NAttack_07</f>
+			<e type="setMove">6</e>
+    <e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_NAttack_08</f>
+			<e type="setMove">8</e>	
+			<e type="setSound">Audio/Effect/combo3.wav</e>
+			<e type="setAttackBox">bf_hit</e>
+			<f>Guy_NAttack_09</f>
+                <f>Guy_Skill04_01</f>
+			<e type="setMove">26</e>
+                <e type="setDelay">2</e>
+                <f>Guy_Skill04_02</f>
+                <e type="setDelay">2</e>
+	     	   
+	     	<f>Guy_Skill031_09</f>
+	     	<e type="setSound">Audio/Effect/damage_i.wav</e>
+	     	<f>Guy_Skill031_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_12</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_09</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_12</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_09</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_12</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_09</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill031_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_08</f>	     	<f>Guy_Skill03_01</f>
+		</frame>
+	</action>
+	<action name="skill04">
+		<data>
+			<p type="attackType">aAttack</p>
+			<p type="attackValue">429</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">22</p>
+			<p type="cd">1</p>
+      <p type="combatPoint">3380</p>
+		</data>
+		<frame>
+          
+			<e type="setCommand">setInvincible</e>
+                <e type="setSound">Audio/Effect/ougis.wav</e>
+                <f>Guy_Skill04_01</f>
+                <e type="setDelay">2</e>
+                <f>Guy_Skill04_02</f>
+                <e type="setDelay">2</e>
+                <e type="setCommand">findTarget</e> 
+                <e type="setCommand">setTransport</e>
+                <f>Guy_Skill04_03</f>
+                <f>Guy_Skill04_04</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">c_hit</e>
+                <f>Guy_Skill04_05</f>
+                <f>Guy_Skill04_06</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">a_hit</e>
+                <f>Guy_Skill04_07</f>
+                <f>Guy_Skill04_08</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">c_hit</e>
+                <f>Guy_Skill04_09</f>
+                <f>Guy_Skill04_10</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">a_hit</e>
+                <f>Guy_Skill04_11</f>
+                <f>Guy_Skill04_12</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">c_hit</e>
+                <f>Guy_Skill04_13</f>
+                <f>Guy_Skill04_14</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">a_hit</e>
+                <f>Guy_Skill04_15</f>
+                <f>Guy_Skill04_16</f>
+                <e type="setSound">Audio/Effect/damage_i.wav</e>
+                <e type="setAttackBox">c_hit</e>
+                <e type="setCommand">findTarget</e> 
+                <e type="setCommand">setTransport</e>
+                <f>Guy_Skill04_17</f>
+                <e type="setDelay">8</e>
+                <f>Guy_Skill04_18</f>
+                <f>Guy_Skill04_19</f>
+                <f>Guy_Skill04_20</f>
+                     
+                <f>Guy_Skill04_21</f>
+                <f>Guy_Skill04_21</f>
+                <f>Guy_Skill04_22</f>
+                <e type="setJump">false</e>
+			<e type="setCommand">reInvincible</e>
+                <f>Guy_Skill04_21</f>
+                <f>Guy_Skill04_22</f>
+                <f>Guy_Skill04_22</f>
+                <f>Guy_Skill04_23</f>
+                <f>Guy_Skill04_23</f>
+                <f>Guy_Skill04_23</f>
+                <e type="setDelay">10</e>
+                <f>Guy_Skill04_24</f>     
+                <e type="setDelay">10</e>
+		</frame>
+	</action>
+	<action name="skill05">
+		<data>
+			<p type="attackType">Summon</p>
+			<p type="attackValue">0</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">16</p>
+			<p type="cd">1</p>
+      <p type="combatPoint">7380</p>
+		</data>
+		<frame>			
+          
+			<e type="setCommand">setInvincible</e>
+	    	<e type="setSound">Audio/Effect/ougis.wav</e>
+		    <e type="setSound">Audio/Effect/damage_i.wav</e>
+	     	<f>Guy_Skill03_01</f>
+	     	<f>Guy_Skill03_02</f>
+	     	<f>Guy_Skill03_03</f>
+	     	<f>Guy_Skill03_04</f>
+	     	<f>Guy_Skill03_05</f>
+	     	<f>Guy_Skill03_06</f>
+	     	<e type="setDelay">10</e>
+	     	<f>Guy_Skill03_07</f>
+	     	<f>Guy_Skill03_08</f>
+	     	    
+	     	<f>Guy_Skill03_09</f>
+	     	<e type="setSound">Audio/Effect/damage_i.wav</e>
+	     	<f>Guy_Skill03_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_12</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_09</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_12</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_09</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_10</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_11</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_12</f>
+	     	<e type="setDelay">-2</e>
+	     	<f>Guy_Skill03_08</f>
+	     	<f>Guy_Skill03_01</f>
+	        <e type="setOugis">10</e>
+	     	<e type="setDelay">10</e>
+			<f>Guy_Skill05_01</f>		
+			
+			<e type="setSound">Audio/Effect/damage_i.wav</e>
+			<f>Guy_Skill05_02</f>
+			<e type="setDelay">120</e>		
+			<f>Guy_Skill05_03</f>	
+			<e type="setCommand">reInvincible</e>
+		</frame>
+	</action>
+
+	<action name="skill06">
+		<frame></frame>
+	</action>
+	<action name="skill07">
+		<frame></frame>
+	</action>
+	<action name="skill08">
+		<frame></frame>
+	</action>
+	<action name="skill09">
+		<frame></frame>
+	</action>
+	<action name="skill10">
+		<data>
+			<p type="attackType">Idle</p>
+			<p type="attackValue">660</p>
+			<p type="attackRangeX">16</p>
+			<p type="attackRangeY">32</p>
+			<p type="cd">10</p>
+		</data>
+		<frame>
+		</frame>
+	</action>
+	<action name="skill11">
+		<data>
+			<p type="attackType">Walk</p>
+			<p type="attackValue">0</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">0</p>
+			<p type="cd">15</p>
+		</data>
+		<frame>
+		</frame>
+
+	</action>
+	<action name="skill12">
+		<data>
+			<p type="attackType">nAttack</p>
+			<p type="attackValue">0</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">0</p>
+			<p type="cd">0</p>
+		</data>
+		<frame>
+		</frame>
+	</action>
+</unit>

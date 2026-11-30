@@ -875,6 +875,19 @@
                 <key>sourceSize</key>
                 <string>{121,63}</string>
             </dict>
+            <key>Guy_font.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{1047,159},{121,63}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{121,63}}</string>
+                <key>sourceSize</key>
+                <string>{121,63}</string>
+            </dict>
             <key>Lee_half.png</key>
             <dict>
                 <key>frame</key>
@@ -888,7 +901,33 @@
                 <key>sourceSize</key>
                 <string>{192,198}</string>
             </dict>
+            <key>Guy_half.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{292,793},{192,198}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{192,198}}</string>
+                <key>sourceSize</key>
+                <string>{192,198}</string>
+            </dict>
             <key>Lee_select.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,224},{35,65}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{35,65}}</string>
+                <key>sourceSize</key>
+                <string>{35,65}</string>
+            </dict>
+            <key>Guy_select.png</key>
             <dict>
                 <key>frame</key>
                 <string>{{0,224},{35,65}}</string>
@@ -1746,7 +1785,33 @@
                 <key>sourceSize</key>
                 <string>{40,40}</string>
             </dict>
+            <key>page4_off.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{1837,0},{40,40}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{40,40}}</string>
+                <key>sourceSize</key>
+                <string>{40,40}</string>
+            </dict>
             <key>page3_on.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{1877,0},{40,40}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{40,40}}</string>
+                <key>sourceSize</key>
+                <string>{40,40}</string>
+            </dict>
+            <key>page4_on.png</key>
             <dict>
                 <key>frame</key>
                 <string>{{1877,0},{40,40}}</string>

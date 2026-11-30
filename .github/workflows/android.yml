@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Send Notify - Build Android - Upload to Telegram
 
 on:
   workflow_dispatch:
@@ -16,9 +16,72 @@ permissions:
   contents: write
 
 jobs:
+  send-notify:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Notify Telegram that build started
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_MESSAGE: ${{ github.event.head_commit.message || 'Manual workflow build' }}
+        shell: bash
+        run: |
+          python3 -m pip install --user --upgrade telethon
+
+          python3 <<'PY'
+          import asyncio
+          import html
+          import os
+          from telethon import TelegramClient
+
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              print("Telegram build-start notification skipped: required secrets/settings are missing.")
+              raise SystemExit(0)
+
+          api_id = int(api_id)
+          if chat_id.lstrip("-").isdigit():
+              chat_id = int(chat_id)
+
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          change = html.escape(os.environ.get("BUILD_MESSAGE", "Manual workflow build").splitlines()[0])
+          caption = (
+              "A new commit has been received by <b>Astro Renz</b>.\n\n"
+              "<b>What has changed:</b>\n"
+              "<blockquote>" + change + "</blockquote>\n\n"
+              "I'm currently building it and will send the APK here when the build is successful.\n\n"
+              "<code>#" + commit + "</code>"
+          )
+
+          async def main():
+              client = TelegramClient("narutosenki_ci", api_id, api_hash)
+              try:
+                  await client.start(bot_token=bot_token)
+                  kwargs = {"entity": chat_id, "message": caption, "parse_mode": "html"}
+                  if topic_id:
+                      kwargs["reply_to"] = int(topic_id)
+                  await client.send_message(**kwargs)
+                  print("Telegram build-start notification sent.")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
+          PY
+
   build-android:
     runs-on: ubuntu-22.04
-
+    needs: send-notify
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -99,67 +162,6 @@ jobs:
         run: |
           test -f external/fmt/core.h
           echo "Using vendored fmt: external/fmt/core.h"
-
-      - name: Notify Telegram that build started
-        if: always()
-        continue-on-error: true
-        env:
-          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
-          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
-          BUILD_COMMIT: ${{ github.sha }}
-          BUILD_MESSAGE: ${{ github.event.head_commit.message || 'Manual workflow build' }}
-        shell: bash
-        run: |
-          python3 -m pip install --user --upgrade telethon
-
-          python3 <<'PY'
-          import asyncio
-          import html
-          import os
-          from telethon import TelegramClient
-
-          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
-          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
-          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
-
-          if not all((api_id, api_hash, bot_token, chat_id)):
-              print("Telegram build-start notification skipped: required secrets/settings are missing.")
-              raise SystemExit(0)
-
-          api_id = int(api_id)
-          if chat_id.lstrip("-").isdigit():
-              chat_id = int(chat_id)
-
-          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
-          change = html.escape(os.environ.get("BUILD_MESSAGE", "Manual workflow build").splitlines()[0])
-          caption = (
-              "A new commit has been received by <b>Astro Renz</b>.\n\n"
-              "<b>What has changed:</b>\n"
-              "<blockquote>" + change + "</blockquote>\n\n"
-              "I'm currently building it and will send the APK here when the build is successful.\n\n"
-              "<code>#" + commit + "</code>"
-          )
-
-          async def main():
-              client = TelegramClient("narutosenki_ci", api_id, api_hash)
-              try:
-                  await client.start(bot_token=bot_token)
-                  kwargs = {"entity": chat_id, "message": caption, "parse_mode": "html"}
-                  if topic_id:
-                      kwargs["reply_to"] = int(topic_id)
-                  await client.send_message(**kwargs)
-                  print("Telegram build-start notification sent.")
-              finally:
-                  await client.disconnect()
-
-          asyncio.run(main())
-          PY
-
       - name: Prepare official release signing
         if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
         working-directory: projects/NarutoSenki/proj.android-studio
@@ -232,8 +234,18 @@ jobs:
           prerelease: false
           files: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/release/*.apk
 
-      - name: Send APK to Telegram group (MTProto)
-        if: success() && (github.event_name != 'workflow_dispatch' || inputs.release_tag == '')
+  upload-to-telegram:
+    runs-on: ubuntu-22.04
+    needs: build-android
+    if: success() && (github.event_name != 'workflow_dispatch' || inputs.release_tag == '')
+    steps:
+      - name: Download all APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: NarutoSenki-V2-debug-apk
+          path: telegram-apks
+
+      - name: Send all APKs to Telegram group (MTProto)
         continue-on-error: true
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -249,23 +261,23 @@ jobs:
         run: |
           python3 -m pip install --user --upgrade telethon
 
-          APK="$(find "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          if [ -z "$APK" ] || [ ! -f "$APK" ] || [ ! -r "$APK" ]; then
-            echo "::error::Built APK was not found or is not readable."
+          mapfile -t APKS < <(find "$GITHUB_WORKSPACE/telegram-apks" -type f -name '*.apk' | sort)
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "::error::No APK files were downloaded from the build artifact."
             exit 1
           fi
 
-          echo "Sending APK through Telegram MTProto:"
-          ls -lh "$APK"
+          echo "Found ${#APKS[@]} APK(s) to send:"
+          ls -lh "${APKS[@]}"
 
-          python3 - "$APK" <<'PY'
+          python3 - "${APKS[@]}" <<'PY'
           import asyncio
           import html
           import os
           import sys
           from telethon import TelegramClient
 
-          apk_path = sys.argv[1]
+          apk_paths = sys.argv[1:]
           api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
           api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
           bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -273,31 +285,16 @@ jobs:
           topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
 
           if not all((api_id, api_hash, bot_token, chat_id)):
-              print("::warning::Telegram MTProto upload skipped. Configure TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_BOT_TOKEN, and TELEGRAM_CHAT_ID secrets/settings.")
-              sys.exit(0)
+              raise SystemExit("Telegram upload skipped: required Telegram secrets/settings are missing.")
 
-          try:
-              api_id = int(api_id)
-          except ValueError:
-              raise SystemExit("TELEGRAM_API_ID must be a number.")
-
+          api_id = int(api_id)
           if chat_id.lstrip("-").isdigit():
               chat_id = int(chat_id)
 
           branch = html.escape(os.environ.get("BUILD_BRANCH", "unknown"))
-          message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed"))
+          message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed").splitlines()[0])
           commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
           website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
-          size_mb = os.path.getsize(apk_path) / (1024 * 1024)
-          caption = (
-              "<b>NarutoSenki V2 — APK Build</b>\n\n"
-              "<b>Branch:</b> <code>" + branch + "</code>\n"
-              "<b>Commit by:</b> Astro Renz\n"
-              "<b>Commit message:</b> " + message + "\n"
-              "<b>Commit hash:</b> <code>#" + commit + "</code>\n"
-              "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
-              '<a href="' + website + '">Visit Astro Renz</a>'
-          )
 
           async def progress(current, total):
               percent = current * 100 / total if total else 0
@@ -307,18 +304,32 @@ jobs:
               client = TelegramClient("narutosenki_ci", api_id, api_hash)
               try:
                   await client.start(bot_token=bot_token)
-                  kwargs = {
-                      "entity": chat_id,
-                      "file": apk_path,
-                      "caption": caption,
-                      "parse_mode": "html",
-                      "force_document": True,
-                      "progress_callback": progress,
-                  }
-                  if topic_id:
-                      kwargs["reply_to"] = int(topic_id)
-                  await client.send_file(**kwargs)
-                  print("\\nAPK successfully sent through Telegram MTProto.")
+                  for index, apk_path in enumerate(apk_paths, 1):
+                      filename = html.escape(os.path.basename(apk_path))
+                      size_mb = os.path.getsize(apk_path) / (1024 * 1024)
+                      caption = (
+                          "<b>NarutoSenki V2 — APK Build</b>\\n\\n"
+                          "<b>Branch:</b> " + branch + "\\n"
+                          "<b>Commit by:</b> Astro Renz\\n"
+                          "<b>Commit message:</b> " + message + "\\n"
+                          "<b>Commit hash:</b> #" + commit + "\\n"
+                          "<b>APK:</b> " + filename + "\\n"
+                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
+                          '<a href="' + website + '">Visit Astro Renz</a>'
+                      )
+                      kwargs = {
+                          "entity": chat_id,
+                          "file": apk_path,
+                          "caption": caption,
+                          "parse_mode": "html",
+                          "force_document": True,
+                          "progress_callback": progress,
+                      }
+                      if topic_id:
+                          kwargs["reply_to"] = int(topic_id)
+                      print(f"\\nSending APK {index}/{len(apk_paths)}: {os.path.basename(apk_path)}")
+                      await client.send_file(**kwargs)
+                      print(f"\\nSent: {os.path.basename(apk_path)}")
               finally:
                   await client.disconnect()
 

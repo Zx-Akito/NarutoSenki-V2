@@ -3344,6 +3344,9 @@ Hero *CharacterBase::createClone(int cloneTime)
 
 void CharacterBase::setClone(int cloneTime)
 {
+	// Each successful summon input creates a pair; repeated inputs intentionally stack more pairs.
+	for (int cloneIndex = 0; cloneIndex < 2; ++cloneIndex)
+	{
 	Hero *clone = createClone(cloneTime);
 	if (clone == nullptr)
 	{
@@ -3361,7 +3364,7 @@ void CharacterBase::setClone(int cloneTime)
 		clone->setMaster(this);
 	}
 
-	clone->setPosition(Vec2(getPositionX() + (_isFlipped ? -32 : 32), getPositionY() - 1));
+	clone->setPosition(Vec2(getPositionX() + (_isFlipped ? -32 : 32) + (cloneIndex == 0 ? -18 : 18), getPositionY() - 1));
 
 	if ((getName() == HeroEnum::SageNaruto || getName() == HeroEnum::Naruto) ||
 		(getName() == HeroEnum::RikudoNaruto && cloneTime == 10))
@@ -3412,9 +3415,15 @@ void CharacterBase::setClone(int cloneTime)
 	getGameLayer()->addChild(clone, -clone->getPositionY());
 	clone->doAI();
 
-	if (cloneTime > 0)
-	{
-		clone->scheduleOnce(schedule_selector(Hero::removeClone), cloneTime);
+	// Naruto-family shadow clones remain until defeated; other characters keep their configured lifetime.
+		const bool permanentNarutoClone =
+			getName() == HeroEnum::Naruto ||
+			getName() == HeroEnum::SageNaruto ||
+			getName() == HeroEnum::RikudoNaruto;
+		if (cloneTime > 0 && !permanentNarutoClone)
+		{
+			clone->scheduleOnce(schedule_selector(Hero::removeClone), cloneTime);
+		}
 	}
 }
 

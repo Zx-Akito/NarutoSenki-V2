@@ -1,10 +1,21 @@
 #pragma once
+#include <string>
 #include "SelectLayer.h"
 #include "CreditsLayer.h"
 #include "UI/GameModeLayer.h"
 #include "MyUtils/KTools.h"
 #include "MyUtils/CCStrokeLabel.h"
 #include "MyUtils/CCScrewLayer.h"
+#include "GUI/CCEditBox/CCEditBox.h"
+
+namespace cocos2d
+{
+namespace extension
+{
+class CCHttpClient;
+class CCHttpResponse;
+}
+}
 
 // declare menuButton
 enum class MenuButtonType
@@ -45,7 +56,7 @@ protected:
 	inline bool containsTouchLocation(Touch *touch);
 };
 
-class StartMenu : public Layer
+class StartMenu : public Layer, public cocos2d::extension::CCEditBoxDelegate
 {
 public:
 	StartMenu();
@@ -53,6 +64,7 @@ public:
 	bool init();
 
 	void onTrainingCallBack();
+	void onCustomCallBack();
 	void onHardCoreOn(Ref *sender);
 	void onHardCoreOff(Ref *sender);
 	void onHardLayerCallBack();
@@ -65,7 +77,25 @@ public:
 	void onExitCallBack();
 
 	void onNewsBtn(Ref *sender);
+	void onLeaderboardBtn(Ref *sender);
+	void onLeaderboardHttpResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void closeLeaderboardLayer();
 	void onLoginBtn(Ref *sender);
+	void onProfileBtn(Ref *sender);
+	void onLoginLayerClose(Ref *sender);
+	void onLoginLayerSubmit(Ref *sender);
+	void onLoginHttpResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void onSessionVerifyResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void onLoginModeToggle(Ref *sender);
+	void onProfileLayerClose(Ref *sender);
+	void onProfileLogout(Ref *sender);
+	void rebuildLoginAccountMenu();
+	void updateLoginFieldHighlight(bool userActive);
+
+	void editBoxEditingDidBegin(cocos2d::extension::CCEditBox *editBox);
+	void editBoxEditingDidEnd(cocos2d::extension::CCEditBox *editBox);
+	void editBoxTextChanged(cocos2d::extension::CCEditBox *editBox, const std::string &text);
+	void editBoxReturn(cocos2d::extension::CCEditBox *editBox);
 
 	void scrollMenu(int posY);
 	Sprite *menuText;
@@ -76,6 +106,14 @@ public:
 	bool isDrag;
 
 	MenuItem *login_btn;
+	Menu *loginAccountMenu;
+	Layer *loginLayer;
+	Layer *profileLayer;
+	Layer *leaderboardLayer;
+	cocos2d::extension::CCEditBox *loginUserEdit;
+	cocos2d::extension::CCEditBox *loginPwEdit;
+	Sprite *loginUserFieldBg;
+	Sprite *loginPwFieldBg;
 	void setNotice();
 
 	Layer *notice_layer;
@@ -97,4 +135,8 @@ private:
 	void onExit();
 
 	vector<MenuButton *> _menuArray;
+	bool loginRequestPending;
+	bool registrationMode;
+	bool leaderboardRequestPending;
+	static std::string trimmedUserDefaultString(const char *key);
 };

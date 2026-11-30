@@ -1,16 +1,24 @@
 <dict>
 	<key>UpdateNotice</key>
-	<string>公告更新</string>
+	<string>Update Notice</string>
 	<key>Failed</key>
-	<string>操作失败</string>
+	<string>Operation failed</string>
 	<key>Successed</key>
-	<string>操作成功</string>
+	<string>Operation successful</string>
 	<key>ComingSoon</key>
-	<string>即将开放</string>
+	<string>Coming soon</string>
 	<key>LimitedChar</key>
-	<string>无法选择该角色</string>
+	<string>This character is unavailable</string>
 	<key>Notice</key>
 	<string>Naruto Senki has officially returned and is currently being redeveloped by ZxAkito. For more information, please click the news button.</string>
 	<key>ServerMainten</key>
-	<string>服务器维护中，请稍后再试</string>
+	<string>The server is under maintenance. Please try again later.</string>
+	<key>LoginEmpty</key>
+	<string>Please enter your username and password.</string>
+	<key>LoginFail</key>
+	<string>Login failed. Please check your username, password, or internet connection.</string>
+	<key>LoginSuccess</key>
+	<string>Login successful.</string>
+	<key>ProfileLoggedOut</key>
+	<string>You have been logged out.</string>
 </dict>

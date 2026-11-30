@@ -1,0 +1,332 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to create (leave empty for build-only)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - master
+      - implement-network
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 for Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -type f -name sdkmanager -perm -111 2>/dev/null | head -1)"
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager was not found in Android SDK"
+            find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -maxdepth 4 -type f 2>/dev/null | grep -E '/sdkmanager$|/cmdline-tools/' | head -50 || true
+            exit 1
+          fi
+
+          SDKMANAGER_DIR="$(dirname "$SDKMANAGER")"
+          SDK_ROOT="$(cd "$SDKMANAGER_DIR/../../.." && pwd)"
+
+          echo "Found sdkmanager: $SDKMANAGER"
+          echo "Android SDK root: $SDK_ROOT"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDKMANAGER_DIR" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Verify Android SDK tools
+        run: |
+          which sdkmanager
+          sdkmanager --version
+          java -version
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager             "platform-tools"             "platforms;android-31"             "build-tools;31.0.0"             "ndk;18.1.5063045"
+
+      - name: Configure legacy NDK for Gradle
+        working-directory: projects/NarutoSenki/proj.android-studio
+        run: |
+          NDK_DIR="$ANDROID_SDK_ROOT/ndk/18.1.5063045"
+
+          if [ ! -d "$NDK_DIR" ]; then
+            echo "Expected NDK not found: $NDK_DIR"
+            ls -la "$ANDROID_SDK_ROOT/ndk" || true
+            exit 1
+          fi
+
+          echo "Using NDK: $NDK_DIR"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
+
+          {
+            echo "sdk.dir=$ANDROID_SDK_ROOT"
+            echo "ndk.dir=$NDK_DIR"
+          } > local.properties
+
+          echo "local.properties:"
+          cat local.properties
+
+      - name: Set up Java 8 for Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: gradle
+
+      - name: Verify vendored fmt headers
+        run: |
+          test -f external/fmt/core.h
+          echo "Using vendored fmt: external/fmt/core.h"
+
+      - name: Notify Telegram that build started
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_MESSAGE: ${{ github.event.head_commit.message || 'Manual workflow build' }}
+        shell: bash
+        run: |
+          python3 -m pip install --user --upgrade telethon
+
+          python3 <<'PY'
+          import asyncio
+          import html
+          import os
+          from telethon import TelegramClient
+
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              print("Telegram build-start notification skipped: required secrets/settings are missing.")
+              raise SystemExit(0)
+
+          api_id = int(api_id)
+          if chat_id.lstrip("-").isdigit():
+              chat_id = int(chat_id)
+
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          change = html.escape(os.environ.get("BUILD_MESSAGE", "Manual workflow build").splitlines()[0])
+          caption = (
+              "A new commit has been received by <b>Astro Renz</b>.\n\n"
+              "<b>What has changed:</b>\n"
+              "<blockquote>" + change + "</blockquote>\n\n"
+              "I'm currently building it and will send the APK here when the build is successful.\n\n"
+              "<code>#" + commit + "</code>"
+          )
+
+          async def main():
+              client = TelegramClient("narutosenki_ci", api_id, api_hash)
+              try:
+                  await client.start(bot_token=bot_token)
+                  kwargs = {"entity": chat_id, "message": caption, "parse_mode": "html"}
+                  if topic_id:
+                      kwargs["reply_to"] = int(topic_id)
+                  await client.send_message(**kwargs)
+                  print("Telegram build-start notification sent.")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
+          PY
+
+      - name: Prepare official release signing
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        working-directory: projects/NarutoSenki/proj.android-studio
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > app/release.jks
+          test -s app/release.jks
+          echo "ORG_GRADLE_PROJECT_RELEASE_STORE_FILE=release.jks" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build debug APK
+        if: github.event_name != 'workflow_dispatch' || inputs.release_tag == ''
+        working-directory: projects/NarutoSenki/proj.android-studio
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          "$ANDROID_NDK_HOME/ndk-build" --version
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Upload debug APK
+        if: github.event_name != 'workflow_dispatch' || inputs.release_tag == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: NarutoSenki-V2-debug-apk
+          path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Build signed release APKs
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        working-directory: projects/NarutoSenki/proj.android-studio
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Upload release APKs
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: NarutoSenki-V2-${{ inputs.release_tag }}-release-apks
+          path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Publish stable GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: NarutoSenki V2 ${{ inputs.release_tag }}
+          body: |
+            Official stable release of NarutoSenki V2.
+
+            Install the APK matching your device architecture:
+            - arm64-v8a: most modern 64-bit Android devices
+            - armeabi-v7a: compatible 32-bit Android devices
+          draft: false
+          prerelease: false
+          files: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/release/*.apk
+
+      - name: Send APK to Telegram group (MTProto)
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.release_tag == '')
+        continue-on-error: true
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          BUILD_BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_MESSAGE: ${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message || 'Manual workflow build' }}
+          WEBSITE_URL: "https://my-angge.x10.mx/"
+        shell: bash
+        run: |
+          python3 -m pip install --user --upgrade telethon
+
+          mapfile -t APKS < <(find "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print | sort)
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "::error::No debug APKs were found."
+            exit 1
+          fi
+
+          echo "Sending all ABI APKs through Telegram MTProto:"
+          printf '%s\\n' "${APKS[@]}"
+          ls -lh "${APKS[@]}"
+
+          python3 - "${APKS[@]}" <<'PY'
+          import asyncio
+          import html
+          import os
+          import sys
+          from telethon import TelegramClient
+
+          apk_paths = sys.argv[1:]
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              print("::warning::Telegram MTProto upload skipped. Configure TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_BOT_TOKEN, and TELEGRAM_CHAT_ID secrets/settings.")
+              sys.exit(0)
+
+          try:
+              api_id = int(api_id)
+          except ValueError:
+              raise SystemExit("TELEGRAM_API_ID must be a number.")
+
+          if chat_id.lstrip("-").isdigit():
+              chat_id = int(chat_id)
+
+          branch = html.escape(os.environ.get("BUILD_BRANCH", "unknown"))
+          message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed"))
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
+
+          async def progress(current, total):
+              percent = current * 100 / total if total else 0
+              print(f"Upload: {percent:.1f}% ({current}/{total} bytes)", end="\\r", flush=True)
+
+          async def main():
+              client = TelegramClient("narutosenki_ci", api_id, api_hash)
+              try:
+                  await client.start(bot_token=bot_token)
+                  for apk_path in apk_paths:
+                      if not os.path.isfile(apk_path) or not os.access(apk_path, os.R_OK):
+                          raise RuntimeError(f"APK is missing or unreadable: {apk_path}")
+                      filename = os.path.basename(apk_path)
+                      size_mb = os.path.getsize(apk_path) / (1024 * 1024)
+                      caption = (
+                          "<b>NarutoSenki V2 — APK Build</b>\n\n"
+                          "<b>File:</b>\n<pre>" + html.escape(filename) + "</pre>\n\n"
+                          "<b>Branch:</b>\n<pre>" + branch + "</pre>\n\n"
+                          "<b>Commit by:</b> Astro Renz\n"
+                          "<b>Commit message:</b> " + message + "\n"
+                          "<b>Commit hash:</b> #" + commit + "\n"
+                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
+                          '<a href="' + website + '">Visit Astro Renz</a>'
+                      )
+                      kwargs = {
+                          "entity": chat_id,
+                          "file": apk_path,
+                          "caption": caption,
+                          "parse_mode": "html",
+                          "force_document": True,
+                          "progress_callback": progress,
+                      }
+                      if topic_id:
+                          kwargs["reply_to"] = int(topic_id)
+                      await client.send_file(**kwargs)
+                      print(f"\\nSent {filename} successfully.")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
+          PY

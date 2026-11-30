@@ -1,10 +1,17 @@
 #pragma once
+#include <algorithm>
 #include "Core/Utils/Parser.hpp"
 #include "Data/UnitData.h"
 #include "Effect.h"
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/KTools.h"
+
+template <typename Container, typename T>
+inline void ns_erase(Container &container, const T &value)
+{
+	container.erase(std::remove(container.begin(), container.end(), value), container.end());
+}
 
 enum class State : uint16_t
 {
@@ -114,6 +121,7 @@ public:
 
 
 	HPBar*				_hpBar;
+	CCLabelBMFont*		_networkNicknameLabel;
 	Sprite*				_shadow;
 	float				_originY;
 	float				_backY;
@@ -267,6 +275,8 @@ public:
 
 	void				update(float dt);
 	void				updateHpBarPosition(float dt);
+	void				tryCreateNetworkBattleNicknameLabel();
+	void				syncNetworkNicknameLabelLayout();
 	void				acceptAttack(Ref* object);
 
 	float				getHpPercent();
@@ -281,6 +291,7 @@ public:
 	void				oAttack(ABType type);
 	bool				hurt();
 	bool				hardHurt(int delayTime, bool isHurtAction, bool isCatch, bool isStick, bool isStun);
+	void				sendOnlineKnockSnapToPeer(float dt);
 	// bool				hardHurt(int delayTime, bool isHurtAction, HardHurtState state);
 	void				absorb(Vec2 position, bool isImmediate);
 	void				jump() {}; // No reference
@@ -503,6 +514,8 @@ public:
 		if (isUpdateHpBar)
 			updateHpBar();
 	}
+	/** WS battle_stat: mirror peer HP; at 0 call dead() (not loseHP — no local kill economy). */
+	void applyPeerMirrorHpFromNetwork(uint32_t uhp);
 	void setMaxHPValue(uint32_t var, bool isUpdateHpBar = true) {
 		setMaxHP(var);
 		if (isUpdateHpBar)
@@ -543,7 +556,7 @@ public:
 	bool hasMonsterArrayAny() { return !_monsterArray.empty(); }
 	void removeMon(CharacterBase *mo) {
 		if (hasMonsterArrayAny())
-			std::erase(_monsterArray, mo);
+			ns_erase(_monsterArray, mo);
 	}
 	void removeAllMonAndCleanup(const string &name) {
 		if (hasMonsterArrayAny()) {
@@ -551,7 +564,7 @@ public:
 			{
 				if (mo->getName() == name)
 				{
-					std::erase(_monsterArray, mo);
+					ns_erase(_monsterArray, mo);
 					mo->removeFromParent();
 				}
 			}

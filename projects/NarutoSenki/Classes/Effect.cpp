@@ -4,6 +4,7 @@
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
+#include "GraphicsSettings.h"
 
 bool Effect::init(const string &name, CharacterBase *attacker)
 {
@@ -15,7 +16,22 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 
 	auto runAnim = [&](const string &prefix, size_t frameCount, uint8_t fps, bool isLoop)
 	{
+		const int quality = GraphicsSettings::quality();
+		if (quality == GraphicsSettings::LOW)
+			fps = (uint8_t)MAX(5, (int)fps * 3 / 4);
+		setOpacity((GLubyte)(quality == GraphicsSettings::LOW ? 170 :
+			(quality == GraphicsSettings::HIGH ? 255 : 225)));
 		runAction(createEffectAnimation(prefix, frameCount, fps, isLoop));
+
+		// Graphics quality controls texture filtering for effect sprites.
+		// Low keeps pixel edges crisp; High uses linear filtering for smoother scaled effects.
+		if (getTexture())
+		{
+			if (quality == GraphicsSettings::HIGH)
+				getTexture()->setAntiAliasTexParameters();
+			else
+				getTexture()->setAliasTexParameters();
+		}
 	};
 
 	// hit effects
@@ -55,7 +71,7 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 		{"Hupo", [&]() { runAnim("Hupo_", 6, 10, false); }},
 		{"hp_restore", [&]() { auto seq = newSequence(createEffectAnimation(name + "_", 4, 5, false), CallFunc::create(std::bind(&CharacterBase::disableEffect, at))); runAction(seq); }},
 		{"speedUp", [&]() { auto seq = newSequence(createEffectAnimation(name + "_", 4, 5, false), CallFunc::create(std::bind(&CharacterBase::disableEffect, at))); runAction(seq); }},
-		{"smk", [&]() { runAnim("smk_", 4, 10, false); setAnchorPoint(Vec2(0.5f, 0)); setPosition(at->getPosition()); if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice")) SimpleAudioEngine::sharedEngine()->playEffect("Audio/Effect/poof.ogg"); }},
+		{"smk", [&]() { runAnim("smk_", 4, 10, false); setAnchorPoint(Vec2(0.5f, 0)); setPosition(at->getPosition()); if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice")) SimpleAudioEngine::sharedEngine()->playEffect("Audio/Effect/poof.wav"); }},
 		{"tishen", [&]() { runAnim("tishen_", 6, 10, false); setAnchorPoint(Vec2(0.5f, 0)); setPosition(at->getPosition()); }},
 		{"stun", [&]() { runAnim("stun_", 4, 5, false); setAnchorPoint(Vec2(0.5f, 0)); setPosition(Vec2(at->getPositionX(), at->getPositionY() + at->getContentSize().height - 2)); }},
 		{"DarkFlame", [&]() { runAnim("DarkFlame_Effect_", 4, 10, true); setAnchorPoint(Vec2(0.5f, 0)); setPosition(at->getPosition()); runAction(newSequence(DelayTime::create(2.8f), CallFunc::create(std::bind(&Effect::removeEffect, this)))); }},

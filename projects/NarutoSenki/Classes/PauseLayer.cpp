@@ -1,6 +1,7 @@
 #include "PauseLayer.h"
 #include "GameLayer.h"
 #include "SimpleAudioEngine.h"
+#include "GraphicsSettings.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
@@ -94,8 +95,15 @@ bool PauseLayer::init(RenderTexture *snapshoot, bool overlayLiveBackdrop)
 
 
 	// Graphics preferences are local-only and never affect multiplayer packets.
-	graphicsQualityItem = CCMenuItemLabel::create(CCLabelBMFont::create("", Fonts::Default), this, menu_selector(PauseLayer::onGraphicsQuality));
-	graphicsShadowsItem = CCMenuItemLabel::create(CCLabelBMFont::create("", Fonts::Default), this, menu_selector(PauseLayer::onGraphicsShadows));
+	// Use the same BMFont/sprite-button language as the preload controls instead of the plain system label.
+	graphicsQualityItem = MenuItemSprite::create(
+		Sprite::createWithSpriteFrameName("preload_on.png"),
+		Sprite::createWithSpriteFrameName("preload_off.png"),
+		nullptr, this, menu_selector(PauseLayer::onGraphicsQuality));
+	graphicsShadowsItem = MenuItemSprite::create(
+		Sprite::createWithSpriteFrameName("preload_on.png"),
+		Sprite::createWithSpriteFrameName("preload_off.png"),
+		nullptr, this, menu_selector(PauseLayer::onGraphicsShadows));
 	updateGraphicsLabels();
 	graphicsMenu = Menu::create(graphicsQualityItem, graphicsShadowsItem, nullptr);
 	graphicsMenu->alignItemsVerticallyWithPadding(8);
@@ -176,19 +184,31 @@ void PauseLayer::onPreload(Ref *sender)
 
 void PauseLayer::updateGraphicsLabels()
 {
-	const int quality = UserDefault::sharedUserDefault()->getIntegerForKey("graphicsQuality", 1);
-	const bool shadows = UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true);
-	const char *qualityName = quality <= 0 ? "Low" : (quality >= 2 ? "High" : "Medium");
+	const int quality = GraphicsSettings::quality();
+	const bool shadows = GraphicsSettings::shadowsEnabled();
+	const char *qualityName = quality == GraphicsSettings::LOW ? "Low" :
+		(quality == GraphicsSettings::HIGH ? "High" : "Medium");
+	const char *shadowName = shadows ? "Shadows: ON" : "Shadows: OFF";
+
 	if (graphicsQualityItem)
-		graphicsQualityItem->setString((std::string("Graphics: ") + qualityName).c_str());
+	{
+		CCLabelBMFont *label = CCLabelBMFont::create(
+			(std::string("Graphics: ") + qualityName).c_str(), Fonts::Default);
+		graphicsQualityItem->removeAllChildren();
+		graphicsQualityItem->addChild(label);
+	}
 	if (graphicsShadowsItem)
-		graphicsShadowsItem->setString(shadows ? "Afterimages: ON" : "Afterimages: OFF");
+	{
+		CCLabelBMFont *label = CCLabelBMFont::create(shadowName, Fonts::Default);
+		graphicsShadowsItem->removeAllChildren();
+		graphicsShadowsItem->addChild(label);
+	}
 }
 
 void PauseLayer::onGraphicsQuality(Ref *)
 {
 	UserDefault *settings = UserDefault::sharedUserDefault();
-	const int current = settings->getIntegerForKey("graphicsQuality", 1);
+	const int current = GraphicsSettings::quality();
 	settings->setIntegerForKey("graphicsQuality", (current + 1) % 3);
 	settings->flush();
 	updateGraphicsLabels();
@@ -197,7 +217,7 @@ void PauseLayer::onGraphicsQuality(Ref *)
 void PauseLayer::onGraphicsShadows(Ref *)
 {
 	UserDefault *settings = UserDefault::sharedUserDefault();
-	settings->setBoolForKey("graphicsShadows", !settings->getBoolForKey("graphicsShadows", true));
+	settings->setBoolForKey("graphicsShadows", !GraphicsSettings::shadowsEnabled());
 	settings->flush();
 	updateGraphicsLabels();
 }

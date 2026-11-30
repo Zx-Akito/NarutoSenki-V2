@@ -31,7 +31,7 @@ namespace GraphicsSettings
         }
     }
 
-    inline GLubyte afterimageOpacity()
+    inline unsigned char afterimageOpacity()
     {
         switch (quality())
         {
@@ -46,12 +46,12 @@ namespace GraphicsSettings
 
     // Apply texture filtering to the currently running scene. This is a live
     // render-state change; it does not recreate the scene or restart the app.
-    inline void applyTextureFiltering(CCNode *node)
+    inline void applyTextureFiltering(cocos2d::CCNode *node)
     {
         if (!node)
             return;
 
-        CCSprite *sprite = dynamic_cast<CCSprite *>(node);
+        cocos2d::CCSprite *sprite = dynamic_cast<cocos2d::CCSprite *>(node);
         if (sprite && sprite->getTexture())
         {
             if (lowQuality())
@@ -64,16 +64,16 @@ namespace GraphicsSettings
         if (!children)
             return;
 
-        CCObject *child = nullptr;
-        CCARRAY_FOREACH(children, child)
+        for (unsigned int i = 0; i < children->count(); ++i)
         {
-            applyTextureFiltering(dynamic_cast<CCNode *>(child));
+            cocos2d::CCObject *child = children->objectAtIndex(i);
+            applyTextureFiltering(dynamic_cast<cocos2d::CCNode *>(child));
         }
     }
 
     inline void applyToRunningScene()
     {
-        CCScene *scene = CCDirector::sharedDirector()->getRunningScene();
+        cocos2d::CCScene *scene = cocos2d::CCDirector::sharedDirector()->getRunningScene();
         if (scene)
             applyTextureFiltering(scene);
     }

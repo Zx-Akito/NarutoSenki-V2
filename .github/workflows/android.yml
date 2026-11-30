@@ -249,23 +249,24 @@ jobs:
         run: |
           python3 -m pip install --user --upgrade telethon
 
-          APK="$(find "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          if [ -z "$APK" ] || [ ! -f "$APK" ] || [ ! -r "$APK" ]; then
-            echo "::error::Built APK was not found or is not readable."
+          mapfile -t APKS < <(find "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print | sort)
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "::error::No debug APKs were found."
             exit 1
           fi
 
-          echo "Sending APK through Telegram MTProto:"
-          ls -lh "$APK"
+          echo "Sending all ABI APKs through Telegram MTProto:"
+          printf '%s\\n' "${APKS[@]}"
+          ls -lh "${APKS[@]}"
 
-          python3 - "$APK" <<'PY'
+          python3 - "${APKS[@]}" <<'PY'
           import asyncio
           import html
           import os
           import sys
           from telethon import TelegramClient
 
-          apk_path = sys.argv[1]
+          apk_paths = sys.argv[1:]
           api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
           api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
           bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -288,16 +289,6 @@ jobs:
           message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed"))
           commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
           website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
-          size_mb = os.path.getsize(apk_path) / (1024 * 1024)
-          caption = (
-              "<b>NarutoSenki V2 — APK Build</b>\n\n"
-              "<b>Branch:</b> <code>" + branch + "</code>\n"
-              "<b>Commit by:</b> Astro Renz\n"
-              "<b>Commit message:</b> " + message + "\n"
-              "<b>Commit hash:</b> <code>#" + commit + "</code>\n"
-              "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
-              '<a href="' + website + '">Visit Astro Renz</a>'
-          )
 
           async def progress(current, total):
               percent = current * 100 / total if total else 0
@@ -307,18 +298,33 @@ jobs:
               client = TelegramClient("narutosenki_ci", api_id, api_hash)
               try:
                   await client.start(bot_token=bot_token)
-                  kwargs = {
-                      "entity": chat_id,
-                      "file": apk_path,
-                      "caption": caption,
-                      "parse_mode": "html",
-                      "force_document": True,
-                      "progress_callback": progress,
-                  }
-                  if topic_id:
-                      kwargs["reply_to"] = int(topic_id)
-                  await client.send_file(**kwargs)
-                  print("\\nAPK successfully sent through Telegram MTProto.")
+                  for apk_path in apk_paths:
+                      if not os.path.isfile(apk_path) or not os.access(apk_path, os.R_OK):
+                          raise RuntimeError(f"APK is missing or unreadable: {apk_path}")
+                      filename = os.path.basename(apk_path)
+                      size_mb = os.path.getsize(apk_path) / (1024 * 1024)
+                      caption = (
+                          "<b>NarutoSenki V2 — APK Build</b>\\n\\n"
+                          "<b>File:</b> <code>" + html.escape(filename) + "</code>\\n"
+                          "<b>Branch:</b> <code>" + branch + "</code>\\n"
+                          "<b>Commit by:</b> Astro Renz\\n"
+                          "<b>Commit message:</b> " + message + "\\n"
+                          "<b>Commit hash:</b> <code>#" + commit + "</code>\\n"
+                          "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
+                          '<a href="' + website + '">Visit Astro Renz</a>'
+                      )
+                      kwargs = {
+                          "entity": chat_id,
+                          "file": apk_path,
+                          "caption": caption,
+                          "parse_mode": "html",
+                          "force_document": True,
+                          "progress_callback": progress,
+                      }
+                      if topic_id:
+                          kwargs["reply_to"] = int(topic_id)
+                      await client.send_file(**kwargs)
+                      print(f"\\nSent {filename} successfully.")
               finally:
                   await client.disconnect()
 

@@ -97,6 +97,66 @@ jobs:
           test -f external/fmt/core.h
           echo "Using vendored fmt: external/fmt/core.h"
 
+      - name: Notify Telegram that build started
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_MESSAGE: ${{ github.event.head_commit.message || 'Manual workflow build' }}
+        shell: bash
+        run: |
+          python3 -m pip install --user --upgrade telethon
+
+          python3 <<'PY'
+          import asyncio
+          import html
+          import os
+          from telethon import TelegramClient
+
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              print("Telegram build-start notification skipped: required secrets/settings are missing.")
+              raise SystemExit(0)
+
+          api_id = int(api_id)
+          if chat_id.lstrip("-").isdigit():
+              chat_id = int(chat_id)
+
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          change = html.escape(os.environ.get("BUILD_MESSAGE", "Manual workflow build").splitlines()[0])
+          caption = (
+              "A new commit has been received by <b>Astro Renz</b>.\n\n"
+              "<b>What has changed:</b>\n"
+              "<blockquote>" + change + "</blockquote>\n\n"
+              "I'm currently building it and will send the APK here when the build is successful.\n\n"
+              "<code>#" + commit + "</code>"
+          )
+
+          async def main():
+              client = TelegramClient("narutosenki_ci", api_id, api_hash)
+              try:
+                  await client.start(bot_token=bot_token)
+                  kwargs = {"entity": chat_id, "message": caption, "parse_mode": "html"}
+                  if topic_id:
+                      kwargs["reply_to"] = int(topic_id)
+                  await client.send_message(**kwargs)
+                  print("Telegram build-start notification sent.")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
+          PY
+
       - name: Build debug APK
         working-directory: projects/NarutoSenki/proj.android-studio
         run: |

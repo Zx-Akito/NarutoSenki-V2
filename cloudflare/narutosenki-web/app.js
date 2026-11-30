@@ -150,4 +150,42 @@ document.getElementById("logout").addEventListener("click", () => {
   closeModal();
 });
 
+async function loadCommunityData() {
+  const statsStatus = document.getElementById("statsStatus");
+  try {
+    const [statsResponse, boardResponse] = await Promise.all([
+      fetch(API + "/api/public/stats"),
+      fetch(API + "/api/leaderboard?limit=8")
+    ]);
+    const stats = await statsResponse.json();
+    const board = await boardResponse.json();
+    if (!statsResponse.ok || !stats.ok) throw new Error("Community stats are unavailable.");
+    document.getElementById("registeredCount").textContent = Number(stats.registered_players || 0).toLocaleString();
+    document.getElementById("rankedCount").textContent = Number(stats.ranked_players || 0).toLocaleString();
+    document.getElementById("onlineCount").textContent = Number(stats.online_now || 0).toLocaleString();
+    statsStatus.textContent = "Live data from the Naruto Senki server";
+    const rows = document.getElementById("leaderboardRows");
+    if (boardResponse.ok && board.ok && Array.isArray(board.players) && board.players.length) {
+      rows.innerHTML = board.players.map((player, index) =>
+        '<div class="leaderboard-row"><span class="rank">' + (index + 1) +
+        '</span><span class="player"></span><span class="score">' +
+        Number(player.pts || 0).toLocaleString() + '</span><span class="score">' +
+        Number(player.pwr || 0).toLocaleString() + '</span></div>'
+      ).join("");
+      rows.querySelectorAll(".player").forEach((node, index) => {
+        node.textContent = board.players[index].username || "Player";
+      });
+      document.getElementById("leaderboardStatus").textContent = "Sorted by points, then power.";
+    } else {
+      rows.innerHTML = '<p class="leaderboard-empty">No ranked players yet. Be among the first to play.</p>';
+      document.getElementById("leaderboardStatus").textContent = "";
+    }
+  } catch (error) {
+    statsStatus.textContent = "Unable to load live community data right now.";
+    document.getElementById("leaderboardRows").innerHTML = '<p class="leaderboard-empty">Leaderboard temporarily unavailable.</p>';
+    document.getElementById("leaderboardStatus").textContent = "";
+  }
+}
+
+loadCommunityData();
 checkSession();

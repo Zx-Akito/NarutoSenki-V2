@@ -112,68 +112,95 @@ jobs:
           path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Send APK to Telegram group
+      - name: Send APK to Telegram group (MTProto)
         if: success()
         continue-on-error: true
         env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
           BUILD_BRANCH: ${{ github.ref_name }}
           BUILD_COMMIT: ${{ github.sha }}
           BUILD_MESSAGE: ${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message || 'Manual workflow build' }}
           WEBSITE_URL: "https://my-angge.x10.mx/"
         shell: bash
         run: |
-          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
-            echo "::warning::Telegram upload skipped. Add the TELEGRAM_BOT_TOKEN repository secret."
-            exit 0
-          fi
+          python3 -m pip install --user --upgrade telethon
 
           APK="$(find "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
-
           if [ -z "$APK" ] || [ ! -f "$APK" ] || [ ! -r "$APK" ]; then
             echo "::error::Built APK was not found or is not readable."
-            echo "APK output directory:"
-            ls -la "$GITHUB_WORKSPACE/projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug" || true
             exit 1
           fi
 
-          echo "Sending APK: $APK"
+          echo "Sending APK through Telegram MTProto:"
           ls -lh "$APK"
 
-          export CAPTION="$(python3 - <<'PY'
-          import html, os
+          python3 - "$APK" <<'PY'
+          import asyncio
+          import html
+          import os
+          import sys
+          from telethon import TelegramClient
+
+          apk_path = sys.argv[1]
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              print("::warning::Telegram MTProto upload skipped. Configure TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_BOT_TOKEN, and TELEGRAM_CHAT_ID secrets/settings.")
+              sys.exit(0)
+
+          try:
+              api_id = int(api_id)
+          except ValueError:
+              raise SystemExit("TELEGRAM_API_ID must be a number.")
+
+          if chat_id.lstrip("-").isdigit():
+              chat_id = int(chat_id)
+
           branch = html.escape(os.environ.get("BUILD_BRANCH", "unknown"))
           message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed"))
           commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
           website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
-          print(
-              "<b> NarutoSenki V2 — APK Build</b>\n\n"
+          size_mb = os.path.getsize(apk_path) / (1024 * 1024)
+          caption = (
+              "<b>NarutoSenki V2 — APK Build</b>\n\n"
               "<b>Branch:</b> <code>" + branch + "</code>\n"
               "<b>Commit by:</b> Astro Renz\n"
               "<b>Commit message:</b> " + message + "\n"
-              "<b>Commit hash:</b> <code>#" + commit + "</code>\n\n"
+              "<b>Commit hash:</b> <code>#" + commit + "</code>\n"
+              "<b>APK size:</b> " + f"{size_mb:.2f} MiB" + "\n\n"
               '<a href="' + website + '">Visit Astro Renz</a>'
           )
+
+          async def progress(current, total):
+              percent = current * 100 / total if total else 0
+              print(f"Upload: {percent:.1f}% ({current}/{total} bytes)", end="\\r", flush=True)
+
+          async def main():
+              client = TelegramClient("narutosenki_ci", api_id, api_hash)
+              try:
+                  await client.start(bot_token=bot_token)
+                  kwargs = {
+                      "entity": chat_id,
+                      "file": apk_path,
+                      "caption": caption,
+                      "parse_mode": "html",
+                      "force_document": True,
+                      "progress_callback": progress,
+                  }
+                  if topic_id:
+                      kwargs["reply_to"] = int(topic_id)
+                  await client.send_file(**kwargs)
+                  print("\\nAPK successfully sent through Telegram MTProto.")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
           PY
-          )"
-
-          APK_SIZE=$(stat -c%s "$APK")
-          if [ "$APK_SIZE" -gt 52428800 ]; then
-            APK_MB=$(( (APK_SIZE + 1048575) / 1048576 ))
-            echo "APK is ${APK_MB} MiB, above Telegram Bot API 50 MiB limit."
-            CAPTION="${CAPTION}\n\n<b>APK:</b> ${APK_MB} MiB\n<b>Telegram:</b> APK exceeds the 50 MiB Bot API limit. APK remains available as the Actions artifact."
-            curl --fail-with-body --silent --show-error \
-              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-              -d "chat_id=${TELEGRAM_CHAT_ID}" \
-              --data-urlencode "text=${CAPTION}" \
-              -d "parse_mode=HTML"
-            exit 0
-          fi
-
-          curl --fail-with-body --silent --show-error \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "document=@${APK}" \
-            -F "caption=${CAPTION}" \
-            -F "parse_mode=HTML"

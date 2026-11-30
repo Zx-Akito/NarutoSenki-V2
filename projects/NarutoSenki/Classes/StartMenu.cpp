@@ -813,7 +813,7 @@ void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *respon
 	if (wasRegister)
 	{
 		delete requestData;
-		if (!response || !response->isSucceed() || status != 200 || body.find("\\"ok\\":true") == std::string::npos)
+		if (!response || !response->isSucceed() || status != 201 || body.find("\\"ok\\":true") == std::string::npos)
 		{
 			std::string serverError;
 			loginJsonString(body, "error", &serverError);
@@ -896,7 +896,7 @@ void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *re
 	if (loginJsonString(body, "username", &username)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", username);
 	if (loginJsonString(body, "id", &accountId)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", accountId);
 	auto readNumber = [&body](const char *key) -> std::string {
-		const std::string marker = std::string("\\\"") + key + "\\\"";
+		const std::string marker = std::string("\"") + key + "\"";
 		size_t p = body.find(marker);
 		if (p == std::string::npos || (p = body.find(':', p + marker.size())) == std::string::npos) return "0";
 		++p;

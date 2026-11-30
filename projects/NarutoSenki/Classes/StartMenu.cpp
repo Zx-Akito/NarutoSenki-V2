@@ -17,6 +17,8 @@ namespace
 struct LoginRequestData
 {
 	std::string username;
+	std::string password;
+	bool isRegister;
 };
 
 static std::string loginJsonEscape(const std::string &value)
@@ -267,6 +269,7 @@ StartMenu::StartMenu()
 	loginUserFieldBg = nullptr;
 	loginPwFieldBg = nullptr;
 	loginRequestPending = false;
+	registrationMode = false;
 }
 
 bool StartMenu::init()
@@ -430,6 +433,24 @@ void StartMenu::onEnter()
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isBGM"))
 	{
 		SimpleAudioEngine::sharedEngine()->playBackgroundMusic(MENU_MUSIC, true);
+	}
+
+	// Validate the saved Cloudflare session whenever the main menu becomes active.
+	const std::string token = trimmedUserDefaultString("ns_account_token");
+	if (!token.empty())
+	{
+		std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+		if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+		while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+		auto *request = new CCHttpRequest();
+		request->setUrl((apiBase + "/api/me").c_str());
+		request->setRequestType(CCHttpRequest::kHttpGet);
+		std::vector<std::string> headers;
+		headers.push_back(std::string("Authorization: Bearer ") + token);
+		request->setHeaders(headers);
+		request->setResponseCallback(this, httpresponse_selector(StartMenu::onSessionVerifyResponse));
+		CCHttpClient::getInstance()->send(request);
+		request->release();
 	}
 }
 
@@ -677,6 +698,15 @@ void StartMenu::onLoginBtn(Ref *sender)
 	closeBtn->setPosition(Vec2(winSize.width / 2 + 40, winSize.height / 2 - 36));
 	loginLayer->addChild(loginMenu, 3);
 
+	auto modeLabel = CCLabelTTF::create(
+		registrationMode ? "Already registered? Login" : "Create a new account",
+		FONT_NAME, 10);
+	modeLabel->setColor(ccc3(255, 230, 150));
+	auto modeButton = MenuItemLabel::create(modeLabel, this, menu_selector(StartMenu::onLoginModeToggle));
+	auto modeMenu = Menu::create(modeButton, nullptr);
+	modeMenu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 65));
+	loginLayer->addChild(modeMenu, 4);
+
 	addChild(loginLayer, 800);
 	updateLoginFieldHighlight(true);
 }
@@ -707,6 +737,14 @@ void StartMenu::onLoginLayerClose(Ref *sender)
 	loginPwFieldBg = nullptr;
 }
 
+void StartMenu::onLoginModeToggle(Ref *sender)
+{
+	if (loginRequestPending) return;
+	registrationMode = !registrationMode;
+	onLoginLayerClose(nullptr);
+	onLoginBtn(nullptr);
+}
+
 void StartMenu::onLoginLayerSubmit(Ref *sender)
 {
 	if (loginRequestPending) return;
@@ -722,10 +760,14 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front()))) s.erase(s.begin());
 	};
 	trimInPlace(user);
-	trimInPlace(pw);
 	if (user.empty() || pw.empty())
 	{
 		addChild(CCTips::create("LoginEmpty"), 5000);
+		return;
+	}
+	if (registrationMode && (user.size() < 3 || user.size() > 24 || pw.size() < 6 || pw.size() > 128))
+	{
+		addChild(CCTips::create("LoginFail"), 5000);
 		return;
 	}
 
@@ -733,9 +775,10 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 	if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
 	while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
 
-	const std::string url = apiBase + "/api/login";
-	const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(user) +
-		"\",\"password\":\"" + loginJsonEscape(pw) + "\"}";
+	const std::string endpoint = registrationMode ? "/api/register" : "/api/login";
+	const std::string url = apiBase + endpoint;
+	const std::string payload = std::string("{\\"username\\":\\"") + loginJsonEscape(user) +
+		"\\",\\"password\\":\\"" + loginJsonEscape(pw) + "\\"}";
 	auto *request = new CCHttpRequest();
 	request->setUrl(url.c_str());
 	request->setRequestType(CCHttpRequest::kHttpPost);
@@ -744,7 +787,7 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 	headers.push_back("Content-Type: application/json");
 	request->setHeaders(headers);
 	request->setResponseCallback(this, httpresponse_selector(StartMenu::onLoginHttpResponse));
-	request->setUserData(new LoginRequestData{user});
+	request->setUserData(new LoginRequestData{user, pw, registrationMode});
 	loginRequestPending = true;
 	CCHttpClient::getInstance()->send(request);
 	request->release();
@@ -756,8 +799,9 @@ void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *respon
 	auto *request = response ? response->getHttpRequest() : nullptr;
 	auto *requestData = request ? static_cast<LoginRequestData *>(request->getUserData()) : nullptr;
 	const std::string username = requestData ? requestData->username : "";
+	const std::string password = requestData ? requestData->password : "";
+	const bool wasRegister = requestData && requestData->isRegister;
 	if (request) request->setUserData(nullptr);
-	delete requestData;
 
 	std::string body;
 	if (response && response->getResponseData())
@@ -765,13 +809,48 @@ void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *respon
 		const auto *data = response->getResponseData();
 		body.assign(data->begin(), data->end());
 	}
+	const long status = response ? response->getResponseCode() : 0;
+	if (wasRegister)
+	{
+		delete requestData;
+		if (!response || !response->isSucceed() || status != 200 || body.find("\\"ok\\":true") == std::string::npos)
+		{
+			std::string serverError;
+			loginJsonString(body, "error", &serverError);
+			CCLOG("Cloudflare registration failed (HTTP %ld): %s", status, serverError.empty() ? "Registration rejected" : serverError.c_str());
+			addChild(CCTips::create("LoginFail"), 5000);
+			return;
+		}
+
+		// Registration creates the account; login immediately to obtain its session token.
+		std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+		if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+		while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+		const std::string payload = std::string("{\\"username\\":\\"") + loginJsonEscape(username) +
+			"\\",\\"password\\":\\"" + loginJsonEscape(password) + "\\"}";
+		auto *loginRequest = new CCHttpRequest();
+		loginRequest->setUrl((apiBase + "/api/login").c_str());
+		loginRequest->setRequestType(CCHttpRequest::kHttpPost);
+		loginRequest->setRequestData(payload.c_str(), static_cast<unsigned int>(payload.size()));
+		std::vector<std::string> headers;
+		headers.push_back("Content-Type: application/json");
+		loginRequest->setHeaders(headers);
+		loginRequest->setResponseCallback(this, httpresponse_selector(StartMenu::onLoginHttpResponse));
+		loginRequest->setUserData(new LoginRequestData{username, password, false});
+		loginRequestPending = true;
+		CCHttpClient::getInstance()->send(loginRequest);
+		loginRequest->release();
+		return;
+	}
+	delete requestData;
+
 	std::string token, accountId, serverError;
-	if (!response || !response->isSucceed() || response->getResponseCode() != 200 ||
+	if (!response || !response->isSucceed() || status != 200 ||
 		!loginJsonString(body, "token", &token) || !loginJsonString(body, "id", &accountId) ||
 		token.empty() || accountId.empty())
 	{
 		loginJsonString(body, "error", &serverError);
-		CCLOG("Cloudflare login failed (HTTP %ld): %s", response ? response->getResponseCode() : 0,
+		CCLOG("Cloudflare login failed (HTTP %ld): %s", status,
 			serverError.empty() ? (response ? response->getErrorBuffer() : "No response") : serverError.c_str());
 		addChild(CCTips::create("LoginFail"), 5000);
 		return;
@@ -785,9 +864,55 @@ void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *respon
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "0");
 	UserDefault::sharedUserDefault()->flush();
 
+	registrationMode = false;
 	onLoginLayerClose(nullptr);
 	rebuildLoginAccountMenu();
 	addChild(CCTips::create("LoginSuccess"), 5000);
+}
+
+void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *response)
+{
+	std::string body;
+	if (response && response->getResponseData())
+	{
+		const auto *data = response->getResponseData();
+		body.assign(data->begin(), data->end());
+	}
+	if (!response || !response->isSucceed() || response->getResponseCode() != 200 ||
+		body.find("\\"ok\\":true") == std::string::npos)
+	{
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_token", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "");
+		UserDefault::sharedUserDefault()->flush();
+		rebuildLoginAccountMenu();
+		return;
+	}
+
+	std::string username, accountId, group, power, points, coins;
+	if (loginJsonString(body, "username", &username)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", username);
+	if (loginJsonString(body, "id", &accountId)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", accountId);
+	auto readNumber = [&body](const char *key) -> std::string {
+		const std::string marker = std::string("\\\"") + key + "\\\"";
+		size_t p = body.find(marker);
+		if (p == std::string::npos || (p = body.find(':', p + marker.size())) == std::string::npos) return "0";
+		++p;
+		while (p < body.size() && std::isspace(static_cast<unsigned char>(body[p]))) ++p;
+		size_t end = p;
+		while (end < body.size() && (std::isdigit(static_cast<unsigned char>(body[end])) || body[end] == '-')) ++end;
+		return end > p ? body.substr(p, end - p) : "0";
+	};
+	group = readNumber("group_id");
+	power = readNumber("pwr");
+	points = readNumber("pts");
+	coins = readNumber("coins");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", group);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", points);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", coins);
+	UserDefault::sharedUserDefault()->flush();
 }
 
 void StartMenu::editBoxEditingDidBegin(CCEditBox *editBox)

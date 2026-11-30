@@ -42,10 +42,6 @@ android {
             }
         }
 
-        ndk {
-            abiFilters = []
-            abiFilters.addAll(PROP_APP_ABI.split(':').collect { it as String })
-        }
     }
 
     // Produce a smaller APK for each CPU architecture instead of one APK containing both.

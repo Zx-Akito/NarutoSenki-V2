@@ -5,103 +5,94 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
 <title>Naruto Senki — Online Battle</title>
-<meta name="description" content="Create your Naruto Senki account, explore the game, and join online battles.">
-<link rel="preconnect" href="https://narutosenki.my.id">
+<meta name="description" content="Enter the Naruto Senki battlefield. Create your account, explore fighters, and join online battles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <div class="ambient" aria-hidden="true"></div>
 <header class="site-header">
   <a class="brand" href="#home" aria-label="Naruto Senki home"><span class="brand-mark">火</span><span>NARUTO <b>SENKI</b></span></a>
-  <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#home">Home</a><a href="#about">About</a><a href="#gameplay">Gameplay</a><a href="#characters">Characters</a>
-  </nav>
-  <div class="header-actions">
-    <button id="themeToggle" class="icon-button" type="button" aria-label="Switch theme">☼</button>
-    <button id="accountOpen" class="button button-small" type="button">LOGIN / REGISTER</button>
-  </div>
+  <nav class="desktop-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#history">History</a><a href="#characters">Characters</a><a href="#leaderboard">Leaderboard</a></nav>
+  <div class="header-actions"><button id="themeToggle" class="icon-button" type="button" aria-label="Switch theme">☼</button><button id="accountOpen" class="button button-small" type="button">LOGIN / REGISTER</button></div>
 </header>
-<nav class="mobile-nav" aria-label="Mobile navigation"><a href="#home">⌂<span>HOME</span></a><a href="#characters">⚔<span>FIGHTERS</span></a><a href="#gameplay">▤<span>GAMEPLAY</span></a><button type="button" data-open-account>♙<span>ACCOUNT</span></button></nav>
+<nav class="mobile-nav" aria-label="Mobile navigation"><a href="#home">⌂<span>HOME</span></a><a href="#characters">⚔<span>FIGHTERS</span></a><a href="#leaderboard">♛<span>RANKS</span></a><button type="button" data-open-account>♙<span>ACCOUNT</span></button></nav>
 
 <main id="home">
 <section class="hero section-wrap">
-  <div class="hero-art" aria-hidden="true"><div class="sun-disc"></div><div class="kanji">火影戦記</div><div class="hero-slash"></div></div>
+  <div class="hero-art" aria-hidden="true"><div class="hero-silhouette"><span>忍</span></div><div class="sun-disc"></div><div class="kanji">火影戦記</div><div class="hero-slash"></div></div>
   <div class="hero-copy">
     <p class="eyebrow"><span class="live-dot"></span> FAN-MADE 3V3 ACTION</p>
     <h1>NARUTO<br><em>SENKI</em></h1>
-    <p class="hero-description">Enter the battlefield. Build your team, master unique skills, and fight alongside players online.</p>
-    <div class="hero-actions"><button class="button button-primary" type="button" data-open-account>Create your account <span>↗</span></button><a class="button button-ghost" href="#gameplay">Explore the game <span>↓</span></a></div>
+    <p class="hero-description">A fast-paced 2D action battle experience. Build your team, master unique skills, and fight your way across the battlefield.</p>
+    <div class="hero-actions"><button class="button button-primary" type="button" data-open-account>Enter the battlefield <span>↗</span></button><a class="button button-ghost" href="#history">Discover the game <span>↓</span></a></div>
     <p class="hero-footnote">ONE ACCOUNT · WEBSITE + GAME LOGIN</p>
   </div>
   <div class="hero-side-note">忍者の道 <span>— THE WAY OF THE NINJA —</span></div>
 </section>
 
-<section class="community-strip section-wrap" aria-label="Game features">
-  <div><strong>ONLINE</strong><span>Multiplayer battles</span></div><div><strong>3V3</strong><span>Team-based combat</span></div><div><strong>YOUR ACCOUNT</strong><span>Cloudflare-powered login</span></div>
+<section class="stats-strip section-wrap" aria-label="Community statistics">
+  <article class="stat-card"><span class="stat-icon">人</span><div><strong id="registeredCount">—</strong><span>REGISTERED PLAYERS</span></div></article>
+  <article class="stat-card"><span class="stat-icon">♛</span><div><strong id="rankedCount">—</strong><span>RANKED PLAYERS</span></div></article>
+  <article class="stat-card"><span class="stat-icon">●</span><div><strong id="onlineCount">—</strong><span>ONLINE NOW</span></div></article>
+  <p id="statsStatus" class="stats-status" aria-live="polite">Connecting to the player database…</p>
 </section>
 
-<section id="about" class="content-section section-wrap">
-  <div class="section-heading"><p class="eyebrow">01 / THE PROJECT</p><h2>A WORLD OF<br><em>SHINOBI</em></h2></div>
-  <div class="about-copy"><p>Naruto Senki is a fast-paced side-scrolling action game where every character brings a different fighting style to the battlefield.</p><p>Create one account on this website and use the same username and password when signing in to the game. Your account is managed by our online server.</p><button class="text-link" type="button" data-open-account>Get started <span>↗</span></button></div>
-</section>
-
-<section id="gameplay" class="gameplay-section">
-  <div class="section-wrap gameplay-inner">
-    <div class="section-heading"><p class="eyebrow">02 / BATTLE SYSTEM</p><h2>FIGHT WITH<br><em>YOUR STYLE</em></h2><p class="muted">Fast matches. Distinct abilities. Team coordination.</p></div>
-    <div class="feature-list">
-      <article><span>01</span><div><h3>Unique hero skills</h3><p>Choose a fighter and learn the skills that make their play style different.</p></div></article>
-      <article><span>02</span><div><h3>Side-lane pressure</h3><p>Move through the battlefield, challenge opponents, and support your team.</p></div></article>
-      <article><span>03</span><div><h3>Online matches</h3><p>Connect through the multiplayer service and compete with another player.</p></div></article>
-    </div>
+<section id="history" class="content-section section-wrap history-section">
+  <div class="section-heading"><p class="eyebrow">01 / THE JOURNEY</p><h2>A BRIEF<br><em>HISTORY</em></h2><p class="muted">A fan-made game shaped by the community and continued by new generations of players.</p></div>
+  <div class="timeline">
+    <article class="timeline-item"><span class="timeline-number">01</span><div><p class="timeline-tag">THE BEGINNING</p><h3>V1 — Konoha vs. Akatsuki</h3><p>The early Naruto Senki experience introduced side-scrolling ninja battles and team-based action.</p></div></article>
+    <article class="timeline-item"><span class="timeline-number">02</span><div><p class="timeline-tag">THE EVOLUTION</p><h3>Naruto Senki</h3><p>The game grew into a recognizable fan-community project, inspired by classic lane-based strategy battles.</p></div></article>
+    <article class="timeline-item"><span class="timeline-number">03</span><div><p class="timeline-tag">THE NEXT CHAPTER</p><h3>Online redevelopment</h3><p>This project continues the experience with account services and an online multiplayer backend.</p></div></article>
   </div>
 </section>
+
+<section id="gameplay" class="gameplay-section"><div class="section-wrap gameplay-inner">
+  <div class="section-heading"><p class="eyebrow">02 / BATTLE SYSTEM</p><h2>FAST-PACED<br><em>3V3 BATTLE</em></h2><p class="muted">Choose your fighter. Read the battlefield. Work with your team.</p></div>
+  <div class="feature-list">
+    <article><span>01</span><div><h3>Unique hero skills</h3><p>Every character brings a different style, from aggressive combos to tactical defense.</p></div></article>
+    <article><span>02</span><div><h3>Side-lane pressure</h3><p>Push forward, defend your side, and create openings for your team.</p></div></article>
+    <article><span>03</span><div><h3>Online battles</h3><p>Connect through the multiplayer service and face another player online.</p></div></article>
+  </div>
+</div></section>
 
 <section id="characters" class="content-section section-wrap characters-section">
-  <div class="section-heading"><p class="eyebrow">03 / CHOOSE YOUR FIGHTER</p><h2>CHOOSE YOUR<br><em>NINJA</em></h2></div>
+  <div class="section-heading"><p class="eyebrow">03 / CHOOSE YOUR FIGHTER</p><h2>CHOOSE YOUR<br><em>NINJA</em></h2><p class="muted">Build your lineup from familiar faces, each with their own battle identity.</p></div>
   <div class="character-grid">
-    <article class="character-card"><span class="character-symbol">火</span><h3>NARUTO</h3><p>Relentless spirit</p></article>
-    <article class="character-card"><span class="character-symbol">雷</span><h3>SASUKE</h3><p>Precision and power</p></article>
-    <article class="character-card"><span class="character-symbol">桜</span><h3>SAKURA</h3><p>Strength and control</p></article>
-    <article class="character-card"><span class="character-symbol">写</span><h3>KAKASHI</h3><p>Calm and tactical</p></article>
+    <article class="character-card naruto-card"><span class="character-symbol">火</span><h3>NARUTO</h3><p>Unbreakable spirit</p></article>
+    <article class="character-card sasuke-card"><span class="character-symbol">雷</span><h3>SASUKE</h3><p>Precision and power</p></article>
+    <article class="character-card sakura-card"><span class="character-symbol">桜</span><h3>SAKURA</h3><p>Strength and control</p></article>
+    <article class="character-card kakashi-card"><span class="character-symbol">写</span><h3>KAKASHI</h3><p>Calm and tactical</p></article>
   </div>
-  <p class="muted character-note">Character roster and battle selection are handled inside the game.</p>
+  <p class="muted character-note">Featured fighters are a small preview. The full roster is available in the game.</p>
 </section>
 
-<section id="account" class="account-cta section-wrap">
-  <div><p class="eyebrow">READY TO ENTER?</p><h2>YOUR NEXT<br><em>BATTLE BEGINS HERE</em></h2><p class="muted">Create an account or sign in with your existing game credentials.</p></div>
-  <button class="button button-primary" type="button" data-open-account>LOGIN / REGISTER <span>↗</span></button>
-</section>
+<section id="leaderboard" class="leaderboard-section"><div class="section-wrap leaderboard-inner">
+  <div class="section-heading"><p class="eyebrow">04 / THE COMPETITION</p><h2>TOP<br><em>SHINOBI</em></h2><p class="muted">Player rankings are loaded from the account database.</p></div>
+  <div class="leaderboard-panel"><div class="leaderboard-head"><span>RANK</span><span>PLAYER</span><span>PTS</span><span>PWR</span></div><div id="leaderboardRows"><p class="leaderboard-empty">Loading leaderboard…</p></div><p id="leaderboardStatus" class="leaderboard-status" aria-live="polite"></p></div>
+</div></section>
+
+<section class="account-cta section-wrap"><div><p class="eyebrow">READY TO ENTER?</p><h2>YOUR NEXT<br><em>BATTLE BEGINS HERE</em></h2><p class="muted">Create an account or sign in with your existing game credentials. One account works on the website and in the game.</p></div><button class="button button-primary" type="button" data-open-account>LOGIN / REGISTER <span>↗</span></button></section>
 </main>
 
-<footer class="site-footer"><a class="brand" href="#home"><span class="brand-mark">火</span><span>NARUTO <b>SENKI</b></span></a><span>Online account portal · Powered by Cloudflare</span><a href="#home">Back to top ↑</a></footer>
+<footer class="site-footer"><a class="brand" href="#home"><span class="brand-mark">火</span><span>NARUTO <b>SENKI</b></span></a><span>Fan-made action battle project · Online services powered by Cloudflare</span><a href="#home">Back to top ↑</a></footer>
 
 <div id="authModal" class="modal" hidden>
   <div class="modal-backdrop" data-close-modal></div>
   <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button id="modalClose" class="modal-close" type="button" aria-label="Close">×</button>
-    <div id="authView">
-      <p class="eyebrow">NARUTO SENKI ACCOUNT</p><h2 id="modalTitle">ENTER THE<br><em>SHINOBI WORLD</em></h2>
+    <div id="authView"><p class="eyebrow">NARUTO SENKI ACCOUNT</p><h2 id="modalTitle">ENTER THE<br><em>SHINOBI WORLD</em></h2>
       <div class="auth-tabs"><button class="auth-tab active" type="button" data-mode="login">LOGIN</button><button class="auth-tab" type="button" data-mode="register">REGISTER</button></div>
       <form id="accountForm">
         <label>USERNAME<input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required placeholder="your_username"></label>
         <label>PASSWORD<input id="password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" required placeholder="Enter your password"></label>
         <button class="button button-primary full" id="submit" type="submit">LOGIN <span>↗</span></button>
-      </form>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-      <p class="form-note">Use the same credentials for the website and the game.</p>
+      </form><p id="status" class="status" role="status" aria-live="polite"></p><p class="form-note">Use the same credentials for the website and the game.</p>
     </div>
-    <div id="profileView" hidden>
-      <p class="eyebrow">PLAYER PROFILE</p><div class="profile-title"><h2 id="welcome">PLAYER</h2><span class="online"><i></i> ONLINE</span></div>
-      <div class="profile-grid">
-        <div class="profile-field"><span>NAME</span><strong id="profileName">—</strong></div>
-        <div class="profile-field"><span>GROUP</span><strong id="profileGroup">0</strong></div>
-        <div class="profile-field wide"><span>PLAYER ID</span><strong id="profileId">—</strong></div>
-        <div class="stat-field"><span>PWR</span><strong id="profilePwr">0</strong></div>
-        <div class="stat-field"><span>PTS</span><strong id="profilePts">0</strong></div>
-        <div class="stat-field coins"><span>COINS</span><strong id="profileCoins">0</strong></div>
-      </div>
-      <p class="form-note">Player information is loaded from your game account.</p>
-      <button id="logout" class="button button-ghost full" type="button">LOG OUT</button>
+    <div id="profileView" hidden><p class="eyebrow">PLAYER PROFILE</p><div class="profile-title"><h2 id="welcome">PLAYER</h2><span class="online"><i></i> ONLINE</span></div>
+      <div class="profile-grid"><div class="profile-field"><span>NAME</span><strong id="profileName">—</strong></div><div class="profile-field"><span>GROUP</span><strong id="profileGroup">0</strong></div><div class="profile-field wide"><span>PLAYER ID</span><strong id="profileId">—</strong></div><div class="stat-field"><span>PWR</span><strong id="profilePwr">0</strong></div><div class="stat-field"><span>PTS</span><strong id="profilePts">0</strong></div><div class="stat-field coins"><span>COINS</span><strong id="profileCoins">0</strong></div></div>
+      <p class="form-note">Player information is loaded from your game account.</p><button id="logout" class="button button-ghost full" type="button">LOG OUT</button>
     </div>
   </section>
 </div>

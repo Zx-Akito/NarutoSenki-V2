@@ -61,7 +61,7 @@ jobs:
               "<b>What has changed:</b>\n"
               "<blockquote>" + change + "</blockquote>\n\n"
               "I'm currently building it and will send the APK here when the build is successful.\n\n"
-              "<code>#" + commit + "</code>"
+              "#" + commit
           )
 
           async def main():

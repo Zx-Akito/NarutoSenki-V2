@@ -157,7 +157,7 @@ export default {
 
     if (url.pathname === "/api/public/stats" && request.method === "GET") {
       const counts = await env.DB.prepare(
-        "SELECT COUNT(*) AS registered_players, SUM(CASE WHEN pts > 0 THEN 1 ELSE 0 END) AS ranked_players FROM accounts"
+        "SELECT COUNT(*) AS registered_players, SUM(CASE WHEN pts > 0 OR pwr > 0 THEN 1 ELSE 0 END) AS ranked_players FROM accounts"
       ).first();
       const onlineResponse = await env.MATCH_ROOM.get(env.MATCH_ROOM.idFromName("global-lobby"))
         .fetch("https://match-room.internal/stats");

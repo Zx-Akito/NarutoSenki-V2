@@ -112,7 +112,7 @@
 			<p type="attackValue">660</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">48</p>
-			<p type="cd">10</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">1980</p>
 		</data>
 		<frame>
@@ -144,7 +144,7 @@
 			<p type="attackValue">0</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">0</p>
-			<p type="cd">15</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">0</p>
 		</data>
 		<frame>
@@ -161,7 +161,7 @@
 			<p type="attackValue">0</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">0</p>
-			<p type="cd">25</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">3440</p>
 		</data>
 		<frame>
@@ -183,7 +183,7 @@
 			<p type="attackValue">760</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">48</p>
-			<p type="cd">1</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">4560</p>
 		</data>
 		<frame>
@@ -231,7 +231,7 @@
 			<p type="attackValue">0</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">9</p>
-			<p type="cd">1</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">10000</p>
 		</data>
 		<frame>
@@ -278,7 +278,7 @@
 			<p type="attackValue">460</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">48</p>
-			<p type="cd">10</p>
+			<p type="cd">0</p>
 		</data>
 		<frame>
 			<e type="setSound">Audio/Effect/rasen.wav</e>
@@ -306,7 +306,7 @@
 			<p type="attackValue">0</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">0</p>
-			<p type="cd">15</p>
+			<p type="cd">0</p>
 		</data>
 		<frame>
 			<f>RikudoNaruto_Skill11_001</f>

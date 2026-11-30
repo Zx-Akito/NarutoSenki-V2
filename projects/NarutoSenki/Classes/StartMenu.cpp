@@ -1058,7 +1058,7 @@ void StartMenu::onLeaderboardBtn(Ref *sender)
 	auto *closeBtn = CCMenuItemLabel::create(closeLabel, this, menu_selector(StartMenu::onLeaderboardBtn));
 	closeBtn->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 82));
 	auto *closeMenu = Menu::create(closeBtn, nullptr);
-	closeMenu->setPosition(Vec2::ZERO);
+	closeMenu->setPosition(Vec2(0, 0));
 	leaderboardLayer->addChild(closeMenu, 3);
 
 	addChild(leaderboardLayer, 900);

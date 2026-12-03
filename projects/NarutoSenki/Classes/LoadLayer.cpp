@@ -296,23 +296,45 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
-	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
+	auto firstFrameName = format("{}_Walk_01", player);
+	auto loadingAvator = Sprite::createWithSpriteFrameName(firstFrameName.c_str());
+	if (loadingAvator == nullptr)
+	{
+		CCLOG("[LoadLayer] Missing loading frame: %s", firstFrameName.c_str());
+		return;
+	}
+
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));
 
 	// FIXME: Use the other way get animation frame count
 	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
-	Vector<SpriteFrame *> animeFrames(frameCount);
+	Vector<SpriteFrame *> animeFrames;
 	for (int i = 1; i < frameCount; i++)
 	{
 		auto frame = getSpriteFrame("{}_Walk_{:02d}", player, i);
-		animeFrames.pushBack(frame);
+		if (frame != nullptr)
+			animeFrames.pushBack(frame);
+		else
+			CCLOG("[LoadLayer] Missing loading animation frame: %s_Walk_%02d", player, i);
+	}
+
+	if (animeFrames.empty())
+	{
+		CCLOG("[LoadLayer] No loading animation frames available for %s", player);
+		return;
 	}
 
 	auto tempAnimation = Animation::createWithSpriteFrames(animeFrames, 1.0f / 10.0f);
+	if (tempAnimation == nullptr)
+		return;
 	auto tempAction = Animate::create(tempAnimation);
+	if (tempAction == nullptr)
+		return;
 	auto animAction = RepeatForever::create(tempAction);
+	if (animAction == nullptr)
+		return;
 
 	addChild(loadingAvator);
 	loadingAvator->runAction(animAction);

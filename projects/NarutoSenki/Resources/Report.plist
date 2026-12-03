@@ -1789,25 +1789,7 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
-        </dict>
-        <key>metadata</key>
-        <dict>
-            <key>format</key>
-            <integer>3</integer>
-            <key>pixelFormat</key>
-            <string>RGBA8888</string>
-            <key>premultiplyAlpha</key>
-            <false/>
-            <key>realTextureFileName</key>
-            <string>Report.png</string>
-            <key>size</key>
-            <string>{512,512}</string>
-            <key>smartupdate</key>
-            <string>$TexturePacker:SmartUpdate:ba87a5f8ef90a6df3e61cc0411906c3f:8a435d943ab80fefadcefe3ec103dc3b:b4eec95e708e605759124f96834a79cf$</string>
-            <key>textureFileName</key>
-            <string>Report.png</string>
-        </dict>
-    <key>SasukeRevamp_rp.png</key>
+            <key>SasukeRevamp_rp.png</key>
             <dict>
                 <key>aliases</key>
                 <array/>
@@ -1841,5 +1823,24 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>3</integer>
+            <key>pixelFormat</key>
+            <string>RGBA8888</string>
+            <key>premultiplyAlpha</key>
+            <false/>
+            <key>realTextureFileName</key>
+            <string>Report.png</string>
+            <key>size</key>
+            <string>{512,512}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:ba87a5f8ef90a6df3e61cc0411906c3f:8a435d943ab80fefadcefe3ec103dc3b:b4eec95e708e605759124f96834a79cf$</string>
+            <key>textureFileName</key>
+            <string>Report.png</string>
+        </dict>
+
 </dict>
 </plist>

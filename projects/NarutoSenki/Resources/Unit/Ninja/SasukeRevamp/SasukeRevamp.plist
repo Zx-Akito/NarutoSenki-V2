@@ -1280,6 +1280,84 @@
 		<string>{4769,4988}</string>
 		<key>textureFileName</key>
 		<string>SasukeRevamp.pvr.ccz</string>
-	</dict>
+	<key>SasukeRevamp_Walk_01</key>
+		<dict>
+			<key>frame</key>
+			<string>{{2852,3383},{70,58}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{70,58}}</string>
+			<key>sourceSize</key>
+			<string>{70,58}</string>
+		</dict>
+<key>SasukeRevamp_Walk_02</key>
+		<dict>
+			<key>frame</key>
+			<string>{{2905,3213},{70,58}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{70,58}}</string>
+			<key>sourceSize</key>
+			<string>{70,58}</string>
+		</dict>
+<key>SasukeRevamp_Walk_03</key>
+		<dict>
+			<key>frame</key>
+			<string>{{2905,3271},{70,58}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{70,58}}</string>
+			<key>sourceSize</key>
+			<string>{70,58}</string>
+		</dict>
+<key>SasukeRevamp_Walk_04</key>
+		<dict>
+			<key>frame</key>
+			<string>{{2922,3329},{70,58}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{70,58}}</string>
+			<key>sourceSize</key>
+			<string>{70,58}</string>
+		</dict>
+<key>SasukeRevamp_Walk_05</key>
+		<dict>
+			<key>frame</key>
+			<string>{{2922,3387},{70,58}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{70,58}}</string>
+			<key>sourceSize</key>
+			<string>{70,58}</string>
+		</dict>
+<key>SasukeRevamp_Walk_06</key>
+		<dict>
+			<key>frame</key>
+			<string>{{2630,4633},{70,58}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{70,58}}</string>
+			<key>sourceSize</key>
+			<string>{70,58}</string>
+		</dict>
+</dict>
 </dict>
 </plist>

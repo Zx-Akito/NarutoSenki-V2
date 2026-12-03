@@ -752,6 +752,23 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
+            <key>SasukeRevamp_CutIn.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{230,210}</string>
+                <key>spriteSourceSize</key>
+                <string>{230,210}</string>
+                <key>textureRect</key>
+                <string>{{1271,449},{230,210}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
         </dict>
         <key>metadata</key>
         <dict>
@@ -770,22 +787,6 @@
             <key>textureFileName</key>
             <string>Ougis2.png</string>
         </dict>
-    <key>SasukeRevamp_CutIn.png</key>
-            <dict>
-                <key>aliases</key>
-                <array/>
-                <key>anchor</key>
-                <string>{0.5,0.5}</string>
-                <key>spriteOffset</key>
-                <string>{0,0}</string>
-                <key>spriteSize</key>
-                <string>{230,210}</string>
-                <key>spriteSourceSize</key>
-                <string>{230,210}</string>
-                <key>textureRect</key>
-                <string>{{1271,449},{230,210}}</string>
-                <key>textureRotated</key>
-                <false/>
-            </dict>
+
 </dict>
 </plist>

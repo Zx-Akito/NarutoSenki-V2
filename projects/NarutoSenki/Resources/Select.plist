@@ -1894,5 +1894,44 @@
             <key>textureFileName</key>
             <string>Select.png</string>
         </dict>
-    </dict>
+    <key>SasukeRevamp_font.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{1731,40},{194,58}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{194,58}}</string>
+                <key>sourceSize</key>
+                <string>{194,58}</string>
+            </dict>
+<key>SasukeRevamp_half.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{1523,597},{141,196}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{141,196}}</string>
+                <key>sourceSize</key>
+                <string>{141,196}</string>
+            </dict>
+<key>SasukeRevamp_select.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{385,224},{35,65}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{35,65}}</string>
+                <key>sourceSize</key>
+                <string>{35,65}</string>
+            </dict>
+</dict>
 </plist>

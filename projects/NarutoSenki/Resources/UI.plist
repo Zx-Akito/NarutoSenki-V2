@@ -4714,5 +4714,107 @@
             <key>textureFileName</key>
             <string>UI.png</string>
         </dict>
-    </dict>
+    <key>SasukeRevamp_avator.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.45,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{-1,0}</string>
+                <key>spriteSize</key>
+                <string>{84,88}</string>
+                <key>spriteSourceSize</key>
+                <string>{100,88}</string>
+                <key>textureRect</key>
+                <string>{{567,180},{84,88}}</string>
+                <key>textureRotated</key>
+                <true/>
+            </dict>
+<key>SasukeRevamp_skill1.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{44,44}</string>
+                <key>spriteSourceSize</key>
+                <string>{44,44}</string>
+                <key>textureRect</key>
+                <string>{{272,709},{44,44}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_skill2.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{44,44}</string>
+                <key>spriteSourceSize</key>
+                <string>{44,44}</string>
+                <key>textureRect</key>
+                <string>{{407,732},{44,44}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_skill3.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{44,44}</string>
+                <key>spriteSourceSize</key>
+                <string>{44,44}</string>
+                <key>textureRect</key>
+                <string>{{449,438},{44,44}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_skill4.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{44,44}</string>
+                <key>spriteSourceSize</key>
+                <string>{44,44}</string>
+                <key>textureRect</key>
+                <string>{{452,732},{44,44}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_skill5.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{44,44}</string>
+                <key>spriteSourceSize</key>
+                <string>{44,44}</string>
+                <key>textureRect</key>
+                <string>{{317,753},{44,44}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+</dict>
 </plist>

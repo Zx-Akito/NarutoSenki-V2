@@ -3558,5 +3558,90 @@
             <key>textureFileName</key>
             <string>Record2.png</string>
         </dict>
-    </dict>
+    <key>SasukeRevamp_label1.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{291,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{291,17}</string>
+                <key>textureRect</key>
+                <string>{{1063,519},{291,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label2.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{243,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{243,17}</string>
+                <key>textureRect</key>
+                <string>{{1603,558},{243,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label3.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{261,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{261,17}</string>
+                <key>textureRect</key>
+                <string>{{1751,290},{261,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label4.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{307,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{307,17}</string>
+                <key>textureRect</key>
+                <string>{{1198,156},{307,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label5.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{318,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{318,17}</string>
+                <key>textureRect</key>
+                <string>{{836,270},{318,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+</dict>
 </plist>

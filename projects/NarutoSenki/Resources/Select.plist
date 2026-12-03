@@ -1876,25 +1876,7 @@
                 <key>sourceSize</key>
                 <string>{32,26}</string>
             </dict>
-        </dict>
-        <key>metadata</key>
-        <dict>
-            <key>format</key>
-            <integer>2</integer>
-            <key>pixelFormat</key>
-            <string>RGBA8888</string>
-            <key>premultiplyAlpha</key>
-            <false/>
-            <key>realTextureFileName</key>
-            <string>Select.png</string>
-            <key>size</key>
-            <string>{1925,1222}</string>
-            <key>smartupdate</key>
-            <string>$TexturePacker:SmartUpdate:064d473d390ca6e859e4e17a30b6134d:8489d3070ad1499dfac4fb463b31aabe:e8fcdccf7b1a614db981b8c98083c967$</string>
-            <key>textureFileName</key>
-            <string>Select.png</string>
-        </dict>
-    <key>SasukeRevamp_font.png</key>
+            <key>SasukeRevamp_font.png</key>
             <dict>
                 <key>frame</key>
                 <string>{{1731,40},{194,58}}</string>
@@ -1933,5 +1915,24 @@
                 <key>sourceSize</key>
                 <string>{35,65}</string>
             </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>2</integer>
+            <key>pixelFormat</key>
+            <string>RGBA8888</string>
+            <key>premultiplyAlpha</key>
+            <false/>
+            <key>realTextureFileName</key>
+            <string>Select.png</string>
+            <key>size</key>
+            <string>{1925,1222}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:064d473d390ca6e859e4e17a30b6134d:8489d3070ad1499dfac4fb463b31aabe:e8fcdccf7b1a614db981b8c98083c967$</string>
+            <key>textureFileName</key>
+            <string>Select.png</string>
+        </dict>
+
 </dict>
 </plist>

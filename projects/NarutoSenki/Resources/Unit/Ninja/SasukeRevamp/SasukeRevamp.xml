@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8"?>
+ <animation>
+   
+    <action value="Idle">
+	 <date>
+	    <dateName type="attackType">SasukeRevamp</dateName>
+        <dateName type="attackValue">115500</dateName>
+        <dateName type="attackRangeX">51</dateName>
+        <dateName type="attackRangeY">71</dateName>
+        <coldName type="coldDown">228</coldName>
+      </date>
+      <frame>
+        <frameName>SasukeRevamp_Idle_01.png</frameName><eventName type="setCommand">setCounter</eventName>
+    <eventName type="setCommand">addHP</eventName>
+        <frameName>SasukeRevamp_Idle_02.png</frameName><eventName type="setCommand">setCounter</eventName>
+    <eventName type="setCommand">addHP</eventName>
+        <frameName>SasukeRevamp_Idle_03.png</frameName><eventName type="setCommand">setCounter</eventName>
+    <eventName type="setCommand">addHP</eventName>
+        <frameName>SasukeRevamp_Idle_04.png</frameName><eventName type="setCommand">setCounter</eventName>
+    <eventName type="setCommand">addHP</eventName>
+        <frameName>SasukeRevamp_Idle_05.png</frameName><eventName type="setCommand">setCounter</eventName>
+    <eventName type="setCommand">addHP</eventName>
+        <frameName>SasukeRevamp_Idle_06.png</frameName><eventName type="setCommand">setCounter</eventName>
+    <eventName type="setCommand">addHP</eventName>
+      </frame>
+    </action>
+   
+    <action value="Walk">
+      <frame>
+        <frameName>SasukeRevamp_Walk_01.png</frameName>
+        <frameName>SasukeRevamp_Walk_02.png</frameName>
+        <frameName>SasukeRevamp_Walk_03.png</frameName>
+        <frameName>SasukeRevamp_Walk_04.png</frameName>
+        <frameName>SasukeRevamp_Walk_05.png</frameName>
+        <frameName>SasukeRevamp_Walk_06.png</frameName>
+      </frame>
+    </action>
+   
+    <action value="Hurt">
+      <frame>
+        <eventName type="setMove">32</eventName>
+        <frameName>SasukeRevamp_Hurt_01.png</frameName>
+        <frameName>SasukeRevamp_Hurt_02.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Hurt-.wav</eventName>
+      </frame>
+    </action>
+   
+   <action value="AirHurt">
+     <frame>
+         <frameName>SasukeRevamp_AirHurt_01.png</frameName>
+     </frame>
+   </action>
+   
+   <action value="KnockDown">
+      <frame>
+          <frameName>SasukeRevamp_KnockDown_01.png</frameName>
+          <frameName>SasukeRevamp_KnockDown_02.png</frameName>
+          <eventName type="setDelay">10</eventName>
+          <frameName>SasukeRevamp_KnockDown_03.png</frameName>
+          <eventName type="setDelay">60</eventName>
+          <frameName>SasukeRevamp_KnockDown_04.png</frameName>
+          <frameName>SasukeRevamp_KnockDown_05.png</frameName>
+      </frame>
+    </action>
+   
+    <action value="Float">
+      <frame>
+          <frameName>SasukeRevamp_Float_01.png</frameName>
+          <eventName type="setDelay">10</eventName>
+          <frameName>SasukeRevamp_Float_02.png</frameName>
+          <eventName type="setDelay">10</eventName>
+          <frameName>SasukeRevamp_Float_03.png</frameName>
+      </frame>
+    </action>
+   
+    <action value="Dead">
+      <frame>
+          <frameName>SasukeRevamp_KnockDown_01.png</frameName>
+          <frameName>SasukeRevamp_KnockDown_02.png</frameName>
+          <frameName>SasukeRevamp_KnockDown_03.png</frameName>
+          <eventName type="setSound">Audio/SasukeRevamp/Dead=.wav</eventName>
+      </frame>
+    </action>
+   
+    <action value="nAttack">
+      <date>
+	    <dateName type="attackType">nAttack</dateName>
+        <dateName type="attackValue">60</dateName>
+        <dateName type="attackRangeX">0</dateName>
+        <dateName type="attackRangeY">16</dateName>
+        <coldName type="coldDown">0</coldName>
+      </date>
+      <frame>
+        <frameName>SasukeRevamp_NAttack_01.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/2Basic.wav</eventName>
+        <frameName>SasukeRevamp_NAttack_02.png</frameName>
+        <frameName>SasukeRevamp_NAttack_03.png</frameName>
+        <frameName>SasukeRevamp_NAttack_04.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/S1SLash.wav</eventName>
+        <eventName type="setAttackBox">n_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_05.png</frameName>
+        <eventName type="setAttackBox">n_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_06.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/3Basic.wav</eventName>
+        <eventName type="setAttackBox">n_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_07.png</frameName>
+        <frameName>SasukeRevamp_NAttack_08.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/Slash.ogg</eventName>
+        <frameName>SasukeRevamp_NAttack_09.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/spear.wav</eventName>
+        <frameName>SasukeRevamp_NAttack_10.png</frameName>
+        <eventName type="setAttackBox">f_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_11.png</frameName>
+        <eventName type="setAttackBox">n_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_12.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/ChidoriKatana.ogg</eventName>
+        <frameName>SasukeRevamp_NAttack_13.png</frameName>
+        <frameName>SasukeRevamp_NAttack_14.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/Dash.ogg</eventName>
+        <frameName>SasukeRevamp_NAttack_15.png</frameName>
+        <frameName>SasukeRevamp_NAttack_16.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/chidori.ogg</eventName>
+        <frameName>SasukeRevamp_NAttack_17.png</frameName>
+        <eventName type="setAttackBox">n_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_18.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/sring.mp3</eventName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_NAttack_19.png</frameName>
+        <frameName>SasukeRevamp_NAttack_20.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/L1.mp3</eventName>
+
+        <frameName>SasukeRevamp_NAttack_21.png</frameName>
+        <frameName>SasukeRevamp_NAttack_22.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/L6.wav</eventName>
+      </frame>
+    </action>
+
+   <action value="skill01">
+     <date>
+	   <dateName type="attackType">cAttack</dateName>
+       <dateName type="attackValue">999999999</dateName>
+       <dateName type="attackRangeX">46</dateName>
+       <dateName type="attackRangeY">45</dateName>
+       <coldName type="coldDown">0</coldName>
+     </date>
+     <frame>
+       <frameName>SasukeRevamp_Skill01_01.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/Chidori2.ogg</eventName>
+       <frameName>SasukeRevamp_Skill01_02.png</frameName>
+       <frameName>SasukeRevamp_Skill01_03.png</frameName>
+       <frameName>SasukeRevamp_Skill01_04.png</frameName>
+       <eventName type="setSound">Audio/SasukeRevamp/skill_1.wav</eventName>
+       <frameName>SasukeRevamp_Skill01_05.png</frameName>
+       <frameName>SasukeRevamp_Skill01_06.png</frameName>
+       <frameName>SasukeRevamp_Skill01_07.png</frameName>
+       <frameName>SasukeRevamp_Skill01_08.png</frameName>
+       <frameName>SasukeRevamp_Skill01_09.png</frameName>
+       <frameName>SasukeRevamp_Skill01_10.png</frameName>
+       <frameName>SasukeRevamp_Skill01_11.png</frameName>
+       <frameName>SasukeRevamp_Skill01_12.png</frameName>
+       <eventName type="setSound">Audio/SasukeRevamp/Effect/chidori.ogg</eventName>
+       <frameName>SasukeRevamp_Skill01_13.png</frameName>
+       <frameName>SasukeRevamp_Skill01_14.png</frameName>
+       <frameName>SasukeRevamp_Skill01_15.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Skill1.mp3</eventName>
+       <frameName>SasukeRevamp_Skill01_16.png</frameName>
+       <eventName type="setCharge">50</eventName>
+       <frameName>SasukeRevamp_Skill01_17.png</frameName>
+       <eventName type="setCharge">70</eventName>
+       <frameName>SasukeRevamp_Skill01_18.png</frameName>
+       <eventName type="setCharge">80</eventName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/spear.wav</eventName>
+       <frameName>SasukeRevamp_Skill01_19.png</frameName>
+       <eventName type="setAttackBox">o_hit</eventName>
+       <eventName type="setAttackBox">c_hit</eventName>
+       <frameName>SasukeRevamp_Skill01_20.png</frameName>
+       <eventName type="setAttackBox">c_hit</eventName>
+       <frameName>SasukeRevamp_Skill01_21.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/chidori1.ogg</eventName>
+       <eventName type="setAttackBox">f_hit</eventName>
+       <eventName type="setAttackBox">c_hit</eventName>
+       <frameName>SasukeRevamp_Skill01_22.png</frameName>
+       <eventName type="setAttackBox">c_hit</eventName>
+       <frameName>SasukeRevamp_Skill01_23.png</frameName>
+       <frameName>SasukeRevamp_Skill01_24.png</frameName>
+       <frameName>SasukeRevamp_Skill01_25.png</frameName>
+       <frameName>SasukeRevamp_Skill01_26.png</frameName>
+     </frame>
+   </action>
+
+    <action value="skill02">
+        <date>
+		    <dateName type="attackType">aAttack</dateName>
+            <dateName type="attackValue">999999999</dateName>
+            <dateName type="attackRangeX">50</dateName>
+            <dateName type="attackRangeY">40</dateName>
+            <coldName type="coldDown">0</coldName>
+        </date>
+        <frame>
+            <frameName>SasukeRevamp_Skill02_01.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/S2_02.ogg</eventName>        
+            <frameName>SasukeRevamp_Skill02_02.png</frameName>
+            <frameName>SasukeRevamp_Skill02_03.png</frameName>
+            <frameName>SasukeRevamp_Skill02_04.png</frameName>
+            <frameName>SasukeRevamp_Skill02_05.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/Effect/Bansho.ogg</eventName>
+            <eventName type="setAttackBox">o_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_06.png</frameName>
+            <eventName type="setAttackBox">c_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_07.png</frameName>
+            <eventName type="setAttackBox">ab_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_08.png</frameName>
+            <eventName type="setAttackBox">ab_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_09.png</frameName>
+            <eventName type="setAttackBox">ab_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_10.png</frameName>
+            <eventName type="setAttackBox">c_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_11.png</frameName>
+            <eventName type="setAttackBox">c_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_12.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/S3_02.ogg</eventName>        
+            <eventName type="setAttackBox">ab_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_13.png</frameName>
+            <eventName type="setAttackBox">f_hit</eventName>
+            <frameName>SasukeRevamp_Skill02_14.png</frameName>
+            <frameName>SasukeRevamp_Skill02_15.png</frameName>
+            <frameName>SasukeRevamp_Skill02_16.png</frameName>
+            <frameName>SasukeRevamp_Skill02_17.png</frameName>
+            <frameName>SasukeRevamp_Skill02_18.png</frameName>
+            <frameName>SasukeRevamp_Skill02_19.png</frameName>
+            <frameName>SasukeRevamp_Skill02_20.png</frameName>
+        </frame>
+    </action>
+
+    <action value="skill03">
+        <date>
+			<dateName type="attackType">cAttack</dateName>
+            <dateName type="attackValue">999999999</dateName>
+            <dateName type="attackRangeX">55</dateName>
+            <dateName type="attackRangeY">45</dateName>
+            <coldName type="coldDown">0</coldName>
+        </date>
+        <frame>
+        <eventName type="setCommand">setInvincible</eventName>
+            <eventName type="setSound">Audio/SasukeRevamp/Effect/Sasuke_Susano.ogg</eventName>
+            <frameName>SasukeRevamp_Skill03_01.png</frameName>
+            <frameName>SasukeRevamp_Skill03_02.png</frameName>
+            <frameName>SasukeRevamp_Skill03_03.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/Susano'o!.ogg</eventName>        
+            <frameName>SasukeRevamp_Skill03_04.png</frameName>
+            <frameName>SasukeRevamp_Skill03_05.png</frameName>
+            <frameName>SasukeRevamp_Skill03_06.png</frameName>
+            <frameName>SasukeRevamp_Skill03_07.png</frameName>
+            <frameName>SasukeRevamp_Skill03_08.png</frameName>
+            <frameName>SasukeRevamp_Skill03_09.png</frameName>
+            <frameName>SasukeRevamp_Skill03_10.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/Effect/damage_o.ogg</eventName>
+            <eventName type="setAttackBox">ac_hit</eventName>
+            <eventName type="setAttackBox">ab_hit</eventName>
+            <frameName>SasukeRevamp_Skill03_11.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/Effect/damage_o2.ogg</eventName>
+            <eventName type="setAttackBox">o_hit</eventName>
+            <frameName>SasukeRevamp_Skill03_12.png</frameName>
+            <eventName type="setAttackBox">ac_hit</eventName>
+            <eventName type="setAttackBox">c_hit</eventName>
+            <frameName>SasukeRevamp_Skill03_13.png</frameName>
+            <frameName>SasukeRevamp_Skill03_14.png</frameName>
+            <frameName>SasukeRevamp_Skill03_15.png</frameName>
+            <eventName type="setSound">Audio/SasukeRevamp/Effect/Susano'o_Transform.ogg</eventName>
+            <frameName>SasukeRevamp_Skill03_16.png</frameName>
+            <frameName>SasukeRevamp_Skill03_17.png</frameName>
+        <eventName type="setCommand">reInvincible</eventName>
+        </frame>
+    </action>
+
+   <action value="skill04">
+     <date>
+       <dateName type="attackType">fAttack</dateName>
+       <dateName type="attackValue">350</dateName>
+       <dateName type="attackRangeX">64</dateName>
+       <dateName type="attackRangeY">32</dateName>
+       <coldName type="coldDown">1</coldName>
+     </date>
+     <frame>
+        <eventName type="setCommand">setInvincible</eventName>
+        <eventName type="setSound">Audio/SasukeRevamp/cibaku.ogg</eventName>        
+        <frameName>SasukeRevamp_Skill04_01.png</frameName>
+        <frameName>SasukeRevamp_Skill04_02.png</frameName>
+        <frameName>SasukeRevamp_Skill04_03.png</frameName>
+       <eventName type="setSound">Audio/SasukeRevamp/Effect/Chibaku.ogg</eventName>
+        <frameName>SasukeRevamp_Skill04_04.png</frameName>
+        <frameName>SasukeRevamp_Skill04_05.png</frameName>
+       <eventName type="setSound">Audio/SasukeRevamp/Effect/Batu murag.ogg</eventName>
+        <eventName type="setAttackBox">o_hit</eventName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_06.png</frameName>
+        <eventName type="setAttackBox">f_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_07.png</frameName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_08.png</frameName>
+        <frameName>SasukeRevamp_Skill04_09.png</frameName>
+        <frameName>SasukeRevamp_Skill04_10.png</frameName>
+        <frameName>SasukeRevamp_Skill04_11.png</frameName>
+        <frameName>SasukeRevamp_Skill04_12.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/BugPillar2.ogg</eventName>
+        <eventName type="setAttackBox">o_hit</eventName>
+        <eventName type="setAttackBox">ab_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_13.png</frameName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_14.png</frameName>
+        <eventName type="setAttackBox">ab_hit</eventName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_15.png</frameName>
+        <frameName>SasukeRevamp_Skill04_16.png</frameName>
+        <frameName>SasukeRevamp_Skill04_17.png</frameName>
+        <frameName>SasukeRevamp_Skill04_18.png</frameName>
+        <frameName>SasukeRevamp_Skill04_19.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Skill4.ogg</eventName>        
+        <eventName type="setAttackBox">f_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_20.png</frameName>
+        <frameName>SasukeRevamp_Skill04_21.png</frameName>
+        <frameName>SasukeRevamp_Skill04_22.png</frameName>
+        <frameName>SasukeRevamp_Skill04_23.png</frameName>
+        <frameName>SasukeRevamp_Skill04_24.png</frameName>
+        <frameName>SasukeRevamp_Skill04_25.png</frameName>
+        <frameName>SasukeRevamp_Skill04_26.png</frameName>
+        <frameName>SasukeRevamp_Skill04_27.png</frameName>
+        <frameName>SasukeRevamp_Skill04_28.png</frameName>
+        <frameName>SasukeRevamp_Skill04_29.png</frameName>
+       <eventName type="setSound">Audio/SasukeRevamp/Effect/batu.ogg</eventName>
+        <eventName type="setAttackBox">a_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_30.png</frameName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_31.png</frameName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/batu.ogg</eventName>
+        <frameName>SasukeRevamp_Skill04_32.png</frameName>
+        <frameName>SasukeRevamp_Skill04_33.png</frameName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_34.png</frameName>
+        <eventName type="setAttackBox">ab_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_35.png</frameName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill04_36.png</frameName>
+        <frameName>SasukeRevamp_Skill04_37.png</frameName>
+        <eventName type="setCommand">reInvincible</eventName>
+     </frame>
+   </action>
+    <action value="skill05">     
+        <date>
+        <dateName type="attackType">cAttack</dateName>
+        <dateName type="attackValue">660</dateName>
+        <dateName type="attackRangeX">46</dateName>
+        <dateName type="attackRangeY">38</dateName>
+        <coldName type="coldDown">1</coldName>
+        </date>
+        <frame>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/Sasuke_Susano.ogg</eventName>
+        <frameName>SasukeRevamp_Skill05_01.png</frameName>
+        <eventName type="setCommand">setInvincible</eventName>
+        <frameName>SasukeRevamp_Skill05_02.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/UuOooAAAA!!!.ogg</eventName>   
+        <frameName>SasukeRevamp_Skill05_03.png</frameName>
+        <frameName>SasukeRevamp_Skill05_04.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/RaitonEfx.mp3</eventName>
+        <frameName>SasukeRevamp_Skill05_05.png</frameName>
+        <frameName>SasukeRevamp_Skill05_06.png</frameName>
+        <frameName>SasukeRevamp_Skill05_07.png</frameName>
+        <frameName>SasukeRevamp_Skill05_08.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/raitonsfx.mp3</eventName>
+        <frameName>SasukeRevamp_Skill05_09.png</frameName>
+        <frameName>SasukeRevamp_Skill05_10.png</frameName>
+        <frameName>SasukeRevamp_Skill05_11.png</frameName>
+        <frameName>SasukeRevamp_Skill05_12.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/raitonsfx1.mp3</eventName>
+        <frameName>SasukeRevamp_Skill05_13.png</frameName>
+        <frameName>SasukeRevamp_Skill05_14.png</frameName>
+        <frameName>SasukeRevamp_Skill05_15.png</frameName>
+        <frameName>SasukeRevamp_Skill05_16.png</frameName>
+        <frameName>SasukeRevamp_Skill05_17.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/bcs_skill5.mp3</eventName>   
+        <frameName>SasukeRevamp_Skill05_18.png</frameName>
+        <frameName>SasukeRevamp_Skill05_19.png</frameName>
+        <eventName type="setAttackBox">o_hit</eventName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_20.png</frameName>
+        <eventName type="setAttackBox">o2_hit</eventName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_21.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/Susannoex1.ogg</eventName>
+        <eventName type="setAttackBox">o_hit</eventName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_22.png</frameName>
+        <eventName type="setAttackBox">o2_hit</eventName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_23.png</frameName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_24.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/Effect/Susano'o_Transform.ogg</eventName>
+        <eventName type="setAttackBox">a_hit</eventName>
+        <eventName type="setAttackBox">c_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_25.png</frameName>
+        <eventName type="setAttackBox">n_hit</eventName>
+        <eventName type="setAttackBox">ac_hit</eventName>
+        <frameName>SasukeRevamp_Skill05_26.png</frameName>
+        <eventName type="setSound">Audio/SasukeRevamp/bcs_skill05.mp3</eventName>   
+        <frameName>SasukeRevamp_Skill05_27.png</frameName>
+        <eventName type="setCommand">reInvincible</eventName>
+         </frame>
+    </action>
+    <action value="skill06">
+        <frame></frame>
+    </action>
+    <action value="skill07">
+        <frame></frame>
+    </action>
+    <action value="skill08">
+        <frame></frame>
+    </action>
+    <action value="skill09">
+        <frame></frame>
+    </action>
+    <action value="skill10">
+        <date>
+            <dateName type="attackType">summon</dateName>
+            <dateName type="attackValue">0</dateName>
+            <dateName type="attackRangeX">0</dateName>
+            <dateName type="attackRangeY">0</dateName>
+            <coldName type="coldDown">0</coldName>
+        </date>
+        <frame>
+            <frameName>SasukeRevamp_NAttack2_01.png</frameName>
+            <frameName>SasukeRevamp_NAttack2_02.png</frameName>
+            <frameName>SasukeRevamp_NAttack2_03.png</frameName>
+            <eventName type="setMove">16</eventName>
+            <frameName>SasukeRevamp_NAttack2_04.png</frameName>
+            <eventName type="setDelay">10</eventName>
+            <frameName>SasukeRevamp_NAttack2_05.png</frameName>
+            <frameName>SasukeRevamp_NAttack2_06.png</frameName>
+            <frameName>SasukeRevamp_NAttack2_07.png</frameName>
+            <eventName type="setMon">Snake</eventName>
+            <eventName type="setSound">Audio/SasukeRevamp/SasukeRevamp_combo2.ogg</eventName>
+        </frame>
+    </action>
+   
+   
+</animation>

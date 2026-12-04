@@ -1916,6 +1916,45 @@
                 <string>{35,65}</string>
             </dict>
         </dict>
+<key>NarutoHokage_select.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{70,224},{35,65}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{35,65}}</string>
+                <key>sourceSize</key>
+                <string>{35,65}</string>
+            </dict>
+<key>NarutoHokage_half.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{1654,407},{166,190}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{166,190}}</string>
+                <key>sourceSize</key>
+                <string>{166,190}</string>
+            </dict>
+<key>NarutoHokage_font.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{726,159},{165,62}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{165,62}}</string>
+                <key>sourceSize</key>
+                <string>{165,62}</string>
+            </dict>
         <key>metadata</key>
         <dict>
             <key>format</key>

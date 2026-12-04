@@ -3626,6 +3626,91 @@
                 <false/>
             </dict>
         </dict>
+<key>NarutoHokage_label1.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{244,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{244,17}</string>
+                <key>textureRect</key>
+                <string>{{1638,520},{244,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label2.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{274,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{274,17}</string>
+                <key>textureRect</key>
+                <string>{{1318,582},{274,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label3.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{276,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{276,17}</string>
+                <key>textureRect</key>
+                <string>{{1028,633},{276,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label4.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{357,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{357,17}</string>
+                <key>textureRect</key>
+                <string>{{503,194},{357,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label5.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{491,18}</string>
+                <key>spriteSourceSize</key>
+                <string>{491,18}</string>
+                <key>textureRect</key>
+                <string>{{1,218},{491,18}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
         <key>metadata</key>
         <dict>
             <key>format</key>

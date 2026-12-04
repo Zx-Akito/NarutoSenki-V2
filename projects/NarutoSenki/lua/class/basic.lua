@@ -12,7 +12,7 @@ local _None = 'None'
 ns.CharactersLayout = {
     -- Page One
     -- {
-        'Naruto',		'Sakura',		'Sai',			'Kakashi', --[[ Right ]] _None,		    _None, 	 	    _None,
+        'Naruto',		'Sakura',		'Sai',			'Kakashi', --[[ Right ]] 'NarutoHokage',		    _None, 	 	    _None,
         'Shikamaru',	'Ino', 			'Choji',		'Asuma',   --[[ Right ]] 'Kiba', 	    'Hinata', 	    'Shino',
         'Neji', 		'Tenten', 		'Lee', 			_None,     --[[ Right ]] _None,         _None, 	        _None,
     -- },

@@ -21,9 +21,14 @@ class Naruto : public Hero
 
 	void changeAction() override
 	{
+		// NarutoHokage has its own five skill animations but no Naruto
+		// awakening/SPC animation blocks. Do not run changeAction_Naruto(),
+		// which expects those optional SPC arrays to be populated.
 		if (getName() == HeroEnum::NarutoHokage)
-			changeAction_Naruto();
-		else
+		{
+			CharacterBase::changeAction();
+			return;
+		}
 		match_char_exp3(HeroEnum::Naruto, changeAction_Naruto(),
 						HeroEnum::SageNaruto, changeAction_SageNaruto(),
 						HeroEnum::RikudoNaruto, changeAction_RikudoNaruto());
@@ -32,8 +37,10 @@ class Naruto : public Hero
 	void resumeAction(float dt) override
 	{
 		if (getName() == HeroEnum::NarutoHokage)
-			resumeAction_Naruto(dt);
-		else
+		{
+			CharacterBase::resumeAction(dt);
+			return;
+		}
 		match_char_exp3(HeroEnum::Naruto, resumeAction_Naruto(dt),
 						HeroEnum::SageNaruto, resumeAction_SageNaruto(dt),
 						HeroEnum::RikudoNaruto, resumeAction_RikudoNaruto(dt));

@@ -648,6 +648,13 @@ void GameLayer::onGameStart(float dt)
 
 	getGameModeHandler()->onGameStart();
 
+	// The loading track may still be playing; switch to battle music immediately.
+	if (UserDefault::sharedUserDefault()->getBoolForKey("isBGM"))
+	{
+		SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
+		checkBackgroundMusic(0.0f);
+	}
+
 	// Play the selected character's intro voice once when the match begins.
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice") && currentPlayer)
 	{

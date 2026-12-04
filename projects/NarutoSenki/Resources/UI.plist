@@ -4798,8 +4798,7 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
-        </dict>
-        <key>NarutoHokage_avator.png</key>
+<key>NarutoHokage_avator.png</key>
             <dict>
                 <key>aliases</key>
                 <array/>
@@ -4901,7 +4900,8 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
-<key>metadata</key>
+        </dict>
+        <key>metadata</key>
         <dict>
             <key>format</key>
             <integer>3</integer>

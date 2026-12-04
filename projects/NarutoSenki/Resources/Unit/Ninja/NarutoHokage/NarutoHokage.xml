@@ -112,11 +112,11 @@
             <f>NarutoHokageMode_Skill01_01.pvr.ccz</f>
             <f>NarutoHokageMode_Skill01_02.pvr.ccz</f>
             <f>NarutoHokageMode_Skill01_03.pvr.ccz</f>
-            <f>Blank</f>
+            <f>Blank.pvr.ccz</f>
             <e type="setSound">Audio/Effect/hiraishin_effect2.mp3</e>
             <e type="setCommand">findTarget</e>
             <e type="setCommand">setTransport</e>
-            <f>Blank</f>
+            <f>Blank.pvr.ccz</f>
             <f>NarutoHokageMode_Skill01_04.pvr.ccz</f>
             <f>NarutoHokageMode_Skill01_05.pvr.ccz</f>
             <f>NarutoHokageMode_Skill01_06.pvr.ccz</f>

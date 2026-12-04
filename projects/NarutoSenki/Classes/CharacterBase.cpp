@@ -3417,6 +3417,11 @@ void CharacterBase::setClone(int cloneTime)
 	clone->_defense = _defense;
 	clone->_level = _level;
 	clone->setHPbar();
+	if (!clone->_hpBar || !clone->_hpBar->getHPBAR())
+	{
+		CCLOGERROR("setClone: failed to create HP bar for clone of '%s'", getName().c_str());
+		continue;
+	}
 	clone->_hpBar->getHPBAR()->setScaleX(clone->getHpPercent());
 
 	if (getName() == HeroEnum::RikudoNaruto && cloneTime == 9)

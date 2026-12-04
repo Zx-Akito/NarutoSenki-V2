@@ -323,6 +323,11 @@ public:
 		{
 			_hpBar = HPBar::create("hp_bar.png");
 		}
+		if (!_hpBar)
+		{
+			CCLOGERROR("Hero::setHPbar: failed to create HP bar for '%s'", getName().c_str());
+			return;
+		}
 		_hpBar->setPositionY(getHeight());
 		_hpBar->setDelegate(this);
 		addChild(_hpBar);

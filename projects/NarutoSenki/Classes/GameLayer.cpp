@@ -647,6 +647,30 @@ void GameLayer::onGameStart(float dt)
 	_battleRuntimeSystem->onGameStart(this, handler->skipInitFlogs, handler->flogSpawnDuration);
 
 	getGameModeHandler()->onGameStart();
+
+	// Play the selected character's intro voice once when the match begins.
+	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice") && currentPlayer)
+	{
+		string introName = currentPlayer->getName();
+		if (introName == "RockLee") introName = "Lee";
+		else if (introName == "SageJiraiya") introName = "Jiraiya";
+		else if (introName == "Nagato") introName = "Pain";
+		else if (introName == "ImmortalSasuke") introName = "Sasuke";
+
+		string introPath = format("Audio/Intro/{}.wav", introName);
+		if (!FileUtils::sharedFileUtils()->isFileExist(introPath.c_str()))
+			introPath = format("Audio/Intro/{}.ogg", introName);
+
+		if (FileUtils::sharedFileUtils()->isFileExist(introPath.c_str()))
+		{
+			SimpleAudioEngine::sharedEngine()->preloadEffect(introPath.c_str());
+			SimpleAudioEngine::sharedEngine()->playEffect(introPath.c_str());
+		}
+		else
+		{
+			CCLOG("[GameLayer] No intro voice asset found for %s", introName.c_str());
+		}
+	}
 }
 
 void GameLayer::initFlogs()
@@ -1362,6 +1386,7 @@ void GameLayer::onLeft()
 	}
 
 	KTools::prepareFileOGG("Effect", true);
+	KTools::prepareFileOGG("Intro", true);
 	KTools::prepareFileOGG("Ougis", true);
 
 	_CharacterArray.clear();

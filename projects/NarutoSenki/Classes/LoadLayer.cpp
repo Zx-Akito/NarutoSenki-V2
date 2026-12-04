@@ -109,6 +109,7 @@ void LoadLayer::preloadIMG()
 	addSprites(kFlog_Obito);
 
 	KTools::prepareFileOGG("Effect");
+	KTools::prepareFileOGG("Intro");
 	KTools::prepareFileOGG("Ougis");
 
 	setRand();

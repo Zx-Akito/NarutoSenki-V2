@@ -2408,53 +2408,59 @@ void CharacterBase::disableEffect()
 
 void CharacterBase::setSound(const string &file)
 {
-	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
-	{
-		bool _isPlayable = false;
-		if (isPlayer() ||
-			abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
-		{
-			_isPlayable = true;
-		}
-		if (getGameLayer()->controlChar)
-		{
-			if (abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2)
-			{
-				_isPlayable = true;
-			}
-		}
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+		return;
 
-		if (_isPlayable)
-		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
-			SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
-		}
+	GameLayer *layer = getGameLayer();
+	if (!layer)
+		return;
+
+	bool isPlayable = isPlayer();
+	CharacterBase *listener = layer->currentPlayer;
+	if (listener &&
+		abs((getPosition() - listener->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+	if (layer->controlChar &&
+		abs((getPosition() - layer->controlChar->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+
+	if (isPlayable)
+	{
+		SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
+		SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 	}
 }
 
 void CharacterBase::setDSound(const string &file)
 {
-	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
-	{
-		bool _isPlayable = false;
-		if (isPlayer() ||
-			abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
-		{
-			_isPlayable = true;
-		}
-		if (getGameLayer()->controlChar)
-		{
-			if (abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2)
-			{
-				_isPlayable = true;
-			}
-		}
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+		return;
 
-		if (_isPlayable && _isHitOne)
-		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
-			SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
-		}
+	GameLayer *layer = getGameLayer();
+	if (!layer)
+		return;
+
+	bool isPlayable = isPlayer();
+	CharacterBase *listener = layer->currentPlayer;
+	if (listener &&
+		abs((getPosition() - listener->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+	if (layer->controlChar &&
+		abs((getPosition() - layer->controlChar->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+
+	if (isPlayable && _isHitOne)
+	{
+		SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
+		SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 	}
 }
 

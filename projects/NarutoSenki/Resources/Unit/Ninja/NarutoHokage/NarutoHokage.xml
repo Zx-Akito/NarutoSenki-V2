@@ -113,7 +113,7 @@
             <f>NarutoHokageMode_Skill01_02.pvr.ccz</f>
             <f>NarutoHokageMode_Skill01_03.pvr.ccz</f>
             <f>Blank</f>
-            <e type="setSound">Audio/Effects/hiraishin_effect2.mp3</e>
+            <e type="setSound">Audio/effect/hiraishin_effect2.mp3</e>
             <e type="setCommand">findTarget</e>
             <e type="setCommand">setTransport</e>
             <f>Blank</f>
@@ -122,7 +122,7 @@
             <f>NarutoHokageMode_Skill01_06.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_Skill01.wav</e>
             <f>NarutoHokageMode_Skill01_07.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/Bukgh.wav</e>
+            <e type="setSound">Audio/effect/Bukgh.wav</e>
             <e type="setAttackBox">b_hit</e>
             <f>NarutoHokageMode_Skill01_08.pvr.ccz</f>
             <e type="setAttackBox">c_hit</e>
@@ -172,7 +172,7 @@
             <f>NarutoHokageMode_Skill03_03.pvr.ccz</f>
             <f>NarutoHokageMode_Skill03_04.pvr.ccz</f>
             <f>NarutoHokageMode_Skill03_05.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">ct_hit</e>
             <f>NarutoHokageMode_Skill03_06.pvr.ccz</f>
             <e type="setAttackBox">b_hit</e>
@@ -180,7 +180,7 @@
             <f>NarutoHokageMode_Skill03_08.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_Skill03.wav</e>
             <f>NarutoHokageMode_Skill03_09.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/Fx02.wav</e>
+            <e type="setSound">Audio/effect/Fx02.wav</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill03_010.pvr.ccz</f>
             <e type="setAttackBox">o_hit</e>
@@ -212,7 +212,7 @@
             <f>NarutoHokageMode_Skill04_03.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_04.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_05.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/S1.ogg</e>
+            <e type="setSound">Audio/effect/S1.ogg</e>
             <e type="setAttackBox">ab_hit</e>
             <f>NarutoHokageMode_Skill04_06.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_07.pvr.ccz</f>
@@ -230,39 +230,39 @@
             <f>NarutoHokageMode_Skill04_015.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_016.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_017.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_018.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_019.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_020.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_021.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_022.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_018.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_019.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_020.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_021.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">ac_hit</e>
             <f>NarutoHokageMode_Skill04_022.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/DemageC.ogg</e>
+            <e type="setSound">Audio/effect/DemageC.ogg</e>
             <e type="setAttackBox">c_hit</e>
             <f>NarutoHokageMode_Skill04_023.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_Skill04_1.wav</e>
@@ -300,7 +300,7 @@
             <f>NarutoHokageMode_Skill05_04.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_05.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_06.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/Transform.wav</e>
+            <e type="setSound">Audio/effect/Transform.wav</e>
             <e type="setAttackBox">f2_hit</e>
             <f>NarutoHokageMode_Skill05_07.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_08.pvr.ccz</f>
@@ -332,14 +332,14 @@
             <f>NarutoHokageMode_Skill05_024.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_024.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_025.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/chargechakra.ogg</e>
+            <e type="setSound">Audio/effect/chargechakra.ogg</e>
             <e type="setCommand">addHP</e>
             <e type="setCommand">addHP</e>
             <f>NarutoHokageMode_Skill05_026.pvr.ccz</f>
             <e type="setCommand">setCounter</e>
             <e type="setCommand">addHP</e>
             <f>NarutoHokageMode_Skill05_027.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/poof2.mp3</e>
+            <e type="setSound">Audio/effect/poof2.mp3</e>
             <e type="setCommand">setCounter</e>
             <e type="setCommand">addHP</e>
             <f>NarutoHokageMode_Skill05_028.pvr.ccz</f>
@@ -361,7 +361,7 @@
             <e type="setCommand">setCounter</e>
             <e type="setCommand">addHP</e>
             <f>NarutoHokageMode_Skill05_034.pvr.ccz</f>
-            <e type="setSound">Audio/Effects/Transform.wav</e>
+            <e type="setSound">Audio/effect/Transform.wav</e>
             <e type="setAttackBox">f2_hit</e>
             <e type="setCommand">setCounter</e>
             <e type="setCommand">addHP</e>

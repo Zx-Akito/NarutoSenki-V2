@@ -550,4 +550,23 @@
 	<path src="Tsunade">Audio\Tsunade\Tsunade_skill4_2.wav</path>
 	<path src="Tsunade">Audio\Tsunade\Tsunade_skill4_3.wav</path>
 	<path src="Tsunade">Audio\Tsunade\Tsunade_skill5.wav</path>
+	<path src="Effect">Audio\effect\Bukgh.wav</path>
+	<path src="Effect">Audio\effect\DemageC.ogg</path>
+	<path src="Effect">Audio\effect\Fx02.wav</path>
+	<path src="Effect">Audio\effect\S1.ogg</path>
+	<path src="Effect">Audio\effect\Transform.wav</path>
+	<path src="Effect">Audio\effect\chargechakra.ogg</path>
+	<path src="Effect">Audio\effect\hiraishin_effect2.mp3</path>
+	<path src="Effect">Audio\effect\poof2.mp3</path>
+	<path src="Intro">Audio\Intro\NarutoHokage.ogg</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Combo_01.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill01.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill02.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill03.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill04.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill04_1.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill05.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_Skill05_1.wav</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_dead.ogg</path>
+	<path src="NarutoHokage">Audio\NarutoHokage\NarutoHokage_hurt.ogg</path>
 </file>

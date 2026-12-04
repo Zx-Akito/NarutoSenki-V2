@@ -1465,7 +1465,13 @@ void GameLayer::setOugis(CharacterBase *sender)
 
 		if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 		{
-			SimpleAudioEngine::sharedEngine()->playEffect(format("Audio/Ougis/{}_ougis.wav", ougisChar->getName()).c_str());
+			// NarutoHokage's Ougis voice is stored as OGG; other characters use WAV.
+			auto fileUtils = FileUtils::sharedFileUtils();
+			string voicePath = format("Audio/Ougis/{}_ougis.wav", ougisChar->getName());
+			if (!fileUtils->isFileExist(voicePath))
+				voicePath = format("Audio/Ougis/{}_ougis.ogg", ougisChar->getName());
+			if (fileUtils->isFileExist(voicePath))
+				SimpleAudioEngine::sharedEngine()->playEffect(voicePath.c_str());
 		}
 
 		_hudLayer->setOugis(ougisChar->getName(), ougisChar->getGroup());

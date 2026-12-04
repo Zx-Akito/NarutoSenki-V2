@@ -568,6 +568,7 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 			break;
 		case 4:
 			cooldown = tmpDict->valueForKey("cd")->uintValue();
+			break;
 		case 5:
 			combatPoint = tmpDict->valueForKey("combatPoint")->intValue();
 		}

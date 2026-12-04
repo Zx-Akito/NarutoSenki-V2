@@ -1296,7 +1296,6 @@
                 <key>textureRotated</key>
                 <true/>
             </dict>
-        </dict>
 <key>NarutoHokage_full.png</key>
             <dict>
                 <key>aliases</key>
@@ -1314,6 +1313,7 @@
                 <key>textureRotated</key>
                 <true/>
             </dict>
+        </dict>
         <key>metadata</key>
         <dict>
             <key>format</key>

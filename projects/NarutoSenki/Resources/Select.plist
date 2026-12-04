@@ -1915,7 +1915,6 @@
                 <key>sourceSize</key>
                 <string>{35,65}</string>
             </dict>
-        </dict>
 <key>NarutoHokage_select.png</key>
             <dict>
                 <key>frame</key>
@@ -1955,6 +1954,7 @@
                 <key>sourceSize</key>
                 <string>{165,62}</string>
             </dict>
+        </dict>
         <key>metadata</key>
         <dict>
             <key>format</key>

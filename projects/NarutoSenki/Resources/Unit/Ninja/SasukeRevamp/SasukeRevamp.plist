@@ -1265,21 +1265,6 @@
 			<key>sourceSize</key>
 			<string>{53,85}</string>
 		</dict>
-	</dict>
-	<key>metadata</key>
-	<dict>
-		<key>format</key>
-		<integer>2</integer>
-		<key>pixelFormat</key>
-		<string>RGBA8888</string>
-		<key>premultiplyAlpha</key>
-		<false/>
-		<key>realTextureFileName</key>
-		<string>SasukeRevamp.pvr.ccz</string>
-		<key>size</key>
-		<string>{4769,4988}</string>
-		<key>textureFileName</key>
-		<string>SasukeRevamp.pvr.ccz</string>
 	<key>SasukeRevamp_Walk_01</key>
 		<dict>
 			<key>frame</key>
@@ -1358,6 +1343,22 @@
 			<key>sourceSize</key>
 			<string>{70,58}</string>
 		</dict>
+
+	</dict>
+	<key>metadata</key>
+	<dict>
+		<key>format</key>
+		<integer>2</integer>
+		<key>pixelFormat</key>
+		<string>RGBA8888</string>
+		<key>premultiplyAlpha</key>
+		<false/>
+		<key>realTextureFileName</key>
+		<string>SasukeRevamp.pvr.ccz</string>
+		<key>size</key>
+		<string>{4769,4988}</string>
+		<key>textureFileName</key>
+		<string>SasukeRevamp.pvr.ccz</string>
 </dict>
 </dict>
 </plist>

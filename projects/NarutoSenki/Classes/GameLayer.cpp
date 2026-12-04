@@ -670,7 +670,6 @@ void GameLayer::onGameStart(float dt)
 
 		if (FileUtils::sharedFileUtils()->isFileExist(introPath.c_str()))
 		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(introPath.c_str());
 			SimpleAudioEngine::sharedEngine()->playEffect(introPath.c_str());
 		}
 		else

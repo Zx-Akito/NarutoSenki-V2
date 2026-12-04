@@ -96,8 +96,8 @@ void LoadLayer::preloadIMG()
 	{
 		addSprites(kGuardian_Han);
 		addSprites(kGuardian_Roshi);
-		KTools::prepareFileOGG(GuardianEnum::Han);
-		KTools::prepareFileOGG(GuardianEnum::Roshi);
+		KTools::prepareFileOGG(GuardianEnum::Han, false, true);
+		KTools::prepareFileOGG(GuardianEnum::Roshi, false, true);
 	}
 	addSprites(kFlog_Kotetsu);
 	addSprites(kFlog_FemalePain);
@@ -108,9 +108,9 @@ void LoadLayer::preloadIMG()
 	addSprites(kFlog_Pain);
 	addSprites(kFlog_Obito);
 
-	KTools::prepareFileOGG("Effect");
-	KTools::prepareFileOGG("Intro");
-	KTools::prepareFileOGG("Ougis");
+	KTools::prepareFileOGG("Effect", false, true);
+	KTools::prepareFileOGG("Intro", false, true);
+	KTools::prepareFileOGG("Ougis", false, true);
 
 	setRand();
 	int num = rand() % 3 + 1;
@@ -139,7 +139,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	// else
 	// CCLOG("Not found file %s", path);
 
-	KTools::prepareFileOGG(name);
+	KTools::prepareFileOGG(name, false, true);
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
 	addSprites(path);
@@ -147,7 +147,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	if (name == HeroEnum::Jiraiya)
 	{
 		addSprites(mk_ninja_plist("SageJiraiya"));
-		KTools::prepareFileOGG(HeroEnum::SageJiraiya);
+		KTools::prepareFileOGG(HeroEnum::SageJiraiya, false, true);
 	}
 	else if (name == HeroEnum::Kankuro)
 	{
@@ -170,8 +170,8 @@ void LoadLayer::perloadCharIMG(const string &name)
 		addSprites(mk_ninja_plist("RikudoNaruto"));
 		addSprites(mk_ninja_plist("SageNaruto"));
 		addSprites(mk_kuchiyose_plist("Kurama"));
-		KTools::prepareFileOGG(HeroEnum::SageNaruto);
-		KTools::prepareFileOGG(HeroEnum::RikudoNaruto);
+		KTools::prepareFileOGG(HeroEnum::SageNaruto, false, true);
+		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, false, true);
 	}
 	else if (name == HeroEnum::Lee)
 	{
@@ -197,12 +197,12 @@ void LoadLayer::perloadCharIMG(const string &name)
 		// addSprites(mk_ninja_plist("HumanPath"));
 		// addSprites(mk_ninja_plist("PertaPath"));
 		addSprites(mk_ninja_plist("Nagato"));
-		KTools::prepareFileOGG(HeroEnum::Nagato);
+		KTools::prepareFileOGG(HeroEnum::Nagato, false, true);
 	}
 	else if (name == HeroEnum::Sasuke)
 	{
 		addSprites(mk_ninja_plist("ImmortalSasuke"));
-		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke);
+		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, false, true);
 	}
 	else if (name == HeroEnum::Kiba)
 	{
@@ -223,13 +223,13 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 
 	if (c->isPlayerOrCom())
 	{
-		KTools::prepareFileOGG(name, true);
+		KTools::prepareFileOGG(name, true, true);
 	}
 
 	if (name == HeroEnum::Jiraiya)
 	{
 		removeSprites(mk_ninja_plist("SageJiraiya"));
-		KTools::prepareFileOGG(HeroEnum::SageJiraiya, true);
+		KTools::prepareFileOGG(HeroEnum::SageJiraiya, true, true);
 	}
 	else if (name == HeroEnum::Kankuro)
 	{
@@ -247,8 +247,8 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	{
 		removeSprites(mk_ninja_plist("SageNaruto"));
 		removeSprites(mk_ninja_plist("RikudoNaruto"));
-		KTools::prepareFileOGG(HeroEnum::SageNaruto, true);
-		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, true);
+		KTools::prepareFileOGG(HeroEnum::SageNaruto, true, true);
+		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, true, true);
 	}
 	else if (name == HeroEnum::RockLee)
 	{
@@ -260,12 +260,12 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	}
 	else if (name == HeroEnum::Sasuke)
 	{
-		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, true);
+		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, true, true);
 		removeSprites(mk_ninja_plist("ImmortalSasuke"));
 	}
 	else if (name == HeroEnum::Pain)
 	{
-		KTools::prepareFileOGG(HeroEnum::Nagato, true);
+		KTools::prepareFileOGG(HeroEnum::Nagato, true, true);
 		removeSprites(mk_ninja_plist("AnimalPath"));
 		removeSprites(mk_ninja_plist("AsuraPath"));
 		removeSprites(mk_ninja_plist("NarakaPath"));

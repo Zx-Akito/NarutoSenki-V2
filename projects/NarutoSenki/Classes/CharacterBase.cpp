@@ -2032,46 +2032,55 @@ void CharacterBase::removeDamageDisplay(CCNode *damageDisplay)
 
 void CharacterBase::setDamgeEffect(const string &type)
 {
-	if (isPlayer() || abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
-	{
-		if (damageEffectCount < 2)
-		{
-			if (isNotFlog())
-			{
-				Effect *ef = Effect::create(type, this);
-				getGameLayer()->damageEffectBatch->addChild(ef, 5000);
-			}
-			else
-			{
-				Effect *ef = Effect::create(type, this);
-				getGameLayer()->damageEffectBatch->addChild(ef);
-			}
+	GameLayer *layer = getGameLayer();
+	if (!layer || !layer->damageEffectBatch)
+		return;
 
-			damageEffectCount++;
-		}
-	}
+	bool inRange = isPlayer();
+	if (!inRange && layer->currentPlayer)
+		inRange = abs((getPosition() - layer->currentPlayer->getPosition()).x) < winSize.width / 2;
+	if (!inRange || damageEffectCount >= 2)
+		return;
+
+	Effect *ef = Effect::create(type, this);
+	if (!ef)
+		return;
+
+	if (isNotFlog())
+		layer->damageEffectBatch->addChild(ef, 5000);
+	else
+		layer->damageEffectBatch->addChild(ef);
+
+	damageEffectCount++;
 }
 
 void CharacterBase::setSkillEffect(const string &type)
 {
-	if (isPlayer() ||
-		abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
+	GameLayer *layer = getGameLayer();
+	if (!layer)
+		return;
+
+	bool inRange = isPlayer();
+	if (!inRange && layer->currentPlayer)
+		inRange = abs((getPosition() - layer->currentPlayer->getPosition()).x) < winSize.width / 2;
+	if (!inRange)
+		return;
+
+	Effect *ef = Effect::create(type, this);
+	if (!ef)
 	{
-		Effect *ef = Effect::create(type, this);
-		if (type == "Bagua" ||
-			type == "Kujiyose")
-		{
-			getGameLayer()->addChild(ef, -500);
-		}
-		else if (type == "DarkFlame")
-		{
-			getGameLayer()->addChild(ef, -ef->getPositionY());
-		}
-		else
-		{
-			getGameLayer()->skillEffectBatch->addChild(ef);
-		}
+		CCLOG("[CharacterBase] Unable to create skill effect: %s", type.c_str());
+		return;
 	}
+
+	if (type == "Bagua" || type == "Kujiyose")
+		layer->addChild(ef, -500);
+	else if (type == "DarkFlame")
+		layer->addChild(ef, -ef->getPositionY());
+	else if (layer->skillEffectBatch)
+		layer->skillEffectBatch->addChild(ef);
+	else
+		CCLOG("[CharacterBase] Skill effect batch is unavailable for %s", type.c_str());
 }
 
 void CharacterBase::setItem(ABType type)
@@ -2430,7 +2439,6 @@ void CharacterBase::setSound(const string &file)
 
 	if (isPlayable)
 	{
-		SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
 		SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 	}
 }

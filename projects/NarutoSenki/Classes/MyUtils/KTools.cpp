@@ -233,9 +233,9 @@ void KTools::initColumeInDB()
 	}
 }
 
-void KTools::prepareFileOGG(const string &listName, bool unload /* =false */)
+void KTools::prepareFileOGG(const string &listName, bool unload /* =false */, bool force /* =false */)
 {
-	if (!UserDefault::sharedUserDefault()->getBoolForKey("isPreload")) return;
+	if (!force && !UserDefault::sharedUserDefault()->getBoolForKey("isPreload")) return;
 	const string md5Path = "Audio/list.xml";
 	if (!FileUtils::sharedFileUtils()->isFileExist(md5Path)) return;
 	unsigned long nSize = 0;

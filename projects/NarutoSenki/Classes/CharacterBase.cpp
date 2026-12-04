@@ -3439,7 +3439,8 @@ void CharacterBase::setClone(int cloneTime)
 		const bool permanentNarutoClone =
 			getName() == HeroEnum::Naruto ||
 			getName() == HeroEnum::SageNaruto ||
-			getName() == HeroEnum::RikudoNaruto;
+			getName() == HeroEnum::RikudoNaruto ||
+			getName() == HeroEnum::NarutoHokage;
 		if (cloneTime > 0 && !permanentNarutoClone)
 		{
 			clone->scheduleOnce(schedule_selector(Hero::removeClone), cloneTime);

@@ -296,8 +296,22 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
+	// Character atlases do not all use the same frame-key suffix:
+	// most use bare names, while newer atlases include .pvr.ccz and
+	// some legacy atlases use .pvr.czz. Resolve all supported variants.
+	auto getWalkFrame = [player](int frameIndex) -> SpriteFrame *
+	{
+		auto frame = getSpriteFrame("{}_Walk_{:02d}.pvr.ccz", player, frameIndex);
+		if (frame == nullptr)
+			frame = getSpriteFrame("{}_Walk_{:02d}.pvr.czz", player, frameIndex);
+		if (frame == nullptr)
+			frame = getSpriteFrame("{}_Walk_{:02d}", player, frameIndex);
+		return frame;
+	};
+
 	auto firstFrameName = format("{}_Walk_01", player);
-	auto loadingAvator = Sprite::createWithSpriteFrameName(firstFrameName.c_str());
+	auto firstFrame = getWalkFrame(1);
+	auto loadingAvator = firstFrame ? Sprite::createWithSpriteFrame(firstFrame) : nullptr;
 	if (loadingAvator == nullptr)
 	{
 		CCLOG("[LoadLayer] Missing loading frame: %s", firstFrameName.c_str());
@@ -313,7 +327,7 @@ void LoadLayer::setLoadingAnimation(const char *player, int index)
 	Vector<SpriteFrame *> animeFrames;
 	for (int i = 1; i < frameCount; i++)
 	{
-		auto frame = getSpriteFrame("{}_Walk_{:02d}", player, i);
+		auto frame = getWalkFrame(i);
 		if (frame != nullptr)
 			animeFrames.pushBack(frame);
 		else

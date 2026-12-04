@@ -11,6 +11,9 @@ class Naruto : public Hero
 	{
 		Hero::setID(name, role, group);
 
+		if (name == HeroEnum::NarutoHokage)
+			setAIHandler(Naruto::perform);
+		else
 		match_char_exp3(HeroEnum::Naruto, setAIHandler(Naruto::perform),
 						HeroEnum::SageNaruto, setAIHandler(Naruto::perform_SageNaruto),
 						HeroEnum::RikudoNaruto, setAIHandler(Naruto::perform_RikudoNaruto));
@@ -18,6 +21,9 @@ class Naruto : public Hero
 
 	void changeAction() override
 	{
+		if (getName() == HeroEnum::NarutoHokage)
+			changeAction_Naruto();
+		else
 		match_char_exp3(HeroEnum::Naruto, changeAction_Naruto(),
 						HeroEnum::SageNaruto, changeAction_SageNaruto(),
 						HeroEnum::RikudoNaruto, changeAction_RikudoNaruto());
@@ -25,6 +31,9 @@ class Naruto : public Hero
 
 	void resumeAction(float dt) override
 	{
+		if (getName() == HeroEnum::NarutoHokage)
+			resumeAction_Naruto(dt);
+		else
 		match_char_exp3(HeroEnum::Naruto, resumeAction_Naruto(dt),
 						HeroEnum::SageNaruto, resumeAction_SageNaruto(dt),
 						HeroEnum::RikudoNaruto, resumeAction_RikudoNaruto(dt));
@@ -32,6 +41,8 @@ class Naruto : public Hero
 
 	Hero *createClone(int cloneTime) override
 	{
+		if (getName() == HeroEnum::NarutoHokage)
+			return createClone_Naruto(cloneTime);
 		match_char_exp3(HeroEnum::Naruto, return createClone_Naruto(cloneTime),
 						HeroEnum::SageNaruto, return createClone_SageNaruto(cloneTime),
 						HeroEnum::RikudoNaruto, return createClone_RikudoNaruto(cloneTime));

@@ -1319,6 +1319,8 @@
             </dict>
             <key>NarutoHokage_Walk_01.pvr.ccz</key>
             <dict>
+                <key>aliases</key>
+                <array><string>NarutoHokage_Walk_01</string></array>
                 <key>frame</key>
                 <string>{{774,655},{67,53}}</string>
                 <key>offset</key>
@@ -1332,6 +1334,8 @@
             </dict>
             <key>NarutoHokage_Walk_02.pvr.ccz</key>
             <dict>
+                <key>aliases</key>
+                <array><string>NarutoHokage_Walk_02</string></array>
                 <key>frame</key>
                 <string>{{704,690},{66,53}}</string>
                 <key>offset</key>
@@ -1345,6 +1349,8 @@
             </dict>
             <key>NarutoHokage_Walk_03.pvr.ccz</key>
             <dict>
+                <key>aliases</key>
+                <array><string>NarutoHokage_Walk_03</string></array>
                 <key>frame</key>
                 <string>{{373,670},{53,49}}</string>
                 <key>offset</key>
@@ -1358,6 +1364,8 @@
             </dict>
             <key>NarutoHokage_Walk_04.pvr.ccz</key>
             <dict>
+                <key>aliases</key>
+                <array><string>NarutoHokage_Walk_04</string></array>
                 <key>frame</key>
                 <string>{{930,664},{67,53}}</string>
                 <key>offset</key>
@@ -1371,6 +1379,8 @@
             </dict>
             <key>NarutoHokage_Walk_05.pvr.ccz</key>
             <dict>
+                <key>aliases</key>
+                <array><string>NarutoHokage_Walk_05</string></array>
                 <key>frame</key>
                 <string>{{573,628},{66,53}}</string>
                 <key>offset</key>
@@ -1384,6 +1394,8 @@
             </dict>
             <key>NarutoHokage_Walk_06.pvr.ccz</key>
             <dict>
+                <key>aliases</key>
+                <array><string>NarutoHokage_Walk_06</string></array>
                 <key>frame</key>
                 <string>{{440,636},{53,49}}</string>
                 <key>offset</key>

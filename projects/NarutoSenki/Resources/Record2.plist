@@ -3540,6 +3540,176 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
+            <key>SasukeRevamp_label1.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{291,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{291,17}</string>
+                <key>textureRect</key>
+                <string>{{1063,519},{291,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label2.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{243,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{243,17}</string>
+                <key>textureRect</key>
+                <string>{{1603,558},{243,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label3.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{261,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{261,17}</string>
+                <key>textureRect</key>
+                <string>{{1751,290},{261,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label4.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{307,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{307,17}</string>
+                <key>textureRect</key>
+                <string>{{1198,156},{307,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>SasukeRevamp_label5.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{318,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{318,17}</string>
+                <key>textureRect</key>
+                <string>{{836,270},{318,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label1.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{244,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{244,17}</string>
+                <key>textureRect</key>
+                <string>{{1638,520},{244,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label2.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{274,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{274,17}</string>
+                <key>textureRect</key>
+                <string>{{1318,582},{274,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label3.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{276,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{276,17}</string>
+                <key>textureRect</key>
+                <string>{{1028,633},{276,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label4.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{357,17}</string>
+                <key>spriteSourceSize</key>
+                <string>{357,17}</string>
+                <key>textureRect</key>
+                <string>{{503,194},{357,17}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+<key>NarutoHokage_label5.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{491,18}</string>
+                <key>spriteSourceSize</key>
+                <string>{491,18}</string>
+                <key>textureRect</key>
+                <string>{{1,218},{491,18}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
         </dict>
         <key>metadata</key>
         <dict>
@@ -3558,5 +3728,6 @@
             <key>textureFileName</key>
             <string>Record2.png</string>
         </dict>
-    </dict>
+
+</dict>
 </plist>

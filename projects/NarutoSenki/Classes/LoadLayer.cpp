@@ -109,6 +109,7 @@ void LoadLayer::preloadIMG()
 	addSprites(kFlog_Obito);
 
 	KTools::prepareFileOGG("Effect");
+	KTools::prepareFileOGG("Intro");
 	KTools::prepareFileOGG("Ougis");
 
 	setRand();
@@ -296,23 +297,59 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
-	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
+	// Character atlases do not all use the same frame-key suffix:
+	// most use bare names, while newer atlases include .pvr.ccz and
+	// some legacy atlases use .pvr.czz. Resolve all supported variants.
+	auto getWalkFrame = [player](int frameIndex) -> SpriteFrame *
+	{
+		auto frame = getSpriteFrame("{}_Walk_{:02d}.pvr.ccz", player, frameIndex);
+		if (frame == nullptr)
+			frame = getSpriteFrame("{}_Walk_{:02d}.pvr.czz", player, frameIndex);
+		if (frame == nullptr)
+			frame = getSpriteFrame("{}_Walk_{:02d}", player, frameIndex);
+		return frame;
+	};
+
+	auto firstFrameName = format("{}_Walk_01", player);
+	auto firstFrame = getWalkFrame(1);
+	auto loadingAvator = firstFrame ? Sprite::createWithSpriteFrame(firstFrame) : nullptr;
+	if (loadingAvator == nullptr)
+	{
+		CCLOG("[LoadLayer] Missing loading frame: %s", firstFrameName.c_str());
+		return;
+	}
+
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));
 
 	// FIXME: Use the other way get animation frame count
 	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
-	Vector<SpriteFrame *> animeFrames(frameCount);
+	Vector<SpriteFrame *> animeFrames;
 	for (int i = 1; i < frameCount; i++)
 	{
-		auto frame = getSpriteFrame("{}_Walk_{:02d}", player, i);
-		animeFrames.pushBack(frame);
+		auto frame = getWalkFrame(i);
+		if (frame != nullptr)
+			animeFrames.pushBack(frame);
+		else
+			CCLOG("[LoadLayer] Missing loading animation frame: %s_Walk_%02d", player, i);
+	}
+
+	if (animeFrames.empty())
+	{
+		CCLOG("[LoadLayer] No loading animation frames available for %s", player);
+		return;
 	}
 
 	auto tempAnimation = Animation::createWithSpriteFrames(animeFrames, 1.0f / 10.0f);
+	if (tempAnimation == nullptr)
+		return;
 	auto tempAction = Animate::create(tempAnimation);
+	if (tempAction == nullptr)
+		return;
 	auto animAction = RepeatForever::create(tempAction);
+	if (animAction == nullptr)
+		return;
 
 	addChild(loadingAvator);
 	loadingAvator->runAction(animAction);

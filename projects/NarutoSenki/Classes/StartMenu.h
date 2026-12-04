@@ -8,6 +8,15 @@
 #include "MyUtils/CCScrewLayer.h"
 #include "GUI/CCEditBox/CCEditBox.h"
 
+namespace cocos2d
+{
+namespace extension
+{
+class CCHttpClient;
+class CCHttpResponse;
+}
+}
+
 // declare menuButton
 enum class MenuButtonType
 {
@@ -68,10 +77,16 @@ public:
 	void onExitCallBack();
 
 	void onNewsBtn(Ref *sender);
+	void onLeaderboardBtn(Ref *sender);
+	void onLeaderboardHttpResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void closeLeaderboardLayer();
 	void onLoginBtn(Ref *sender);
 	void onProfileBtn(Ref *sender);
 	void onLoginLayerClose(Ref *sender);
 	void onLoginLayerSubmit(Ref *sender);
+	void onLoginHttpResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void onSessionVerifyResponse(cocos2d::extension::CCHttpClient *client, cocos2d::extension::CCHttpResponse *response);
+	void onLoginModeToggle(Ref *sender);
 	void onProfileLayerClose(Ref *sender);
 	void onProfileLogout(Ref *sender);
 	void rebuildLoginAccountMenu();
@@ -94,6 +109,7 @@ public:
 	Menu *loginAccountMenu;
 	Layer *loginLayer;
 	Layer *profileLayer;
+	Layer *leaderboardLayer;
 	cocos2d::extension::CCEditBox *loginUserEdit;
 	cocos2d::extension::CCEditBox *loginPwEdit;
 	Sprite *loginUserFieldBg;
@@ -119,5 +135,8 @@ private:
 	void onExit();
 
 	vector<MenuButton *> _menuArray;
+	bool loginRequestPending;
+	bool registrationMode;
+	bool leaderboardRequestPending;
 	static std::string trimmedUserDefaultString(const char *key);
 };

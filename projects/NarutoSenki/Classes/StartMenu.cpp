@@ -5,10 +5,63 @@
 #include "Constants/GameAuthConfig.h"
 #include "Constants/UiFlowKeys.hpp"
 #include "GameLoginHttp.h"
+#include "network/HttpClient.h"
 #include "MyUtils/KTools.h"
 #include "GUI/CCControlExtension/CCScale9Sprite.h"
 
 USING_NS_CC_EXT;
+
+
+namespace
+{
+struct LoginRequestData
+{
+	std::string username;
+	std::string password;
+	bool isRegister;
+};
+
+struct LeaderboardRequestData
+{
+	bool statsOnly;
+};
+
+static std::string loginJsonEscape(const std::string &value)
+{
+	std::string out;
+	for (char c : value)
+	{
+		if (c == '"' || c == '\\') out += '\\';
+		if (c == '\n') { out += "\\n"; continue; }
+		if (c == '\r') { out += "\\r"; continue; }
+		if (c == '\t') { out += "\\t"; continue; }
+		out += c;
+	}
+	return out;
+}
+
+static bool loginJsonString(const std::string &json, const char *key, std::string *out)
+{
+	const std::string marker = std::string("\"") + key + "\"";
+	size_t p = json.find(marker);
+	if (p == std::string::npos) return false;
+	p = json.find(':', p + marker.size());
+	if (p == std::string::npos) return false;
+	++p;
+	while (p < json.size() && std::isspace(static_cast<unsigned char>(json[p]))) ++p;
+	if (p >= json.size() || json[p] != '"') return false;
+	++p;
+	const size_t start = p;
+	while (p < json.size())
+	{
+		if (json[p] == '\\' && p + 1 < json.size()) { p += 2; continue; }
+		if (json[p] == '"') { *out = json.substr(start, p - start); return true; }
+		++p;
+	}
+	return false;
+}
+} // namespace
+
 
 GameMode s_GameMode = GameMode::Classic;
 std::array<std::unique_ptr<IGameModeHandler>, GameMode::__Internal_Max_Length> s_ModeHandlers = {
@@ -220,6 +273,10 @@ StartMenu::StartMenu()
 	loginPwEdit = nullptr;
 	loginUserFieldBg = nullptr;
 	loginPwFieldBg = nullptr;
+	loginRequestPending = false;
+	registrationMode = false;
+	leaderboardLayer = nullptr;
+	leaderboardRequestPending = false;
 }
 
 bool StartMenu::init()
@@ -365,6 +422,13 @@ bool StartMenu::init()
 	news_btn->setAnchorPoint(Vec2(0, 0.5f));
 	menu->setPosition(15, winSize.height - 50);
 	addChild(menu, 5);
+	// Public server leaderboard shortcut. This uses the same Cloudflare API as login.
+	auto *rankLabel = CCLabelTTF::create("RANK", FONT_NAME, 10);
+	rankLabel->setColor(ccc3(255, 230, 150));
+	auto *rankBtn = CCMenuItemLabel::create(rankLabel, this, menu_selector(StartMenu::onLeaderboardBtn));
+	auto *rankMenu = Menu::create(rankBtn, nullptr);
+	rankMenu->setPosition(62, winSize.height - 50);
+	addChild(rankMenu, 5);
 
 	setNotice();
 
@@ -384,6 +448,24 @@ void StartMenu::onEnter()
 	{
 		SimpleAudioEngine::sharedEngine()->playBackgroundMusic(MENU_MUSIC, true);
 	}
+
+	// Validate the saved Cloudflare session whenever the main menu becomes active.
+	const std::string token = trimmedUserDefaultString("ns_account_token");
+	if (!token.empty())
+	{
+		std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+		if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+		while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+		auto *request = new CCHttpRequest();
+		request->setUrl((apiBase + "/api/me").c_str());
+		request->setRequestType(CCHttpRequest::kHttpGet);
+		std::vector<std::string> headers;
+		headers.push_back(std::string("Authorization: Bearer ") + token);
+		request->setHeaders(headers);
+		request->setResponseCallback(this, httpresponse_selector(StartMenu::onSessionVerifyResponse));
+		CCHttpClient::getInstance()->send(request);
+		request->release();
+	}
 }
 
 void StartMenu::onExit()
@@ -394,6 +476,7 @@ void StartMenu::onExit()
 		profileLayer->removeFromParent();
 		profileLayer = nullptr;
 	}
+	closeLeaderboardLayer();
 	if (loginAccountMenu)
 	{
 		loginAccountMenu->removeFromParent();
@@ -471,19 +554,32 @@ void StartMenu::onProfileBtn(Ref *sender)
 
 	const std::string user = trimmedUserDefaultString("ns_account_username");
 	const std::string id = trimmedUserDefaultString("ns_account_game_id");
-	const std::string pt = trimmedUserDefaultString("ns_account_point");
-	const std::string cn = trimmedUserDefaultString("ns_account_coin");
-	const std::string gr = trimmedUserDefaultString("ns_account_group_id");
+	const std::string pwr = trimmedUserDefaultString("ns_account_coin");
+	const std::string pts = trimmedUserDefaultString("ns_account_point");
+	const std::string group = trimmedUserDefaultString("ns_account_group_id");
 
-	char infoBuf[512];
-	std::snprintf(infoBuf, sizeof(infoBuf),
-		"ID: %s\nUser: %s\nPoints: %s\nCoins: %s\nGroup: %s", id.c_str(), user.c_str(), pt.c_str(), cn.c_str(),
-		gr.c_str());
-	auto *info = CCLabelTTF::create(infoBuf, FONT_NAME, 11);
-	info->setHorizontalAlignment(kCCTextAlignmentLeft);
-	info->setAnchorPoint(Vec2(0.5f, 0.5f));
-	info->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 8));
-	profileLayer->addChild(info, 2);
+	const float cx = winSize.width / 2;
+	const float cy = winSize.height / 2;
+
+	// profile_bg.png already contains the parchment, field bars and stat artwork.
+	// Place only the account values over their matching fields.
+	auto addProfileValue = [this](const std::string &value, const Vec2 &position, float fontSize, const ccColor3B &color) {
+		if (value.empty()) return;
+		auto *label = CCLabelTTF::create(value.c_str(), FONT_NAME, fontSize);
+		label->setColor(color);
+		label->setAnchorPoint(Vec2(0.5f, 0.5f));
+		label->setPosition(position);
+		profileLayer->addChild(label, 2);
+	};
+
+	const ccColor3B darkText = ccc3(35, 35, 35);
+	const std::string displayId = id.size() > 12 ? id.substr(0, 12) : id;
+	addProfileValue(user, Vec2(cx + 55, cy + 43), 11, darkText);
+	if (group != "0") addProfileValue(group, Vec2(cx + 55, cy + 19), 10, darkText);
+	addProfileValue(displayId, Vec2(cx - 25, cy - 11), 8, darkText);
+	addProfileValue("ONLINE", Vec2(cx + 62, cy - 11), 10, ccc3(20, 190, 25));
+	addProfileValue(pwr.empty() ? "0" : pwr, Vec2(cx - 22, cy - 48), 10, darkText);
+	addProfileValue(pts.empty() ? "0" : pts, Vec2(cx + 61, cy - 48), 10, darkText);
 
 	auto *closeBtn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("profile_closeBtn.png"),
 		Sprite::createWithSpriteFrameName("profile_closeBtn.png"), this, menu_selector(StartMenu::onProfileLayerClose));
@@ -491,8 +587,6 @@ void StartMenu::onProfileBtn(Ref *sender)
 		Sprite::createWithSpriteFrameName("yes_btn2.png"), this, menu_selector(StartMenu::onProfileLogout));
 	auto *profileMenu = Menu::create(closeBtn, logoutBtn, nullptr);
 	profileMenu->setPosition(Vec2(0, 0));
-	const float cx = winSize.width / 2;
-	const float cy = winSize.height / 2;
 	const float halfH = bg->getContentSize().height * 0.5f;
 	closeBtn->setPosition(Vec2(cx - 55, cy - halfH + 28));
 	logoutBtn->setPosition(Vec2(cx + 55, cy - halfH + 28));
@@ -518,6 +612,7 @@ void StartMenu::onProfileLogout(Ref *sender)
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.wav");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", "");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_token", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", "");
 	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "");
@@ -618,6 +713,15 @@ void StartMenu::onLoginBtn(Ref *sender)
 	closeBtn->setPosition(Vec2(winSize.width / 2 + 40, winSize.height / 2 - 36));
 	loginLayer->addChild(loginMenu, 3);
 
+	auto modeLabel = CCLabelTTF::create(
+		registrationMode ? "Already registered? Login" : "Create a new account",
+		FONT_NAME, 10);
+	modeLabel->setColor(ccc3(255, 230, 150));
+	auto modeButton = CCMenuItemLabel::create(modeLabel, this, menu_selector(StartMenu::onLoginModeToggle));
+	auto modeMenu = Menu::create(modeButton, nullptr);
+	modeMenu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 65));
+	loginLayer->addChild(modeMenu, 4);
+
 	addChild(loginLayer, 800);
 	updateLoginFieldHighlight(true);
 }
@@ -648,8 +752,17 @@ void StartMenu::onLoginLayerClose(Ref *sender)
 	loginPwFieldBg = nullptr;
 }
 
+void StartMenu::onLoginModeToggle(Ref *sender)
+{
+	if (loginRequestPending) return;
+	registrationMode = !registrationMode;
+	onLoginLayerClose(nullptr);
+	onLoginBtn(nullptr);
+}
+
 void StartMenu::onLoginLayerSubmit(Ref *sender)
 {
+	if (loginRequestPending) return;
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.wav");
 
 	const char *userRaw = loginUserEdit ? loginUserEdit->getText() : nullptr;
@@ -658,67 +771,169 @@ void StartMenu::onLoginLayerSubmit(Ref *sender)
 	std::string pw = pwRaw ? pwRaw : "";
 
 	auto trimInPlace = [](std::string &s) {
-		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
-		{
-			s.pop_back();
-		}
-		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front())))
-		{
-			s.erase(s.begin());
-		}
+		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.pop_back();
+		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front()))) s.erase(s.begin());
 	};
 	trimInPlace(user);
-	trimInPlace(pw);
-
 	if (user.empty() || pw.empty())
 	{
 		addChild(CCTips::create("LoginEmpty"), 5000);
 		return;
 	}
-
-	std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
-	if (apiBase.empty())
+	if (registrationMode && (user.size() < 3 || user.size() > 24 || pw.size() < 6 || pw.size() > 128))
 	{
-		apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
-	}
-	const std::string apiKey = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_key");
-
-	const GameLoginResult res = GameLoginHttp::postLogin(apiBase, user, pw, apiKey);
-
-	if (!res.ok)
-	{
-		CCLOG("Login failed: %s", res.errorMessage.c_str());
 		addChild(CCTips::create("LoginFail"), 5000);
 		return;
 	}
 
-	const int sqliteCoinRaw = KTools::readCoinFromSQL();
-	int sqliteCoin = sqliteCoinRaw < 0 ? 0 : sqliteCoinRaw;
-	if (sqliteCoin > 999999999)
-		sqliteCoin = 999999999;
-	const GameSyncCoinResult syncRes =
-		GameLoginHttp::postSyncCoin(apiBase, user, pw, static_cast<uint32_t>(sqliteCoin), apiKey);
-	std::string coinStored = res.coin;
-	if (syncRes.ok)
+	std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+	if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+	while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+
+	const std::string endpoint = registrationMode ? "/api/register" : "/api/login";
+	const std::string url = apiBase + endpoint;
+	const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(user) +
+		"\",\"password\":\"" + loginJsonEscape(pw) + "\"}";
+	auto *request = new CCHttpRequest();
+	request->setUrl(url.c_str());
+	request->setRequestType(CCHttpRequest::kHttpPost);
+	request->setRequestData(payload.c_str(), static_cast<unsigned int>(payload.size()));
+	std::vector<std::string> headers;
+	headers.push_back("Content-Type: application/json");
+	request->setHeaders(headers);
+	request->setResponseCallback(this, httpresponse_selector(StartMenu::onLoginHttpResponse));
+	request->setUserData(new LoginRequestData{user, pw, registrationMode});
+	loginRequestPending = true;
+	CCHttpClient::getInstance()->send(request);
+	request->release();
+}
+
+void StartMenu::onLoginHttpResponse(CCHttpClient *client, CCHttpResponse *response)
+{
+	loginRequestPending = false;
+	auto *request = response ? response->getHttpRequest() : nullptr;
+	auto *requestData = request ? static_cast<LoginRequestData *>(request->getUserData()) : nullptr;
+	const std::string username = requestData ? requestData->username : "";
+	const std::string password = requestData ? requestData->password : "";
+	const bool wasRegister = requestData && requestData->isRegister;
+	if (request) request->setUserData(nullptr);
+
+	std::string body;
+	if (response && response->getResponseData())
 	{
-		coinStored = syncRes.coin;
+		const auto *data = response->getResponseData();
+		body.assign(data->begin(), data->end());
 	}
-	else
+	const long status = response ? response->getResponseCode() : 0;
+	if (wasRegister)
 	{
-		CCLOG("Convex sync-coin (SQLite): %s", syncRes.errorMessage.c_str());
-		coinStored = std::to_string(sqliteCoin);
+		delete requestData;
+		if (!response || !response->isSucceed() || status != 201 || body.find("\"ok\":true") == std::string::npos)
+		{
+			std::string serverError;
+			loginJsonString(body, "error", &serverError);
+			CCLOG("Cloudflare registration failed (HTTP %ld): %s", status, serverError.empty() ? "Registration rejected" : serverError.c_str());
+			addChild(CCTips::create("LoginFail"), 5000);
+			return;
+		}
+
+		// Registration creates the account; login immediately to obtain its session token.
+		std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+		if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+		while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+		const std::string payload = std::string("{\"username\":\"") + loginJsonEscape(username) +
+			"\",\"password\":\"" + loginJsonEscape(password) + "\"}";
+		auto *loginRequest = new CCHttpRequest();
+		loginRequest->setUrl((apiBase + "/api/login").c_str());
+		loginRequest->setRequestType(CCHttpRequest::kHttpPost);
+		loginRequest->setRequestData(payload.c_str(), static_cast<unsigned int>(payload.size()));
+		std::vector<std::string> headers;
+		headers.push_back("Content-Type: application/json");
+		loginRequest->setHeaders(headers);
+		loginRequest->setResponseCallback(this, httpresponse_selector(StartMenu::onLoginHttpResponse));
+		loginRequest->setUserData(new LoginRequestData{username, password, false});
+		loginRequestPending = true;
+		CCHttpClient::getInstance()->send(loginRequest);
+		loginRequest->release();
+		return;
+	}
+	delete requestData;
+
+	std::string token, accountId, serverError;
+	if (!response || !response->isSucceed() || status != 200 ||
+		!loginJsonString(body, "token", &token) || !loginJsonString(body, "id", &accountId) ||
+		token.empty() || accountId.empty())
+	{
+		loginJsonString(body, "error", &serverError);
+		CCLOG("Cloudflare login failed (HTTP %ld): %s", status,
+			serverError.empty() ? (response ? response->getErrorBuffer() : "No response") : serverError.c_str());
+		addChild(CCTips::create("LoginFail"), 5000);
+		return;
 	}
 
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", user);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", res.id);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", res.point);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", coinStored);
-	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", res.groupId);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", username);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", accountId);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_token", token);
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", "0");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", "0");
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "0");
 	UserDefault::sharedUserDefault()->flush();
 
+	registrationMode = false;
 	onLoginLayerClose(nullptr);
 	rebuildLoginAccountMenu();
 	addChild(CCTips::create("LoginSuccess"), 5000);
+}
+
+void StartMenu::onSessionVerifyResponse(CCHttpClient *client, CCHttpResponse *response)
+{
+	std::string body;
+	if (response && response->getResponseData())
+	{
+		const auto *data = response->getResponseData();
+		body.assign(data->begin(), data->end());
+	}
+	if (!response)
+	{
+		CCLOG("[Account] Session verification request failed; keeping the saved session for a later retry.");
+		return;
+	}
+	if (response->getResponseCode() == 401)
+	{
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_token", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", "");
+		UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", "");
+		UserDefault::sharedUserDefault()->flush();
+		rebuildLoginAccountMenu();
+		return;
+	}
+	if (!response->isSucceed() || response->getResponseCode() != 200 ||
+		body.find("\"ok\":true") == std::string::npos)
+	{
+		CCLOG("[Account] Session verification returned HTTP %ld; keeping the saved session.", response->getResponseCode());
+		return;
+	}
+
+	std::string username, accountId;
+	if (loginJsonString(body, "username", &username)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_username", username);
+	if (loginJsonString(body, "id", &accountId)) UserDefault::sharedUserDefault()->setStringForKey("ns_account_game_id", accountId);
+	auto readNumber = [&body](const char *key) -> std::string {
+		const std::string marker = std::string("\"") + key + "\"";
+		size_t p = body.find(marker);
+		if (p == std::string::npos || (p = body.find(':', p + marker.size())) == std::string::npos) return "0";
+		++p;
+		while (p < body.size() && std::isspace(static_cast<unsigned char>(body[p]))) ++p;
+		size_t end = p;
+		while (end < body.size() && (std::isdigit(static_cast<unsigned char>(body[end])) || body[end] == '-')) ++end;
+		return end > p ? body.substr(p, end - p) : "0";
+	};
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_group_id", readNumber("group_id"));
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_point", readNumber("pts"));
+	UserDefault::sharedUserDefault()->setStringForKey("ns_account_coin", readNumber("coins"));
+	UserDefault::sharedUserDefault()->flush();
 }
 
 void StartMenu::editBoxEditingDidBegin(CCEditBox *editBox)
@@ -802,6 +1017,157 @@ void StartMenu::setNotice()
 		notice_layer->addChild(clipper);
 
 		addChild(notice_layer);
+	}
+}
+
+
+void StartMenu::onLeaderboardBtn(Ref *sender)
+{
+	if (leaderboardLayer != nullptr)
+	{
+		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/cancel.wav");
+		closeLeaderboardLayer();
+		return;
+	}
+	if (leaderboardRequestPending)
+	{
+		return;
+	}
+
+	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.wav");
+	leaderboardLayer = Layer::create();
+
+	auto *bg = Sprite::createWithSpriteFrameName("confirm_bg.png");
+	bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+	bg->setScale(1.05f);
+	leaderboardLayer->addChild(bg, 1);
+
+	auto *title = CCLabelTTF::create("LEADERBOARD", FONT_NAME, 16);
+	title->setColor(ccc3(255, 230, 150));
+	title->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 72));
+	leaderboardLayer->addChild(title, 2);
+
+	auto *loading = CCLabelTTF::create("Loading ranking...", FONT_NAME, 11);
+	loading->setColor(ccc3(230, 230, 230));
+	loading->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+	leaderboardLayer->addChild(loading, 2);
+	loading->setTag(1001);
+
+	auto *closeLabel = CCLabelTTF::create("CLOSE", FONT_NAME, 10);
+	closeLabel->setColor(ccc3(255, 230, 150));
+	auto *closeBtn = CCMenuItemLabel::create(closeLabel, this, menu_selector(StartMenu::onLeaderboardBtn));
+	closeBtn->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 82));
+	auto *closeMenu = Menu::create(closeBtn, nullptr);
+	closeMenu->setPosition(Vec2(0, 0));
+	leaderboardLayer->addChild(closeMenu, 3);
+
+	addChild(leaderboardLayer, 900);
+
+	std::string apiBase = UserDefault::sharedUserDefault()->getStringForKey("ns_login_api_base");
+	if (apiBase.empty() || apiBase == "http://127.0.0.1:3300") apiBase = NS_GAME_LOGIN_API_BASE_DEFAULT;
+	while (!apiBase.empty() && apiBase.back() == '/') apiBase.pop_back();
+
+	auto *request = new CCHttpRequest();
+	request->setUrl((apiBase + "/api/leaderboard?limit=8").c_str());
+	request->setRequestType(CCHttpRequest::kHttpGet);
+	request->setResponseCallback(this, httpresponse_selector(StartMenu::onLeaderboardHttpResponse));
+	request->setUserData(new LeaderboardRequestData{false});
+	leaderboardRequestPending = true;
+	CCHttpClient::getInstance()->send(request);
+	request->release();
+}
+
+void StartMenu::closeLeaderboardLayer()
+{
+	if (leaderboardLayer)
+	{
+		leaderboardLayer->removeAllChildren();
+		leaderboardLayer->removeFromParent();
+		leaderboardLayer = nullptr;
+	}
+	leaderboardRequestPending = false;
+}
+
+void StartMenu::onLeaderboardHttpResponse(CCHttpClient *client, CCHttpResponse *response)
+{
+	leaderboardRequestPending = false;
+	auto *request = response ? response->getHttpRequest() : nullptr;
+	auto *requestData = request ? static_cast<LeaderboardRequestData *>(request->getUserData()) : nullptr;
+	if (request) request->setUserData(nullptr);
+	delete requestData;
+
+	if (!leaderboardLayer)
+	{
+		return;
+	}
+
+	std::string body;
+	if (response && response->getResponseData())
+	{
+		const auto *data = response->getResponseData();
+		body.assign(data->begin(), data->end());
+	}
+
+	auto *loading = leaderboardLayer->getChildByTag(1001);
+	if (loading) loading->removeFromParent();
+
+	if (!response || !response->isSucceed() || response->getResponseCode() != 200)
+	{
+		auto *error = CCLabelTTF::create("Unable to load leaderboard.", FONT_NAME, 11);
+		error->setColor(ccc3(255, 150, 150));
+		error->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+		leaderboardLayer->addChild(error, 2);
+		return;
+	}
+
+	// The API returns {"ok":true,"players":[{"username":"...","pts":...,"pwr":...},...]}.
+	// Parse the small public response without adding another JSON library dependency.
+	const float startY = winSize.height / 2 + 45;
+	int shown = 0;
+	size_t cursor = 0;
+	while (shown < 8)
+	{
+		size_t u = body.find("\"username\"", cursor);
+		if (u == std::string::npos) break;
+		size_t colon = body.find(':', u);
+		size_t q1 = colon == std::string::npos ? std::string::npos : body.find('\"', colon + 1);
+		if (q1 == std::string::npos) break;
+		size_t q2 = body.find('\"', q1 + 1);
+		if (q2 == std::string::npos) break;
+		std::string username = body.substr(q1 + 1, q2 - q1 - 1);
+
+		auto readNumber = [&body](size_t from, const char *key) -> std::string {
+			const std::string marker = std::string("\"") + key + "\"";
+			size_t p = body.find(marker, from);
+			if (p == std::string::npos || (p = body.find(':', p + marker.size())) == std::string::npos) return "0";
+			++p;
+			while (p < body.size() && std::isspace(static_cast<unsigned char>(body[p]))) ++p;
+			size_t end = p;
+			while (end < body.size() && (std::isdigit(static_cast<unsigned char>(body[end])) || body[end] == '-')) ++end;
+			return end > p ? body.substr(p, end - p) : "0";
+		};
+
+		const std::string pts = readNumber(q2 + 1, "pts");
+		const std::string pwr = readNumber(q2 + 1, "pwr");
+		std::string row = std::to_string(shown + 1) + ". " + username + "   " + pts + " pts";
+		if (pwr != "0") row += "  PWR " + pwr;
+
+		auto *label = CCLabelTTF::create(row.c_str(), FONT_NAME, 9);
+		label->setColor(ccc3(235, 235, 235));
+		label->setAnchorPoint(Vec2(0.5f, 0.5f));
+		label->setPosition(Vec2(winSize.width / 2, startY - shown * 18));
+		leaderboardLayer->addChild(label, 2);
+
+		++shown;
+		cursor = q2 + 1;
+	}
+
+	if (shown == 0)
+	{
+		auto *empty = CCLabelTTF::create("No ranked players yet.", FONT_NAME, 11);
+		empty->setColor(ccc3(230, 230, 230));
+		empty->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+		leaderboardLayer->addChild(empty, 2);
 	}
 }
 

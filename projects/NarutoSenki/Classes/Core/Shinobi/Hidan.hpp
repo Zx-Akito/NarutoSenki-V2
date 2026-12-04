@@ -222,7 +222,7 @@ class Hidan : public Hero
 		{
 			for (auto mo : _monsterArray)
 			{
-				std::erase(getGameLayer()->_CharacterArray, mo);
+				ns_erase(getGameLayer()->_CharacterArray, mo);
 
 				CCNotificationCenter::sharedNotificationCenter()->removeAllObservers(mo);
 				mo->setState(State::DEAD);

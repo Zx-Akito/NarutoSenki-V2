@@ -13,6 +13,7 @@
 #include "Utils/Debug/UnitDebug.hpp"
 #include "Data/Fonts.h"
 #include "label_nodes/CCLabelBMFont.h"
+#include "GraphicsSettings.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
@@ -301,6 +302,26 @@ void CharacterBase::sendOnlineKnockSnapToPeer(float)
 
 CharacterBase::CharacterBase()
 {
+	// Animation arrays are optional for characters with fewer action entries.
+	idleArray = nullptr;
+	walkArray = nullptr;
+	hurtArray = nullptr;
+	airHurtArray = nullptr;
+	knockDownArray = nullptr;
+	floatArray = nullptr;
+	deadArray = nullptr;
+	nattackArray = nullptr;
+	skill1Array = nullptr;
+	skill2Array = nullptr;
+	skill3Array = nullptr;
+	skill4Array = nullptr;
+	skill5Array = nullptr;
+	skillSPC1Array = nullptr;
+	skillSPC2Array = nullptr;
+	skillSPC3Array = nullptr;
+	skillSPC4Array = nullptr;
+	skillSPC5Array = nullptr;
+
 	_state = State::WALK;
 
 	_idleAction = nullptr;
@@ -449,6 +470,25 @@ void CharacterBase::setHPbar()
 
 void CharacterBase::setShadows()
 {
+	if (_shadow || !getGameLayer() || isTower())
+		return;
+
+	if (!GraphicsSettings::shadowsEnabled())
+		return;
+
+	// Use the dedicated ground-shadow frame from Shadows.plist rather than the full atlas image.
+	_shadow = Sprite::createWithSpriteFrameName("shadows");
+	if (!_shadow)
+		_shadow = Sprite::create("Effects/Shadows.png");
+	if (!_shadow)
+		return;
+
+	_shadow->setAnchorPoint(Vec2(0.5f, 0.5f));
+	_shadow->setScaleX(1.0f);
+	_shadow->setScaleY(0.38f);
+	_shadow->setOpacity(GraphicsSettings::groundShadowOpacity());
+	getGameLayer()->addChild(_shadow, -getPositionY() - 1);
+	_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
 }
 
 void CharacterBase::changeHPbar()
@@ -536,6 +576,25 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 
 void CharacterBase::update(float dt)
 {
+	const bool shadowsEnabled = GraphicsSettings::shadowsEnabled();
+	if (shadowsEnabled)
+	{
+		if (!_shadow && getGameLayer() && !isTower())
+			setShadows();
+	}
+	else if (_shadow)
+	{
+		_shadow->setVisible(false);
+	}
+
+	if (_shadow)
+	{
+		_shadow->setVisible(shadowsEnabled);
+		_shadow->setOpacity(GraphicsSettings::groundShadowOpacity());
+		_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
+		getGameLayer()->reorderChild(_shadow, -getPositionY() - 1);
+	}
+
 	if (_healBuffEffect)
 	{
 		_healBuffEffect->setPositionX(getContentSize().width / 2 + (_isFlipped ? 2 : -2));
@@ -1366,6 +1425,9 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 	if (ationArray == nullptr || ationArray->count() == 0)
 		return nullptr;
 
+	if (fps == 0)
+		return nullptr;
+
 	Vector<SpriteFrame *> spriteFrames;
 	Vector<FiniteTimeAction *> list;
 	Animation *tempAnimation;
@@ -1614,6 +1676,9 @@ void CharacterBase::setCharFlip()
 
 void CharacterBase::setShadow(SpriteFrame *frame)
 {
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("graphicsShadows", true))
+		return;
+
 	auto charN = Sprite::createWithSpriteFrame(frame);
 	charN->setVisible(false);
 	if (isKonohaGroup())
@@ -1625,7 +1690,7 @@ void CharacterBase::setShadow(SpriteFrame *frame)
 		charN->setColor(ccRED);
 	}
 
-	charN->setOpacity(180);
+	charN->setOpacity(GraphicsSettings::afterimageOpacity());
 	charN->setAnchorPoint(Vec2(0.5, 0));
 	charN->setFlipX(_isFlipped);
 	charN->setPosition(getPosition());
@@ -2343,53 +2408,59 @@ void CharacterBase::disableEffect()
 
 void CharacterBase::setSound(const string &file)
 {
-	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
-	{
-		bool _isPlayable = false;
-		if (isPlayer() ||
-			abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
-		{
-			_isPlayable = true;
-		}
-		if (getGameLayer()->controlChar)
-		{
-			if (abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2)
-			{
-				_isPlayable = true;
-			}
-		}
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+		return;
 
-		if (_isPlayable)
-		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
-			SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
-		}
+	GameLayer *layer = getGameLayer();
+	if (!layer)
+		return;
+
+	bool isPlayable = isPlayer();
+	CharacterBase *listener = layer->currentPlayer;
+	if (listener &&
+		abs((getPosition() - listener->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+	if (layer->controlChar &&
+		abs((getPosition() - layer->controlChar->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+
+	if (isPlayable)
+	{
+		SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
+		SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 	}
 }
 
 void CharacterBase::setDSound(const string &file)
 {
-	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
-	{
-		bool _isPlayable = false;
-		if (isPlayer() ||
-			abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
-		{
-			_isPlayable = true;
-		}
-		if (getGameLayer()->controlChar)
-		{
-			if (abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2)
-			{
-				_isPlayable = true;
-			}
-		}
+	if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+		return;
 
-		if (_isPlayable && _isHitOne)
-		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
-			SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
-		}
+	GameLayer *layer = getGameLayer();
+	if (!layer)
+		return;
+
+	bool isPlayable = isPlayer();
+	CharacterBase *listener = layer->currentPlayer;
+	if (listener &&
+		abs((getPosition() - listener->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+	if (layer->controlChar &&
+		abs((getPosition() - layer->controlChar->getPosition()).x) < winSize.width / 2)
+	{
+		isPlayable = true;
+	}
+
+	if (isPlayable && _isHitOne)
+	{
+		SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
+		SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 	}
 }
 
@@ -3299,6 +3370,9 @@ Hero *CharacterBase::createClone(int cloneTime)
 
 void CharacterBase::setClone(int cloneTime)
 {
+	// Each successful summon input creates a pair; repeated inputs intentionally stack more pairs.
+	for (int cloneIndex = 0; cloneIndex < 2; ++cloneIndex)
+	{
 	Hero *clone = createClone(cloneTime);
 	if (clone == nullptr)
 	{
@@ -3316,7 +3390,7 @@ void CharacterBase::setClone(int cloneTime)
 		clone->setMaster(this);
 	}
 
-	clone->setPosition(Vec2(getPositionX() + (_isFlipped ? -32 : 32), getPositionY() - 1));
+	clone->setPosition(Vec2(getPositionX() + (_isFlipped ? -32 : 32) + (cloneIndex == 0 ? -18 : 18), getPositionY() - 1));
 
 	if ((getName() == HeroEnum::SageNaruto || getName() == HeroEnum::Naruto) ||
 		(getName() == HeroEnum::RikudoNaruto && cloneTime == 10))
@@ -3367,9 +3441,16 @@ void CharacterBase::setClone(int cloneTime)
 	getGameLayer()->addChild(clone, -clone->getPositionY());
 	clone->doAI();
 
-	if (cloneTime > 0)
-	{
-		clone->scheduleOnce(schedule_selector(Hero::removeClone), cloneTime);
+	// Naruto-family shadow clones remain until defeated; other characters keep their configured lifetime.
+		const bool permanentNarutoClone =
+			getName() == HeroEnum::Naruto ||
+			getName() == HeroEnum::SageNaruto ||
+			getName() == HeroEnum::RikudoNaruto ||
+			getName() == HeroEnum::NarutoHokage;
+		if (cloneTime > 0 && !permanentNarutoClone)
+		{
+			clone->scheduleOnce(schedule_selector(Hero::removeClone), cloneTime);
+		}
 	}
 }
 
@@ -3385,7 +3466,7 @@ void CharacterBase::removeAllClones()
 	{
 		if (c->getMaster() == this)
 		{
-			std::erase(unitArray, c);
+			ns_erase(unitArray, c);
 		}
 	}
 }
@@ -5154,6 +5235,12 @@ bool CharacterBase::findEnemy2(Role role)
 {
 	if (role == Role::Hero)
 	{
+		// In 1 VS 1 training there are no friendly lane units to lead the
+		// opponent toward the player. Search the full lane so the bot can
+		// acquire the opposing hero from its spawn point.
+		if (getGameMode() == GameMode::OneVsOne)
+			return findEnemy(Role::Hero, 0x7fffffff);
+
 		return findEnemy2By(getGameLayer()->_CharacterArray);
 	}
 	else if (role == Role::Flog)

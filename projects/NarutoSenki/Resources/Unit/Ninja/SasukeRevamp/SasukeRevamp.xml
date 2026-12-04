@@ -1,0 +1,421 @@
+<?xml version='1.0' encoding='utf-8'?>
+<unit>
+	<action name="Idle">
+		<data>
+			<p type="attackType">SasukeRevamp</p>
+			<p type="attackValue">115500</p>
+			<p type="attackRangeX">51</p>
+			<p type="attackRangeY">71</p>
+			<p type="cd">228</p>
+		</data>
+		<frame>
+			<f>SasukeRevamp_Idle_01.pvr.czz</f>
+			<e type="setCommand">setCounter</e>
+			<e type="setCommand">addHP</e>
+			<f>SasukeRevamp_Idle_02.pvr.czz</f>
+			<e type="setCommand">setCounter</e>
+			<e type="setCommand">addHP</e>
+			<f>SasukeRevamp_Idle_03.pvr.czz</f>
+			<e type="setCommand">setCounter</e>
+			<e type="setCommand">addHP</e>
+			<f>SasukeRevamp_Idle_04.pvr.czz</f>
+			<e type="setCommand">setCounter</e>
+			<e type="setCommand">addHP</e>
+			<f>SasukeRevamp_Idle_05.pvr.czz</f>
+			<e type="setCommand">setCounter</e>
+			<e type="setCommand">addHP</e>
+			<f>SasukeRevamp_Idle_06.pvr.czz</f>
+			<e type="setCommand">setCounter</e>
+			<e type="setCommand">addHP</e>
+		</frame>
+	</action>
+	<action name="Walk">
+		<frame>
+			<f>SasukeRevamp_Walk_01.pvr.czz</f>
+			<f>SasukeRevamp_Walk_02.pvr.czz</f>
+			<f>SasukeRevamp_Walk_03.pvr.czz</f>
+			<f>SasukeRevamp_Walk_04.pvr.czz</f>
+			<f>SasukeRevamp_Walk_05.pvr.czz</f>
+			<f>SasukeRevamp_Walk_06.pvr.czz</f>
+		</frame>
+	</action>
+	<action name="Hurt">
+		<frame>
+			<e type="setMove">32</e>
+			<f>SasukeRevamp_Hurt_01.pvr.czz</f>
+			<f>SasukeRevamp_Hurt_02.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Hurt-.wav</e>
+		</frame>
+	</action>
+	<action name="AirHurt">
+		<frame>
+			<f>SasukeRevamp_AirHurt_01.pvr.czz</f>
+		</frame>
+	</action>
+	<action name="KnockDown">
+		<frame>
+			<f>SasukeRevamp_KnockDown_01.pvr.czz</f>
+			<f>SasukeRevamp_KnockDown_02.pvr.czz</f>
+			<e type="setDelay">10</e>
+			<f>SasukeRevamp_KnockDown_03.pvr.czz</f>
+			<e type="setDelay">60</e>
+			<f>SasukeRevamp_KnockDown_04.pvr.czz</f>
+			<f>SasukeRevamp_KnockDown_05.pvr.czz</f>
+		</frame>
+	</action>
+	<action name="Float">
+		<frame>
+			<f>SasukeRevamp_Float_01.pvr.czz</f>
+			<e type="setDelay">10</e>
+			<f>SasukeRevamp_Float_02.pvr.czz</f>
+			<e type="setDelay">10</e>
+			<f>SasukeRevamp_Float_03.pvr.czz</f>
+		</frame>
+	</action>
+	<action name="Dead">
+		<frame>
+			<f>SasukeRevamp_KnockDown_01.pvr.czz</f>
+			<f>SasukeRevamp_KnockDown_02.pvr.czz</f>
+			<f>SasukeRevamp_KnockDown_03.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Dead=.wav</e>
+		</frame>
+	</action>
+	<action name="nAttack">
+		<data>
+			<p type="attackType">nAttack</p>
+			<p type="attackValue">60</p>
+			<p type="attackRangeX">0</p>
+			<p type="attackRangeY">16</p>
+			<p type="cd">0</p>
+		</data>
+		<frame>
+			<f>SasukeRevamp_NAttack_01.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/2Basic.wav</e>
+			<f>SasukeRevamp_NAttack_02.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_03.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_04.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/S1SLash.wav</e>
+			<e type="setAttackBox">n_hit</e>
+			<f>SasukeRevamp_NAttack_05.pvr.czz</f>
+			<e type="setAttackBox">n_hit</e>
+			<f>SasukeRevamp_NAttack_06.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/3Basic.wav</e>
+			<e type="setAttackBox">n_hit</e>
+			<f>SasukeRevamp_NAttack_07.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_08.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Slash.ogg</e>
+			<f>SasukeRevamp_NAttack_09.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/spear.wav</e>
+			<f>SasukeRevamp_NAttack_10.pvr.czz</f>
+			<e type="setAttackBox">f_hit</e>
+			<f>SasukeRevamp_NAttack_11.pvr.czz</f>
+			<e type="setAttackBox">n_hit</e>
+			<f>SasukeRevamp_NAttack_12.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/ChidoriKatana.ogg</e>
+			<f>SasukeRevamp_NAttack_13.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_14.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Dash.ogg</e>
+			<f>SasukeRevamp_NAttack_15.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_16.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/chidori.ogg</e>
+			<f>SasukeRevamp_NAttack_17.pvr.czz</f>
+			<e type="setAttackBox">n_hit</e>
+			<f>SasukeRevamp_NAttack_18.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/sring.mp3</e>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_NAttack_19.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_20.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/L1.mp3</e>
+			<f>SasukeRevamp_NAttack_21.pvr.czz</f>
+			<f>SasukeRevamp_NAttack_22.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/L6.wav</e>
+		</frame>
+	</action>
+	<action name="skill01">
+		<data>
+			<p type="attackType">cAttack</p>
+			<p type="attackValue">999999999</p>
+			<p type="attackRangeX">46</p>
+			<p type="attackRangeY">45</p>
+			<p type="cd">0</p>
+		</data>
+		<frame>
+			<f>SasukeRevamp_Skill01_01.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Chidori2.ogg</e>
+			<f>SasukeRevamp_Skill01_02.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_03.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_04.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/skill_1.wav</e>
+			<f>SasukeRevamp_Skill01_05.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_06.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_07.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_08.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_09.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_10.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_11.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_12.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/chidori.ogg</e>
+			<f>SasukeRevamp_Skill01_13.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_14.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_15.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Skill1.mp3</e>
+			<f>SasukeRevamp_Skill01_16.pvr.czz</f>
+			<e type="setCharge">50</e>
+			<f>SasukeRevamp_Skill01_17.pvr.czz</f>
+			<e type="setCharge">70</e>
+			<f>SasukeRevamp_Skill01_18.pvr.czz</f>
+			<e type="setCharge">80</e>
+			<e type="setSound">Audio/SasukeRevamp/Effect/spear.wav</e>
+			<f>SasukeRevamp_Skill01_19.pvr.czz</f>
+			<e type="setAttackBox">o_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill01_20.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill01_21.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/chidori1.ogg</e>
+			<e type="setAttackBox">f_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill01_22.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill01_23.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_24.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_25.pvr.czz</f>
+			<f>SasukeRevamp_Skill01_26.pvr.czz</f>
+		</frame>
+	</action>
+	<action name="skill02">
+		<data>
+			<p type="attackType">aAttack</p>
+			<p type="attackValue">999999999</p>
+			<p type="attackRangeX">50</p>
+			<p type="attackRangeY">40</p>
+			<p type="cd">0</p>
+		</data>
+		<frame>
+			<f>SasukeRevamp_Skill02_01.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/S2_02.ogg</e>
+			<f>SasukeRevamp_Skill02_02.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_03.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_04.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_05.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Bansho.ogg</e>
+			<e type="setAttackBox">o_hit</e>
+			<f>SasukeRevamp_Skill02_06.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill02_07.pvr.czz</f>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill02_08.pvr.czz</f>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill02_09.pvr.czz</f>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill02_10.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill02_11.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill02_12.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/S3_02.ogg</e>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill02_13.pvr.czz</f>
+			<e type="setAttackBox">f_hit</e>
+			<f>SasukeRevamp_Skill02_14.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_15.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_16.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_17.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_18.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_19.pvr.czz</f>
+			<f>SasukeRevamp_Skill02_20.pvr.czz</f>
+		</frame>
+	</action>
+	<action name="skill03">
+		<data>
+			<p type="attackType">cAttack</p>
+			<p type="attackValue">999999999</p>
+			<p type="attackRangeX">55</p>
+			<p type="attackRangeY">45</p>
+			<p type="cd">0</p>
+		</data>
+		<frame>
+			<e type="setCommand">setInvincible</e>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Sasuke_Susano.ogg</e>
+			<f>SasukeRevamp_Skill03_01.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_02.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_03.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Susano'o!.ogg</e>
+			<f>SasukeRevamp_Skill03_04.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_05.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_06.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_07.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_08.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_09.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_10.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/damage_o.ogg</e>
+			<e type="setAttackBox">ac_hit</e>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill03_11.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/damage_o2.ogg</e>
+			<e type="setAttackBox">o_hit</e>
+			<f>SasukeRevamp_Skill03_12.pvr.czz</f>
+			<e type="setAttackBox">ac_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill03_13.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_14.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_15.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Susano'o_Transform.ogg</e>
+			<f>SasukeRevamp_Skill03_16.pvr.czz</f>
+			<f>SasukeRevamp_Skill03_17.pvr.czz</f>
+			<e type="setCommand">reInvincible</e>
+		</frame>
+	</action>
+	<action name="skill04">
+		<data>
+			<p type="attackType">fAttack</p>
+			<p type="attackValue">350</p>
+			<p type="attackRangeX">64</p>
+			<p type="attackRangeY">32</p>
+			<p type="cd">1</p>
+		</data>
+		<frame>
+			<e type="setCommand">setInvincible</e>
+			<e type="setSound">Audio/SasukeRevamp/cibaku.ogg</e>
+			<f>SasukeRevamp_Skill04_01.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_02.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_03.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Chibaku.ogg</e>
+			<f>SasukeRevamp_Skill04_04.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_05.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Batu murag.ogg</e>
+			<e type="setAttackBox">o_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill04_06.pvr.czz</f>
+			<e type="setAttackBox">f_hit</e>
+			<f>SasukeRevamp_Skill04_07.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill04_08.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_09.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_10.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_11.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_12.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/BugPillar2.ogg</e>
+			<e type="setAttackBox">o_hit</e>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill04_13.pvr.czz</f>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill04_14.pvr.czz</f>
+			<e type="setAttackBox">ab_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill04_15.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_16.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_17.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_18.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_19.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Skill4.ogg</e>
+			<e type="setAttackBox">f_hit</e>
+			<f>SasukeRevamp_Skill04_20.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_21.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_22.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_23.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_24.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_25.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_26.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_27.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_28.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_29.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/batu.ogg</e>
+			<e type="setAttackBox">a_hit</e>
+			<f>SasukeRevamp_Skill04_30.pvr.czz</f>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill04_31.pvr.czz</f>
+			<e type="setAttackBox">ac_hit</e>
+			<e type="setSound">Audio/SasukeRevamp/Effect/batu.ogg</e>
+			<f>SasukeRevamp_Skill04_32.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_33.pvr.czz</f>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill04_34.pvr.czz</f>
+			<e type="setAttackBox">ab_hit</e>
+			<f>SasukeRevamp_Skill04_35.pvr.czz</f>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill04_36.pvr.czz</f>
+			<f>SasukeRevamp_Skill04_37.pvr.czz</f>
+			<e type="setCommand">reInvincible</e>
+		</frame>
+	</action>
+	<action name="skill05">
+		<data>
+			<p type="attackType">cAttack</p>
+			<p type="attackValue">660</p>
+			<p type="attackRangeX">46</p>
+			<p type="attackRangeY">38</p>
+			<p type="cd">1</p>
+		</data>
+		<frame>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Sasuke_Susano.ogg</e>
+			<f>SasukeRevamp_Skill05_01.pvr.czz</f>
+			<e type="setCommand">setInvincible</e>
+			<f>SasukeRevamp_Skill05_02.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/UuOooAAAA!!!.ogg</e>
+			<f>SasukeRevamp_Skill05_03.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_04.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/RaitonEfx.mp3</e>
+			<f>SasukeRevamp_Skill05_05.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_06.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_07.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_08.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/raitonsfx.mp3</e>
+			<f>SasukeRevamp_Skill05_09.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_10.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_11.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_12.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/raitonsfx1.mp3</e>
+			<f>SasukeRevamp_Skill05_13.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_14.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_15.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_16.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_17.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/bcs_skill5.mp3</e>
+			<f>SasukeRevamp_Skill05_18.pvr.czz</f>
+			<f>SasukeRevamp_Skill05_19.pvr.czz</f>
+			<e type="setAttackBox">o_hit</e>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill05_20.pvr.czz</f>
+			<e type="setAttackBox">o2_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill05_21.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Susannoex1.ogg</e>
+			<e type="setAttackBox">o_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill05_22.pvr.czz</f>
+			<e type="setAttackBox">o2_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill05_23.pvr.czz</f>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill05_24.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/Effect/Susano'o_Transform.ogg</e>
+			<e type="setAttackBox">a_hit</e>
+			<e type="setAttackBox">c_hit</e>
+			<f>SasukeRevamp_Skill05_25.pvr.czz</f>
+			<e type="setAttackBox">n_hit</e>
+			<e type="setAttackBox">ac_hit</e>
+			<f>SasukeRevamp_Skill05_26.pvr.czz</f>
+			<e type="setSound">Audio/SasukeRevamp/bcs_skill05.mp3</e>
+			<f>SasukeRevamp_Skill05_27.pvr.czz</f>
+			<e type="setCommand">reInvincible</e>
+		</frame>
+	</action>
+	<action name="skill06">
+		<frame />
+	</action>
+	<action name="skill07">
+		<frame />
+	</action>
+	<action name="skill08">
+		<frame />
+	</action>
+	<action name="skill09">
+		<frame />
+	</action>
+	<action name="skill10">
+		<frame />
+	</action>
+</unit>

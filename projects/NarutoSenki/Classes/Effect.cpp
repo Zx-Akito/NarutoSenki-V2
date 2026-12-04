@@ -4,6 +4,7 @@
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
+#include "GraphicsSettings.h"
 
 bool Effect::init(const string &name, CharacterBase *attacker)
 {
@@ -15,7 +16,22 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 
 	auto runAnim = [&](const string &prefix, size_t frameCount, uint8_t fps, bool isLoop)
 	{
+		const int quality = GraphicsSettings::quality();
+		if (quality == GraphicsSettings::LOW)
+			fps = (uint8_t)MAX(5, (int)fps * 3 / 4);
+		setOpacity((GLubyte)(quality == GraphicsSettings::LOW ? 170 :
+			(quality == GraphicsSettings::HIGH ? 255 : 225)));
 		runAction(createEffectAnimation(prefix, frameCount, fps, isLoop));
+
+		// Graphics quality controls texture filtering for effect sprites.
+		// Low keeps pixel edges crisp; High uses linear filtering for smoother scaled effects.
+		if (getTexture())
+		{
+			if (quality == GraphicsSettings::HIGH)
+				getTexture()->setAntiAliasTexParameters();
+			else
+				getTexture()->setAliasTexParameters();
+		}
 	};
 
 	// hit effects

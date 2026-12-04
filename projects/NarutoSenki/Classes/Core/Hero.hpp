@@ -13,9 +13,7 @@ private:
 	// Hero *proxy = nullptr;
 
 public:
-	Hero()
-	{
-	}
+	Hero() = default;
 
 	~Hero()
 	{
@@ -510,7 +508,7 @@ public:
 		{
 			unschedule(schedule_selector(CharacterBase::setAI));
 
-			std::erase(getGameLayer()->_CharacterArray, this);
+			ns_erase(getGameLayer()->_CharacterArray, this);
 			getGameLayer()->clearAllFlogsMainTarget(this);
 
 			if (_shadow)

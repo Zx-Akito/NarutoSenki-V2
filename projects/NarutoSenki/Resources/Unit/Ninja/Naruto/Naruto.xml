@@ -111,10 +111,10 @@
 	<action name="skill01">
 		<data>
 			<p type="attackType">cAttack</p>
-			<p type="attackValue">660</p>
+			<p type="attackValue">2000</p>
 			<p type="attackRangeX">16</p>
 			<p type="attackRangeY">48</p>
-			<p type="cd">10</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">1320</p>
 		</data>
 		<frame>
@@ -145,7 +145,7 @@
 			<p type="attackValue">0</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">10</p>
-			<p type="cd">15</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">0</p>
 		</data>
 		<frame>
@@ -153,7 +153,6 @@
 			<f>Naruto_Skill02_02</f>
 			<f>Naruto_Skill02_03</f>
 			<f>Naruto_Skill02_04</f>
-			<e type="setDelay">10</e>
 			<e type="setClone">10</e>
 		</frame>
 	</action>
@@ -161,10 +160,10 @@
 	<action name="skill03">
 		<data>
 			<p type="attackType">cAttack</p>
-			<p type="attackValue">660</p>
+			<p type="attackValue">2000</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">48</p>
-			<p type="cd">25</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">1980</p>
 		</data>
 		<frame>
@@ -196,7 +195,7 @@
 			<p type="attackValue">360</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">48</p>
-			<p type="cd">1</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">2880</p>
 		</data>
 		<frame>
@@ -259,7 +258,7 @@
 			<p type="attackValue">0</p>
 			<p type="attackRangeX">0</p>
 			<p type="attackRangeY">9</p>
-			<p type="cd">1</p>
+			<p type="cd">0</p>
 			<p type="combatPoint">5000</p>
 		</data>
 		<frame>

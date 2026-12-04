@@ -10,63 +10,63 @@
             <p type="cd">224</p>
         </data>
         <frame>
-            <f>NarutoHokage_Naruto_Idle_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Idle_02.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Idle_03.pvr.ccz</f>
+            <f>NarutoHokage_Idle_01.pvr.ccz</f>
+            <f>NarutoHokage_Idle_02.pvr.ccz</f>
+            <f>NarutoHokage_Idle_03.pvr.ccz</f>
         </frame>
     </action>
 
     <action name="Walk">
         <frame>
-            <f>NarutoHokage_Naruto_Walk_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Walk_02.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Walk_03.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Walk_04.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Walk_05.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Walk_06.pvr.ccz</f>
+            <f>NarutoHokage_Walk_01.pvr.ccz</f>
+            <f>NarutoHokage_Walk_02.pvr.ccz</f>
+            <f>NarutoHokage_Walk_03.pvr.ccz</f>
+            <f>NarutoHokage_Walk_04.pvr.ccz</f>
+            <f>NarutoHokage_Walk_05.pvr.ccz</f>
+            <f>NarutoHokage_Walk_06.pvr.ccz</f>
         </frame>
     </action>
 
     <action name="Hurt">
         <frame>
             <e type="setMove">32</e>
-            <f>NarutoHokage_Naruto_Hurt_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Hurt_02.pvr.ccz</f>
+            <f>NarutoHokage_Hurt_01.pvr.ccz</f>
+            <f>NarutoHokage_Hurt_02.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_hurt.ogg</e>
         </frame>
     </action>
 
     <action name="AirHurt">
         <frame>
-            <f>NarutoHokage_Naruto_AirHurt_01.pvr.ccz</f>
+            <f>NarutoHokage_AirHurt_01.pvr.ccz</f>
         </frame>
     </action>
 
     <action name="KnockDown">
         <frame>
-            <f>NarutoHokage_Naruto_KnockDown_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_KnockDown_02.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_01.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_02.pvr.ccz</f>
             <e type="setDelay">10</e>
-            <f>NarutoHokage_Naruto_KnockDown_03.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_03.pvr.ccz</f>
             <e type="setDelay">60</e>
-            <f>NarutoHokage_Naruto_KnockDown_04.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_KnockDown_05.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_04.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_05.pvr.ccz</f>
         </frame>
     </action>
 
     <action name="Float">
         <frame>
-            <f>NarutoHokage_Naruto_Float_01.pvr.ccz</f>
+            <f>NarutoHokage_Float_01.pvr.ccz</f>
             <e type="setDelay">10</e>
-            <f>NarutoHokage_Naruto_Float_02.pvr.ccz</f>
+            <f>NarutoHokage_Float_02.pvr.ccz</f>
         </frame>
     </action>
 
     <action name="Dead">
         <frame>
-            <f>NarutoHokage_Naruto_KnockDown_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_KnockDown_02.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_KnockDown_03.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_01.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_02.pvr.ccz</f>
+            <f>NarutoHokage_KnockDown_03.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_dead.ogg</e>
         </frame>
     </action>
@@ -80,23 +80,23 @@
             <p type="cd">0</p>
         </data>
         <frame>
-            <f>NarutoHokage_Naruto_NAttack_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_NAttack_02.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_01.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_02.pvr.ccz</f>
             <e type="setSound">Audio/Effect/combo1.ogg</e>
             <e type="setAttackBox">n_hit</e>
-            <f>NarutoHokage_Naruto_NAttack_03.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_NAttack_04.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_03.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_04.pvr.ccz</f>
             <e type="setSound">Audio/Effect/combo2.ogg</e>
             <e type="setAttackBox">n_hit</e>
-            <f>NarutoHokage_Naruto_NAttack_05.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_NAttack_06.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_05.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_06.pvr.ccz</f>
             <e type="setMove">16</e>
-            <f>NarutoHokage_Naruto_NAttack_07.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_07.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_Combo_01.wav</e>
             <e type="setSound">Audio/Effect/combo3.ogg</e>
             <e type="setAttackBox">l_hit</e>
-            <f>NarutoHokage_Naruto_NAttack_08.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_NAttack_09.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_08.pvr.ccz</f>
+            <f>NarutoHokage_NAttack_09.pvr.ccz</f>
         </frame>
     </action>
 
@@ -372,9 +372,9 @@
             <f>NarutoHokageMode_Skill05_039.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_040.pvr.ccz</f>
             <e type="setOugis">10</e>
-            <f>NarutoHokage_Naruto_Idle_01.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Idle_02.pvr.ccz</f>
-            <f>NarutoHokage_Naruto_Idle_03.pvr.ccz</f>
+            <f>NarutoHokage_Idle_01.pvr.ccz</f>
+            <f>NarutoHokage_Idle_02.pvr.ccz</f>
+            <f>NarutoHokage_Idle_03.pvr.ccz</f>
             <e type="setCommand">reInvincible</e>
         </frame>
     </action>

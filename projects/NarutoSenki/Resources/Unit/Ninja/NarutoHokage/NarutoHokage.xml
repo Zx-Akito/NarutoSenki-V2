@@ -206,7 +206,7 @@
         </data>
         <frame>
             <e type="setCommand">setInvincible</e>
-            <e type="setSound">Audio/Effect/ougis.ogg</e>
+            <e type="setSound">Audio/Ougis/NarutoHokage_ougis.ogg</e>
             <f>NarutoHokageMode_Skill04_01.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_02.pvr.ccz</f>
             <f>NarutoHokageMode_Skill04_03.pvr.ccz</f>
@@ -292,7 +292,7 @@
         </data>
         <frame>
             <e type="setCommand">setInvincible</e>
-            <e type="setSound">Audio/Effect/ougis.ogg</e>
+            <e type="setSound">Audio/Ougis/NarutoHokage_ougis.ogg</e>
             <f>NarutoHokageMode_Skill05_01.pvr.ccz</f>
             <f>NarutoHokageMode_Skill05_02.pvr.ccz</f>
             <e type="setSound">Audio/NarutoHokage/NarutoHokage_dead.ogg</e>

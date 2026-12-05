@@ -813,14 +813,17 @@ void HudLayer::setReport(const string &slayer, const string &dead, uint32_t kill
 	{
 		float length;
 		reportSprite = createReport(slayer, dead, length);
-		reportSprite->setPosition(Vec2(winSize.width / 2 - length / 2, winSize.height - 80));
-		addChild(reportSprite, 500);
+		if (reportSprite)
+		{
+			reportSprite->setPosition(Vec2(winSize.width / 2 - length / 2, winSize.height - 80));
+			addChild(reportSprite, 500);
 
-		auto su = ScaleBy::create(0.2f, 1.0f);
-		auto delay = DelayTime::create(2.0f);
-		auto call = CallFunc::create(std::bind(&HudLayer::setReportCache, this));
-		auto seq = newSequence(su, su->reverse(), delay, call);
-		reportSprite->runAction(seq);
+			auto su = ScaleBy::create(0.2f, 1.0f);
+			auto delay = DelayTime::create(2.0f);
+			auto call = CallFunc::create(std::bind(&HudLayer::setReportCache, this));
+			auto seq = newSequence(su, su->reverse(), delay, call);
+			reportSprite->runAction(seq);
+		}
 	}
 
 	_reportListArray.push_back({
@@ -835,7 +838,8 @@ void HudLayer::setReport(const string &slayer, const string &dead, uint32_t kill
 
 void HudLayer::setReportCache()
 {
-	reportSprite->removeFromParent();
+	if (reportSprite)
+		reportSprite->removeFromParent();
 
 	for (auto &data : _reportListArray)
 	{
@@ -844,6 +848,11 @@ void HudLayer::setReportCache()
 
 		float length;
 		reportSprite = createReport(data.slayer, data.dead, length);
+		if (!reportSprite)
+		{
+			data.isDisplay = true;
+			continue;
+		}
 		reportSprite->setPosition(Vec2(winSize.width / 2 - length / 2, winSize.height - 80));
 		addChild(reportSprite, 500);
 
@@ -1124,55 +1133,43 @@ Sprite *HudLayer::createSPCReport(uint32_t killNum, int num)
 
 Sprite *HudLayer::createReport(const string &slayer, const string &dead, float &length)
 {
-	Sprite *reportSprite = Sprite::create();
+	Sprite *report = Sprite::create();
+	length = 0.f;
+	if (!report)
+		return nullptr;
 
-	Sprite *slain_p = Sprite::createWithSpriteFrameName(format("{}_rp.png", slayer).c_str());
-	slain_p->setAnchorPoint(Vec2(0, 0.5f));
-	slain_p->setPosition(Vec2(0, 0));
-	reportSprite->addChild(slain_p);
-
-	Sprite *slain_pf = Sprite::createWithSpriteFrameName(format("{}_rpf.png", slayer).c_str());
-	slain_pf->setPosition(Vec2(slain_p->getContentSize().width, 0));
-	slain_pf->setAnchorPoint(Vec2(0, 0.5f));
-	reportSprite->addChild(slain_pf);
-
-	Sprite *slain;
-	if (dead != kRoleTower)
+	// Added characters may not have dedicated kill-feed portrait frames.
+	// Use a text fallback instead of dereferencing a null Sprite.
+	auto createPart = [](const string &frameName, const string &fallbackText) -> Node *
 	{
-		slain = Sprite::createWithSpriteFrameName("slain.png");
-		reportSprite->addChild(slain);
-	}
-	else
-	{
-		slain = Sprite::createWithSpriteFrameName("destroy.png");
-		reportSprite->addChild(slain);
-	}
-	slain->setAnchorPoint(Vec2(0, 0.5f));
-	slain->setPosition(Vec2(slain_pf->getPositionX() + slain_pf->getContentSize().width, 0));
+		auto *part = Sprite::createWithSpriteFrameName(frameName.c_str());
+		if (part)
+			return part;
 
-	Sprite *death_pf = Sprite::createWithSpriteFrameName(format("{}_rpf.png", dead).c_str());
-	death_pf->setAnchorPoint(Vec2(0, 0.5f));
-	death_pf->setPosition(Vec2(slain->getPositionX() + slain->getContentSize().width, 0));
-	reportSprite->addChild(death_pf);
-	Sprite *death_p;
-	if (dead != kRoleTower)
+		auto *label = CCLabelBMFont::create(fallbackText.c_str(), Fonts::Default);
+		return label;
+	};
+
+	auto appendPart = [&](Node *part)
 	{
-		death_p = Sprite::createWithSpriteFrameName(format("{}_rp.png", dead).c_str());
-		death_p->setAnchorPoint(Vec2(0, 0.5f));
-		death_p->setPosition(Vec2(death_pf->getPositionX() + death_pf->getContentSize().width, 0));
-		reportSprite->addChild(death_p);
-	}
+		if (!part)
+			return;
+		part->setAnchorPoint(Vec2(0.f, 0.5f));
+		part->setPosition(Vec2(length, 0.f));
+		length += part->getContentSize().width;
+		report->addChild(part);
+	};
+
+	appendPart(createPart(format("{}_rp.png", slayer), slayer));
+	appendPart(createPart(format("{}_rpf.png", slayer), slayer));
+	appendPart(createPart(dead == kRoleTower ? "destroy.png" : "slain.png",
+		dead == kRoleTower ? "DESTROY" : "DEFEATED"));
+	appendPart(createPart(format("{}_rpf.png", dead), dead));
 
 	if (dead != kRoleTower)
-	{
-		length = slain_p->getContentSize().width + slain_pf->getContentSize().width + slain->getContentSize().width + death_pf->getContentSize().width + death_p->getContentSize().width;
-	}
-	else
-	{
-		length = slain_p->getContentSize().width + slain_pf->getContentSize().width + slain->getContentSize().width + death_pf->getContentSize().width;
-	}
+		appendPart(createPart(format("{}_rp.png", dead), dead));
 
-	return reportSprite;
+	return report;
 }
 
 void HudLayer::attackButtonClick(ABType type)

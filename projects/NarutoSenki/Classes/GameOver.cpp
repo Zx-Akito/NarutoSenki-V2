@@ -7,7 +7,7 @@
 // Never dereference a missing sprite frame while building the results UI.
 static Sprite *createResultFrame(const std::string &frameName)
 {
-    auto sprite = createResultFrame(frameName.c_str());
+    auto sprite = Sprite::createWithSpriteFrameName(frameName.c_str());
     if (!sprite)
     {
         CCLOG("[GameOver] Missing result sprite frame: %s", frameName.c_str());

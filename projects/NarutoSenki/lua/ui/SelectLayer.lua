@@ -1,6 +1,14 @@
 --
 -- SelectLayer
 --
+
+-- NarutoHokage reuses Naruto's existing selection artwork. Keep the real
+-- character name for selection, networking, XML, and gameplay.
+local function getSelectionAssetName(charName)
+    if charName == 'NarutoHokage' then return 'Naruto' end
+    return charName
+end
+
 function SelectLayer:init()
     log('Initial SelectLayer...')
 
@@ -184,7 +192,7 @@ function SelectLayer:init()
         --     width / 2 - 36 + (Column - 1) * 27 + Column / 4 * 10,
         --     height - 112 - (72 * (Row - 3 * Page)))
 
-        local selectSkin = charName
+        local selectSkin = getSelectionAssetName(charName)
         if charName == 'None' and not self.isNetworkMode then
             selectSkin = 'None3'
         end
@@ -219,12 +227,13 @@ function SelectLayer:init()
 
     local hero = selectNameList[1]
     if hero then
-        local heroHalfImage = display.newSprite('#' .. hero .. '_half.png', 10,
+        local heroAssetName = getSelectionAssetName(hero)
+        local heroHalfImage = display.newSprite('#' .. heroAssetName .. '_half.png', 10,
                                                 10)
         heroHalfImage:setAnchorPoint(0, 0)
         self:addChild(heroHalfImage, 1)
 
-        local heroName = display.newSprite('#' .. hero .. '_font.png', 100, 20)
+        local heroName = display.newSprite('#' .. heroAssetName .. '_font.png', 100, 20)
         heroName:setAnchorPoint(0.5, 0)
         self:addChild(heroName, 5)
 
@@ -616,7 +625,7 @@ function SelectLayer:setSelected(btn)
         end
 
         self._heroHalfImage:removeFromParent()
-        local charName = '#' .. btn._charName
+        local charName = '#' .. getSelectionAssetName(btn._charName)
 
         self._heroHalfImage = display.newSprite(charName .. '_half.png', 10, 10)
         self._heroHalfImage:setAnchorPoint(CCPoint(0, 0))
@@ -628,7 +637,7 @@ function SelectLayer:setSelected(btn)
         self:addChild(self._heroName, 5)
     elseif not self._com1Select then
         self._comSelector1:setDisplayFrame(
-            display.newSpriteFrame(self.selectHero .. '_small.png'))
+            display.newSpriteFrame(getSelectionAssetName(self.selectHero) .. '_small.png'))
 
         if btn._clickTime >= 2 then
             self._com1Select = self.selectHero
@@ -641,7 +650,7 @@ function SelectLayer:setSelected(btn)
         end
     elseif not self._com2Select then
         self._comSelector2:setDisplayFrame(
-            display.newSpriteFrame(self.selectHero .. '_small.png'))
+            display.newSpriteFrame(getSelectionAssetName(self.selectHero) .. '_small.png'))
 
         if btn._clickTime >= 2 then
             self._com2Select = self.selectHero
@@ -654,7 +663,7 @@ function SelectLayer:setSelected(btn)
         end
     elseif not self._com3Select then
         self._comSelector3:setDisplayFrame(
-            display.newSpriteFrame(self.selectHero .. '_small.png'))
+            display.newSpriteFrame(getSelectionAssetName(self.selectHero) .. '_small.png'))
 
         if btn._clickTime >= 2 then
             self._com3Select = self.selectHero

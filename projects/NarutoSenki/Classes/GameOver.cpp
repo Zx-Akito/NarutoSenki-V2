@@ -3,6 +3,19 @@
 #include "Core/Hero.hpp"
 #include "GameMode/GameModeImpl.h"
 
+// Result-screen character assets are optional for newly added characters.
+// Never dereference a missing sprite frame while building the results UI.
+static Sprite *createResultFrame(const std::string &frameName)
+{
+    auto sprite = createResultFrame(frameName.c_str());
+    if (!sprite)
+    {
+        CCLOG("[GameOver] Missing result sprite frame: %s", frameName.c_str());
+        sprite = Sprite::create();
+    }
+    return sprite;
+}
+
 GameOver::GameOver()
 {
 	_isWin = false;
@@ -19,6 +32,7 @@ GameOver::~GameOver()
 bool GameOver::init(RenderTexture *snapshoot)
 {
 	RETURN_FALSE_IF(!Layer::init());
+	RETURN_FALSE_IF(!snapshoot || !snapshoot->getSprite() || !snapshoot->getSprite()->getTexture());
 
 	SimpleAudioEngine::sharedEngine()->stopAllEffects();
 	SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
@@ -64,13 +78,20 @@ bool GameOver::init(RenderTexture *snapshoot)
 
 void GameOver::listResult()
 {
-	if (getGameLayer()->_isHardCoreGame)
+	auto gameLayer = getGameLayer();
+	if (!gameLayer || !gameLayer->currentPlayer || !result_bg)
+	{
+		CCLOG("[GameOver] Cannot build results: missing game layer, current player, or result background");
+		return;
+	}
+
+	if (gameLayer->_isHardCoreGame)
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/battle_over1.wav");
 
 	else
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/battle_over.wav");
 
-	auto currPlayer = getGameLayer()->currentPlayer;
+	auto currPlayer = gameLayer->currentPlayer;
 	auto half = Sprite::createWithSpriteFrameName(format("{}_half.png", currPlayer->getName()).c_str());
 
 	if (currPlayer->getName() == HeroEnum::Konan ||
@@ -140,9 +161,9 @@ void GameOver::listResult()
 	uint32_t konohaKill = 0;
 	uint32_t akatsukiKill = 0;
 
-	for (auto hero : getGameLayer()->_CharacterArray)
+	for (auto hero : gameLayer->_CharacterArray)
 	{
-		if (hero->isClone() ||
+		if (!hero || hero->isClone() ||
 			hero->isSummon() ||
 			hero->isKugutsu() ||
 			hero->isGuardian())
@@ -386,9 +407,9 @@ void GameOver::listResult()
 						currPlayer->changeGroup();
 					}
 
-					for (auto hero : getGameLayer()->_CharacterArray)
+					for (auto hero : gameLayer->_CharacterArray)
 					{
-						if (hero->isClone() ||
+						if (!hero || hero->isClone() ||
 							hero->isPlayer() ||
 							hero->isSummon() ||
 							hero->isKugutsu() ||

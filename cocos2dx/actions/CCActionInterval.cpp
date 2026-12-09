@@ -239,6 +239,13 @@ CCSequence* CCSequence::createWithVariableList(CCFiniteTimeAction *pAction1, va_
     return ((CCSequence*)pPrev);
 }
 
+CCSequence::CCSequence()
+    : m_pActions{nullptr, nullptr},
+      m_split(0.0f),
+      m_last(-1)
+{
+}
+
 CCSequence* CCSequence::create(CCArray* arrayOfActions)
 {
     CCSequence* pRet = NULL;

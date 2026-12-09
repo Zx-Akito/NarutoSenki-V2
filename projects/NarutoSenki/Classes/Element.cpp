@@ -46,7 +46,7 @@ void Monster::setID(const string &name, Role role, Group group)
 	int tmpWidth;
 	int tmpHeight;
 	uint32_t tmpSpeed;
-	int tmpCombatPoint;
+	int tmpCombatPoint = 0;
 
 	readData(tmpData, unitName, maxHP, tmpWidth, tmpHeight, tmpSpeed, tmpCombatPoint);
 

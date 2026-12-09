@@ -13,9 +13,7 @@ private:
 	// Hero *proxy = nullptr;
 
 public:
-	Hero()
-	{
-	}
+	Hero() = default;
 
 	~Hero()
 	{
@@ -88,7 +86,7 @@ public:
 		int tmpWidth;
 		int tmpHeight;
 		uint32_t tmpSpeed;
-		int tmpCombatPoint;
+		int tmpCombatPoint = 0;
 
 		readData(tmpData, unitName, maxHP, tmpWidth, tmpHeight, tmpSpeed, tmpCombatPoint);
 
@@ -325,6 +323,11 @@ public:
 		{
 			_hpBar = HPBar::create("hp_bar.png");
 		}
+		if (!_hpBar)
+		{
+			CCLOGERROR("Hero::setHPbar: failed to create HP bar for '%s'", getName().c_str());
+			return;
+		}
 		_hpBar->setPositionY(getHeight());
 		_hpBar->setDelegate(this);
 		addChild(_hpBar);
@@ -510,7 +513,7 @@ public:
 		{
 			unschedule(schedule_selector(CharacterBase::setAI));
 
-			std::erase(getGameLayer()->_CharacterArray, this);
+			ns_erase(getGameLayer()->_CharacterArray, this);
 			getGameLayer()->clearAllFlogsMainTarget(this);
 
 			if (_shadow)

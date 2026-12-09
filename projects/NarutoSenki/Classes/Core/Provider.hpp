@@ -114,6 +114,7 @@ public:
 		is("MaskRaiton") 					ptr = new Mask();
 		is("Minato") 						ptr = new Minato();
 		is("Naruto") 						is_role(Role::Clone) ptr = new NarutoClone();		else ptr = new Naruto();
+		is("NarutoHokage") 				ptr = new Naruto();
 		is("RikudoNaruto") 					is_role(Role::Clone) ptr = new RikudoNarutoClone();	else ptr = new Naruto();
 		is("SageNaruto") 					is_role(Role::Clone) ptr = new SageNarutoClone();	else ptr = new Naruto();
 		is("Neji") 							ptr = new Neji();

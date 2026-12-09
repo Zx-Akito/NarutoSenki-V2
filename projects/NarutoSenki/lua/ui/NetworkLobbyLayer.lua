@@ -2,7 +2,9 @@
 -- NetworkLobbyLayer
 --
 -- WebSocket: narutosenki-server (`npm run dev`, default PORT=3003). Production: wss://…
-local NS_NETWORK_WS_URL = 'ws://127.0.0.1:3003'
+-- Production endpoint is set after the first Cloudflare deployment.
+-- Keep this as the only client-side endpoint that needs changing.
+local NS_NETWORK_WS_URL = 'wss://narutosenki-v2-fix.mlbbat.workers.dev/ws'
 
 -- utils.save sets global `save` and does not historically return a table; do not bind require() to a local.
 require('utils.save')
@@ -256,7 +258,7 @@ function NetworkLobbyLayer:handleWebSocketEvent(eventName, payload)
             _G.__networkVsBot = extractJsonBoolField(payload, 'opponentIsBot') == true
             self:setStatus('Match found: ' .. tostring(self.matchId or '?'))
             _G.__networkLobbyLayer = nil
-            enterSelectLayer(GameMode.Classic, false, true)
+            enterSelectLayer(GameMode.OneVsOne, false, true)
         elseif messageType == 'opponent_left' then
             self:setStatus('Opponent left')
             self:setWaitSubtitle(0)

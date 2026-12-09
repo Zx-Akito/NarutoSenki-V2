@@ -93,7 +93,7 @@ public:
 
 		getGameLayer()->clearAllFlogsMainTarget(this);
 
-		std::erase(getGameLayer()->_TowerArray, this);
+		ns_erase(getGameLayer()->_TowerArray, this);
 		getGameLayer()->setTowerState(getCharId());
 		getGameLayer()->checkTower();
 		removeFromParent();

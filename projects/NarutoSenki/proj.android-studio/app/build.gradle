@@ -11,8 +11,8 @@ android {
         minSdkVersion 21
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 31
-        versionCode 2
-        versionName "2.1"
+        versionCode 3
+        versionName "2.2.0"
 
         externalNativeBuild {
             if (PROP_BUILD_TYPE == 'ndk-build') {
@@ -42,9 +42,15 @@ android {
             }
         }
 
-        ndk {
-            abiFilters = []
-            abiFilters.addAll(PROP_APP_ABI.split(':').collect { it as String })
+    }
+
+    // Produce a smaller APK for each CPU architecture instead of one APK containing both.
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a'
+            universalApk false
         }
     }
 
@@ -85,9 +91,10 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false // NOTE: Crash when minifyEnabled is true
-            jniDebuggable true
-            debuggable true
+            // Keep Java shrinking disabled: this legacy Cocos2d-x app crashes when minification is enabled.
+            minifyEnabled false
+            jniDebuggable false
+            debuggable false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (project.hasProperty("RELEASE_STORE_FILE")) {
                 signingConfig signingConfigs.release

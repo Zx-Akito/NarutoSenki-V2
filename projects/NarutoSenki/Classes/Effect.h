@@ -6,6 +6,7 @@ class CharacterBase;
 class Effect : public Sprite
 {
 public:
+	~Effect() override;
 	bool init(const string &szImage, CharacterBase *attacker);
 
 	static Effect *create(const string &szImage, CharacterBase *attacker);

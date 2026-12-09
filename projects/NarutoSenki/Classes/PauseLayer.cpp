@@ -1,6 +1,7 @@
 #include "PauseLayer.h"
 #include "GameLayer.h"
 #include "SimpleAudioEngine.h"
+#include "GraphicsSettings.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
@@ -92,6 +93,23 @@ bool PauseLayer::init(RenderTexture *snapshoot, bool overlayLiveBackdrop)
 	preMenu->setPosition(Vec2(pauseMenu->getPositionX(), preMenu->getPositionY() - 84));
 	addChild(preMenu, 4);
 
+
+	// Graphics preferences are local-only and never affect multiplayer packets.
+	// Use the same BMFont/sprite-button language as the preload controls instead of the plain system label.
+	graphicsQualityItem = MenuItemSprite::create(
+		Sprite::createWithSpriteFrameName("preload_on.png"),
+		Sprite::createWithSpriteFrameName("preload_off.png"),
+		nullptr, this, menu_selector(PauseLayer::onGraphicsQuality));
+	graphicsShadowsItem = MenuItemSprite::create(
+		Sprite::createWithSpriteFrameName("preload_on.png"),
+		Sprite::createWithSpriteFrameName("preload_off.png"),
+		nullptr, this, menu_selector(PauseLayer::onGraphicsShadows));
+	updateGraphicsLabels();
+	graphicsMenu = Menu::create(graphicsQualityItem, graphicsShadowsItem, nullptr);
+	graphicsMenu->alignItemsVerticallyWithPadding(8);
+	graphicsMenu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 150));
+	addChild(graphicsMenu, 4);
+
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isBGM") == false)
 	{
 		bgm_btn->selected();
@@ -161,6 +179,56 @@ void PauseLayer::onPreload(Ref *sender)
 		UserDefault::sharedUserDefault()->setBoolForKey("isPreload", true);
 		pre_btn->unselected();
 	}
+}
+
+
+void PauseLayer::updateGraphicsLabels()
+{
+	const int quality = GraphicsSettings::quality();
+	const bool shadows = GraphicsSettings::shadowsEnabled();
+	const char *qualityName = quality == GraphicsSettings::LOW ? "Low" :
+		(quality == GraphicsSettings::HIGH ? "High" : "Medium");
+	const char *shadowName = shadows ? "Shadows: ON" : "Shadows: OFF";
+
+	if (graphicsQualityItem)
+	{
+		CCLabelBMFont *label = CCLabelBMFont::create(
+			(std::string("Graphics: ") + qualityName).c_str(), Fonts::Default);
+		graphicsQualityItem->removeAllChildren();
+		graphicsQualityItem->addChild(label);
+	}
+	if (graphicsShadowsItem)
+	{
+		CCLabelBMFont *label = CCLabelBMFont::create(shadowName, Fonts::Default);
+		graphicsShadowsItem->removeAllChildren();
+		graphicsShadowsItem->addChild(label);
+	}
+}
+
+void PauseLayer::onGraphicsQuality(Ref *)
+{
+	UserDefault *settings = UserDefault::sharedUserDefault();
+	const int current = GraphicsSettings::quality();
+	settings->setIntegerForKey("graphicsQuality", (current + 1) % 3);
+	settings->flush();
+
+	// Update filtering on the live scene immediately; character shadow opacity
+	// follows the new quality level from its normal update loop.
+	GraphicsSettings::applyTextureFiltering(getGameLayer());
+	GraphicsSettings::applyToRunningScene();
+	updateGraphicsLabels();
+}
+
+void PauseLayer::onGraphicsShadows(Ref *)
+{
+	UserDefault *settings = UserDefault::sharedUserDefault();
+	settings->setBoolForKey("graphicsShadows", !GraphicsSettings::shadowsEnabled());
+	settings->flush();
+
+	// CharacterBase checks this preference during its normal frame update, so
+	// the shadow change is visible immediately without reloading the game.
+	GraphicsSettings::applyToRunningScene();
+	updateGraphicsLabels();
 }
 
 void PauseLayer::onResume(Ref *sender)

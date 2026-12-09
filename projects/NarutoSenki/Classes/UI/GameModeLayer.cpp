@@ -115,30 +115,17 @@ void GameModeLayer::backToMenu(Ref *sender)
 
 void GameModeLayer::initModeData()
 {
-	// init mode text data
-	auto lang = Application::sharedApplication()->getCurrentLanguage();
-	if (lang == LanguageType::kLanguageChinese)
-	{
-		modes[GameMode::OneVsOne] = {"1 VS 1", ""};
-		modes[GameMode::Classic] = {"3 VS 3", "经典模式"};
-		modes[GameMode::FourVsFour] = {"4 VS 4", ""};
-		modes[GameMode::HardCore_4Vs4] = {"硬核模式 (4 VS 4)", "禁用装备"};
-		modes[GameMode::Boss] = {"Boss模式 (3 VS 1)", ""};
-		modes[GameMode::Clone] = {"克隆模式 (3 VS 3)", ""};
-		modes[GameMode::Deathmatch] = {"死亡竞赛 (3 VS 3)", ""};
-		modes[GameMode::RandomDeathmatch] = {"随机死亡竞赛 (3 VS 3)", ""};
-	}
-	else // English
-	{
-		modes[GameMode::OneVsOne] = {"1 VS 1", ""};
-		modes[GameMode::Classic] = {"3 VS 3", "Classic Mode"};
-		modes[GameMode::FourVsFour] = {"4 VS 4", ""};
-		modes[GameMode::HardCore_4Vs4] = {"HardCore (4 VS 4)", "Disabled gear"};
-		modes[GameMode::Boss] = {"Boss (3 VS 3)", ""};
-		modes[GameMode::Clone] = {"Clone (3 VS 3)", ""};
-		modes[GameMode::Deathmatch] = {"Deathmatch (3 VS 3)", ""};
-		modes[GameMode::RandomDeathmatch] = {"Random Deathmatch (3 VS 3)", ""};
-	}
+	// The V2 game UI uses English consistently, regardless of the Android
+	// system language. Keep these labels in code rather than relying on text
+	// baked into legacy image atlases.
+	modes[GameMode::OneVsOne] = {"1 VS 1", "One-on-one battle"};
+	modes[GameMode::Classic] = {"3 VS 3", "Classic team battle"};
+	modes[GameMode::FourVsFour] = {"4 VS 4", "Four-player team battle"};
+	modes[GameMode::HardCore_4Vs4] = {"Hardcore (4 VS 4)", "Gear disabled"};
+	modes[GameMode::Boss] = {"Boss (3 VS 1)", "Three players versus one boss"};
+	modes[GameMode::Clone] = {"Clone (3 VS 3)", "Clone team battle"};
+	modes[GameMode::Deathmatch] = {"Deathmatch (3 VS 3)", "Free-for-all team battle"};
+	modes[GameMode::RandomDeathmatch] = {"Random Deathmatch (3 VS 3)", "Randomized team battle"};
 
 	// init in developtment game modes
 	modes[GameMode::Boss].isLocked = true;
@@ -150,7 +137,7 @@ void GameModeLayer::initModeData()
 	{
 		auto &data = modes.at(i);
 		if (data.isLocked)
-			data.description += " (In developtment)";
+			data.description += " (In development)";
 		// data.handler = s_ModeHandlers[i];
 	}
 }

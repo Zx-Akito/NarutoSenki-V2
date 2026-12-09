@@ -3,3 +3,6 @@ release/
 debug/
 /build
 /jniLibs
+
+# Never commit signing keys
+*.jks

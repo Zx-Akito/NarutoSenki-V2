@@ -1,10 +1,17 @@
 #pragma once
+#include <algorithm>
 #include "Core/Utils/Parser.hpp"
 #include "Data/UnitData.h"
 #include "Effect.h"
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/KTools.h"
+
+template <typename Container, typename T>
+inline void ns_erase(Container &container, const T &value)
+{
+	container.erase(std::remove(container.begin(), container.end(), value), container.end());
+}
 
 enum class State : uint16_t
 {
@@ -549,7 +556,7 @@ public:
 	bool hasMonsterArrayAny() { return !_monsterArray.empty(); }
 	void removeMon(CharacterBase *mo) {
 		if (hasMonsterArrayAny())
-			std::erase(_monsterArray, mo);
+			ns_erase(_monsterArray, mo);
 	}
 	void removeAllMonAndCleanup(const string &name) {
 		if (hasMonsterArrayAny()) {
@@ -557,7 +564,7 @@ public:
 			{
 				if (mo->getName() == name)
 				{
-					std::erase(_monsterArray, mo);
+					ns_erase(_monsterArray, mo);
 					mo->removeFromParent();
 				}
 			}

@@ -96,8 +96,8 @@ void LoadLayer::preloadIMG()
 	{
 		addSprites(kGuardian_Han);
 		addSprites(kGuardian_Roshi);
-		KTools::prepareFileOGG(GuardianEnum::Han);
-		KTools::prepareFileOGG(GuardianEnum::Roshi);
+		KTools::prepareFileOGG(GuardianEnum::Han, false, true);
+		KTools::prepareFileOGG(GuardianEnum::Roshi, false, true);
 	}
 	addSprites(kFlog_Kotetsu);
 	addSprites(kFlog_FemalePain);
@@ -108,8 +108,9 @@ void LoadLayer::preloadIMG()
 	addSprites(kFlog_Pain);
 	addSprites(kFlog_Obito);
 
-	KTools::prepareFileOGG("Effect");
-	KTools::prepareFileOGG("Ougis");
+	KTools::prepareFileOGG("Effect", false, true);
+	KTools::prepareFileOGG("Intro", false, true);
+	KTools::prepareFileOGG("Ougis", false, true);
 
 	setRand();
 	int num = rand() % 3 + 1;
@@ -138,7 +139,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	// else
 	// CCLOG("Not found file %s", path);
 
-	KTools::prepareFileOGG(name);
+	KTools::prepareFileOGG(name, false, true);
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
 	addSprites(path);
@@ -146,7 +147,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	if (name == HeroEnum::Jiraiya)
 	{
 		addSprites(mk_ninja_plist("SageJiraiya"));
-		KTools::prepareFileOGG(HeroEnum::SageJiraiya);
+		KTools::prepareFileOGG(HeroEnum::SageJiraiya, false, true);
 	}
 	else if (name == HeroEnum::Kankuro)
 	{
@@ -169,8 +170,8 @@ void LoadLayer::perloadCharIMG(const string &name)
 		addSprites(mk_ninja_plist("RikudoNaruto"));
 		addSprites(mk_ninja_plist("SageNaruto"));
 		addSprites(mk_kuchiyose_plist("Kurama"));
-		KTools::prepareFileOGG(HeroEnum::SageNaruto);
-		KTools::prepareFileOGG(HeroEnum::RikudoNaruto);
+		KTools::prepareFileOGG(HeroEnum::SageNaruto, false, true);
+		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, false, true);
 	}
 	else if (name == HeroEnum::Lee)
 	{
@@ -196,12 +197,12 @@ void LoadLayer::perloadCharIMG(const string &name)
 		// addSprites(mk_ninja_plist("HumanPath"));
 		// addSprites(mk_ninja_plist("PertaPath"));
 		addSprites(mk_ninja_plist("Nagato"));
-		KTools::prepareFileOGG(HeroEnum::Nagato);
+		KTools::prepareFileOGG(HeroEnum::Nagato, false, true);
 	}
 	else if (name == HeroEnum::Sasuke)
 	{
 		addSprites(mk_ninja_plist("ImmortalSasuke"));
-		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke);
+		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, false, true);
 	}
 	else if (name == HeroEnum::Kiba)
 	{
@@ -222,13 +223,13 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 
 	if (c->isPlayerOrCom())
 	{
-		KTools::prepareFileOGG(name, true);
+		KTools::prepareFileOGG(name, true, true);
 	}
 
 	if (name == HeroEnum::Jiraiya)
 	{
 		removeSprites(mk_ninja_plist("SageJiraiya"));
-		KTools::prepareFileOGG(HeroEnum::SageJiraiya, true);
+		KTools::prepareFileOGG(HeroEnum::SageJiraiya, true, true);
 	}
 	else if (name == HeroEnum::Kankuro)
 	{
@@ -246,8 +247,8 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	{
 		removeSprites(mk_ninja_plist("SageNaruto"));
 		removeSprites(mk_ninja_plist("RikudoNaruto"));
-		KTools::prepareFileOGG(HeroEnum::SageNaruto, true);
-		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, true);
+		KTools::prepareFileOGG(HeroEnum::SageNaruto, true, true);
+		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, true, true);
 	}
 	else if (name == HeroEnum::RockLee)
 	{
@@ -259,12 +260,12 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	}
 	else if (name == HeroEnum::Sasuke)
 	{
-		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, true);
+		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, true, true);
 		removeSprites(mk_ninja_plist("ImmortalSasuke"));
 	}
 	else if (name == HeroEnum::Pain)
 	{
-		KTools::prepareFileOGG(HeroEnum::Nagato, true);
+		KTools::prepareFileOGG(HeroEnum::Nagato, true, true);
 		removeSprites(mk_ninja_plist("AnimalPath"));
 		removeSprites(mk_ninja_plist("AsuraPath"));
 		removeSprites(mk_ninja_plist("NarakaPath"));
@@ -296,23 +297,59 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
-	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
+	// Character atlases do not all use the same frame-key suffix:
+	// most use bare names, while newer atlases include .pvr.ccz and
+	// some legacy atlases use .pvr.czz. Resolve all supported variants.
+	auto getWalkFrame = [player](int frameIndex) -> SpriteFrame *
+	{
+		auto frame = getSpriteFrame("{}_Walk_{:02d}.pvr.ccz", player, frameIndex);
+		if (frame == nullptr)
+			frame = getSpriteFrame("{}_Walk_{:02d}.pvr.czz", player, frameIndex);
+		if (frame == nullptr)
+			frame = getSpriteFrame("{}_Walk_{:02d}", player, frameIndex);
+		return frame;
+	};
+
+	auto firstFrameName = format("{}_Walk_01", player);
+	auto firstFrame = getWalkFrame(1);
+	auto loadingAvator = firstFrame ? Sprite::createWithSpriteFrame(firstFrame) : nullptr;
+	if (loadingAvator == nullptr)
+	{
+		CCLOG("[LoadLayer] Missing loading frame: %s", firstFrameName.c_str());
+		return;
+	}
+
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));
 
 	// FIXME: Use the other way get animation frame count
 	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
-	Vector<SpriteFrame *> animeFrames(frameCount);
+	Vector<SpriteFrame *> animeFrames;
 	for (int i = 1; i < frameCount; i++)
 	{
-		auto frame = getSpriteFrame("{}_Walk_{:02d}", player, i);
-		animeFrames.pushBack(frame);
+		auto frame = getWalkFrame(i);
+		if (frame != nullptr)
+			animeFrames.pushBack(frame);
+		else
+			CCLOG("[LoadLayer] Missing loading animation frame: %s_Walk_%02d", player, i);
+	}
+
+	if (animeFrames.empty())
+	{
+		CCLOG("[LoadLayer] No loading animation frames available for %s", player);
+		return;
 	}
 
 	auto tempAnimation = Animation::createWithSpriteFrames(animeFrames, 1.0f / 10.0f);
+	if (tempAnimation == nullptr)
+		return;
 	auto tempAction = Animate::create(tempAnimation);
+	if (tempAction == nullptr)
+		return;
 	auto animAction = RepeatForever::create(tempAction);
+	if (animAction == nullptr)
+		return;
 
 	addChild(loadingAvator);
 	loadingAvator->runAction(animAction);

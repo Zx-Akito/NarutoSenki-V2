@@ -1,0 +1,263 @@
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+new file mode 100644
+index 0000000..ba44515
+--- /dev/null
++++ b/.github/workflows/build-apk.yml
+@@ -0,0 +1,37 @@
++name: Build APK
++
++on:
++  workflow_dispatch:
++  push:
++    branches: [ main, master ]
++
++jobs:
++  build:
++    runs-on: ubuntu-22.04
++    steps:
++      - uses: actions/checkout@v4
++
++      - name: Set up JDK 8 (Gradle 5.6.4 / AGP 3.3.3 butuh JDK lama)
++        uses: actions/setup-java@v4
++        with:
++          distribution: temurin
++          java-version: 8
++
++      - name: Install SDK, build-tools, NDK
++        run: |
++          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
++          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
++            "platforms;android-31" "build-tools;31.0.0" "ndk;21.4.7075529"
++          echo "ndk.dir=$ANDROID_HOME/ndk/21.4.7075529" > projects/NarutoSenki/proj.android-studio/local.properties
++          echo "sdk.dir=$ANDROID_HOME" >> projects/NarutoSenki/proj.android-studio/local.properties
++
++      - name: Build debug APK
++        working-directory: projects/NarutoSenki/proj.android-studio
++        run: |
++          chmod +x gradlew
++          ./gradlew assembleDebug --no-daemon --stacktrace
++
++      - uses: actions/upload-artifact@v4
++        with:
++          name: NarutoSenki-V2-apk
++          path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/**/*.apk
+diff --git a/projects/NarutoSenki/Classes/GameMode/GameModeImpl.h b/projects/NarutoSenki/Classes/GameMode/GameModeImpl.h
+index 6bc94a6..0180656 100644
+--- a/projects/NarutoSenki/Classes/GameMode/GameModeImpl.h
++++ b/projects/NarutoSenki/Classes/GameMode/GameModeImpl.h
+@@ -15,6 +15,8 @@
+ #include "GameMode/Impl/Deathmatch.hpp"
+ #include "GameMode/Impl/RandomDeathmatch.hpp"
+ 
++#include "GameMode/Impl/2v2.hpp"
++
+ extern GameMode s_GameMode;
+ extern std::array<std::unique_ptr<IGameModeHandler>, GameMode::__Internal_Max_Length> s_ModeHandlers;
+ 
+diff --git a/projects/NarutoSenki/Classes/GameMode/IGameModeHandler.hpp b/projects/NarutoSenki/Classes/GameMode/IGameModeHandler.hpp
+index 4f6b94e..aa5f5af 100644
+--- a/projects/NarutoSenki/Classes/GameMode/IGameModeHandler.hpp
++++ b/projects/NarutoSenki/Classes/GameMode/IGameModeHandler.hpp
+@@ -24,6 +24,8 @@ enum GameMode : uint32_t
+ 	Deathmatch,
+ 	// 3 VS 3
+ 	RandomDeathmatch,
++	// 2 VS 2
++	TwoVsTwo,
+ 
+ 	__Internal_Max_Length
+ }; // namespace GameMode
+diff --git a/projects/NarutoSenki/Classes/GameMode/Impl/2v2.hpp b/projects/NarutoSenki/Classes/GameMode/Impl/2v2.hpp
+new file mode 100644
+index 0000000..e03e3e7
+--- /dev/null
++++ b/projects/NarutoSenki/Classes/GameMode/Impl/2v2.hpp
+@@ -0,0 +1,39 @@
++#pragma once
++#include "GameMode/IGameModeHandler.hpp"
++
++class Mode2v2 : public IGameModeHandler
++{
++public:
++	void init()
++	{
++		CCLOG("Enter 2 VS 2 mode.");
++
++		gd.isHardCore = true;
++	}
++
++	void onInitHeros()
++	{
++		// player + 1 ally COM vs 2 enemy COM
++		initHeros(2, 2);
++	}
++
++	void onGameStart()
++	{
++	}
++
++	void onGameOver()
++	{
++	}
++
++	void onCharacterInit(CharacterBase *c)
++	{
++	}
++
++	void onCharacterDead(CharacterBase *c)
++	{
++	}
++
++	void onCharacterReborn(CharacterBase *c)
++	{
++	}
++};
+diff --git a/projects/NarutoSenki/Classes/StartMenu.cpp b/projects/NarutoSenki/Classes/StartMenu.cpp
+index c808603..49993f3 100644
+--- a/projects/NarutoSenki/Classes/StartMenu.cpp
++++ b/projects/NarutoSenki/Classes/StartMenu.cpp
+@@ -10,6 +10,7 @@ std::array<std::unique_ptr<IGameModeHandler>, GameMode::__Internal_Max_Length> s
+ 	std::make_unique<ModeClone>(false),
+ 	std::make_unique<ModeDeathmatch>(),
+ 	std::make_unique<ModeRandomDeathmatch>(),
++	std::make_unique<Mode2v2>(),
+ };
+ int Cheats = 0;
+ bool enableCustomSelect = false;
+diff --git a/projects/NarutoSenki/Classes/UI/GameModeLayer.cpp b/projects/NarutoSenki/Classes/UI/GameModeLayer.cpp
+index e50991f..b7497d0 100644
+--- a/projects/NarutoSenki/Classes/UI/GameModeLayer.cpp
++++ b/projects/NarutoSenki/Classes/UI/GameModeLayer.cpp
+@@ -74,7 +74,7 @@ bool GameModeLayer::init()
+ 		mode_btn->mode = (GameMode)i;
+ 		mode_btn->setDelegate(this);
+ 		mode_btn->setPositionX(offset + 20 + (80 + 5) * 4);
+-		mode_btn->setPositionY((posY + 47) - (i - 6) * (86 + 8.0f));
++		mode_btn->setPositionY((posY + 47) - (i - 6) * 80.0f);
+ 		menuButtons[i] = mode_btn;
+ 		addChild(mode_btn);
+ 	}
+@@ -127,6 +127,7 @@ void GameModeLayer::initModeData()
+ 		modes[GameMode::Clone] = {"克隆模式 (3 VS 3)", ""};
+ 		modes[GameMode::Deathmatch] = {"死亡竞赛 (3 VS 3)", ""};
+ 		modes[GameMode::RandomDeathmatch] = {"随机死亡竞赛 (3 VS 3)", ""};
++		modes[GameMode::TwoVsTwo] = {"2 VS 2", ""};
+ 	}
+ 	else // English
+ 	{
+@@ -138,12 +139,10 @@ void GameModeLayer::initModeData()
+ 		modes[GameMode::Clone] = {"Clone (3 VS 3)", ""};
+ 		modes[GameMode::Deathmatch] = {"Deathmatch (3 VS 3)", ""};
+ 		modes[GameMode::RandomDeathmatch] = {"Random Deathmatch (3 VS 3)", ""};
++		modes[GameMode::TwoVsTwo] = {"2 VS 2", ""};
+ 	}
+ 
+-	// init in developtment game modes
+-	modes[GameMode::Boss].isLocked = true;
+-	modes[GameMode::Deathmatch].isLocked = true;
+-	modes[GameMode::Deathmatch].useMask2 = true;
++	// all modes unlocked (Boss, Deathmatch, Clone, Random Deathmatch, 2 VS 2)
+ 
+ 	// init mode handlers
+ 	for (size_t i = 0; i < GameMode::__Internal_Max_Length; i++)
+@@ -187,7 +186,7 @@ void GameModeLayer::selectMode(GameMode mode)
+ 		{
+ 			enableCustomSelect = false;
+ 		}
+-		else if (mode != GameMode::RandomDeathmatch && mode != GameMode::Clone)
++		else if (mode != GameMode::RandomDeathmatch && mode != GameMode::Clone && mode != GameMode::TwoVsTwo)
+ 		{
+ 			enableCustomSelect = Cheats >= kMaxCheats;
+ 		}
+diff --git a/projects/NarutoSenki/Resources/GameMode/9.png b/projects/NarutoSenki/Resources/GameMode/9.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..02c132d5266787f8a12b958bc2066042b856cdf6
+GIT binary patch
+literal 2894
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/projects/NarutoSenki/lua/core/mode.lua b/projects/NarutoSenki/lua/core/mode.lua
+index 002f37a..56f60ea 100644
+--- a/projects/NarutoSenki/lua/core/mode.lua
++++ b/projects/NarutoSenki/lua/core/mode.lua
+@@ -18,6 +18,8 @@ local gameMode = {
+ 	Deathmatch = 6,
+ 	-- 3 VS 3
+ 	RandomDeathmatch = 7,
++	-- 2 VS 2
++	TwoVsTwo = 8,
+ }
+ 
+ return gameMode
+diff --git a/projects/NarutoSenki/lua/ui/SelectLayer.lua b/projects/NarutoSenki/lua/ui/SelectLayer.lua
+index 8452cfa..9c471b0 100644
+--- a/projects/NarutoSenki/lua/ui/SelectLayer.lua
++++ b/projects/NarutoSenki/lua/ui/SelectLayer.lua
+@@ -6,7 +6,8 @@ function SelectLayer:init()
+ 
+     self.mode = _G.mode
+     self.enableCustomSelect = _G.enableCustomSelect
+-    if self.mode == GameMode.Clone or self.mode == GameMode.OneVsOne then
++    if self.mode == GameMode.Clone or self.mode == GameMode.OneVsOne or
++        self.mode == GameMode.TwoVsTwo then
+         self.enableCustomSelect = false
+         self.is3v3Mode = false
+         self.is4v4Mode = false

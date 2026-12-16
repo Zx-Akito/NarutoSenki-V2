@@ -1,0 +1,37 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up JDK 8 (Gradle 5.6.4 / AGP 3.3.3 butuh JDK lama)
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: 8
+
+      - name: Install SDK, build-tools, NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-31" "build-tools;31.0.0" "ndk;21.4.7075529"
+          echo "ndk.dir=$ANDROID_HOME/ndk/21.4.7075529" > projects/NarutoSenki/proj.android-studio/local.properties
+          echo "sdk.dir=$ANDROID_HOME" >> projects/NarutoSenki/proj.android-studio/local.properties
+
+      - name: Build debug APK
+        working-directory: projects/NarutoSenki/proj.android-studio
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NarutoSenki-V2-apk
+          path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/**/*.apk

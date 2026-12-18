@@ -42,7 +42,8 @@ LOCAL_C_INCLUDES := $(LOCAL_PATH)/ \
                     $(LOCAL_PATH)/../../../external/sqlite3/src \
                     $(LOCAL_PATH)/../../../projects/NarutoSenki/Classes \
                     $(LOCAL_PATH)/../../../projects/NarutoSenki/Classes/Core \
-                    $(LOCAL_PATH)/../../../projects/NarutoSenki/Classes/MyTools
+                    $(LOCAL_PATH)/../../../projects/NarutoSenki/Classes/MyTools \
+                    $(LOCAL_PATH)/../../../external
 
 LOCAL_WHOLE_STATIC_LIBRARIES := luajit_static
 LOCAL_WHOLE_STATIC_LIBRARIES += cocos_extension_static

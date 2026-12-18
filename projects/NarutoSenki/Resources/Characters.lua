@@ -17,7 +17,7 @@
 -- Kabuto = { Naruto, Skill5 = Hiruzen }
 
 #Buff
--- Buff
+-- Custom Buff
 #Mons
 -- Custom Mons
 

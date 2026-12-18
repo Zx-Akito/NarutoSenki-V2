@@ -25,9 +25,11 @@ NarutoRikudou = Kakashi
 
 #Mon
 -- Custom Mon
+-- XML kustom Unit/Mon/<NamaCustom>.xml akan dipakai dulu; jika tidak ada, XML sumber digunakan.
 
 NarutoRikudouDogs = Dogs
 NarutoRikudouFudonSRK = FutonSRK
+NarutoRikudouFudonSRK2 = FutonSRK2
 NarutoRikudouKuramaHead = FakeDeidara
 NarutoRikudouShukakuHead = FakeDeidara
 NarutoRikudouSansyoGreen = SansyoGreen

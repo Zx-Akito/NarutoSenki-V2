@@ -95,10 +95,11 @@ void Monster::initAction()
 	setWalkAction(createAnimation(walkArray, 10, true, false));
 	setDeadAction(createAnimation(deadArray, 10, false, false));
 
+	const string sourceName = ModCustomXml::resolveMon(getName());
 	if (getName() == SkillEnum::Kage ||
 		getName() == SkillEnum::KageHand ||
-		getName() == SkillEnum::FutonSRK ||
-		getName() == SkillEnum::FutonSRK2 ||
+		sourceName == SkillEnum::FutonSRK ||
+		sourceName == SkillEnum::FutonSRK2 ||
 		getName() == SkillEnum::Kubi)
 	{
 		setNAttackAction(createAnimation(nattackArray, 10, false, false));
@@ -169,6 +170,7 @@ void Monster::changeHPbar()
 void Monster::setAI(float dt)
 {
 	auto charName = getName();
+	const string sourceName = ModCustomXml::resolveMon(charName);
 	if (charName == SkillEnum::Kage)
 	{
 		for (auto hero : getGameLayer()->_CharacterArray)
@@ -210,8 +212,8 @@ void Monster::setAI(float dt)
 				_mainTarget = nullptr;
 		}
 	}
-	else if (charName == SkillEnum::FutonSRK2 ||
-			 charName == SkillEnum::FutonSRK)
+	else if (sourceName == SkillEnum::FutonSRK2 ||
+			 sourceName == SkillEnum::FutonSRK)
 	{
 	}
 	else
@@ -230,8 +232,8 @@ void Monster::setAI(float dt)
 		Vec2 sp = Vec2(_mainTarget->getPositionX(), _mainTarget->_originY ? _mainTarget->_originY : _mainTarget->getPositionY()) -
 				  Vec2(getPositionX(), _originY ? _originY : getPositionY());
 
-		if (charName == SkillEnum::FutonSRK2 ||
-			charName == SkillEnum::FutonSRK)
+		if (sourceName == SkillEnum::FutonSRK2 ||
+			sourceName == SkillEnum::FutonSRK)
 		{
 			if (abs(sp.x) > 48 || abs(sp.y) > 32)
 			{
@@ -313,7 +315,8 @@ void Monster::dealloc()
 	unschedule(schedule_selector(CharacterBase::setAI));
 	setState(State::DEAD);
 
-	if (getName() == SkillEnum::FutonSRK || getName() == SkillEnum::FutonSRK2)
+	const string sourceName = ModCustomXml::resolveMon(getName());
+	if (sourceName == SkillEnum::FutonSRK || sourceName == SkillEnum::FutonSRK2)
 	{
 		auto call = CallFunc::create(std::bind(&Monster::removeFromParent, this));
 		auto seq = newSequence(getDeadAction(), call);

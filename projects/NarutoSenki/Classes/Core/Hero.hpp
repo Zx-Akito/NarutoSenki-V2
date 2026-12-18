@@ -1,5 +1,6 @@
 #pragma once
 #include "Element.h"
+#include "Utils/CharacterAlias.hpp"
 
 typedef std::function<void()> AIHandler;
 
@@ -49,33 +50,60 @@ public:
 		return true;
 	}
 
-	virtual void setID(const string &name, Role role, Group group)
+	virtual void setID(const string &rawName, Role role, Group group)
 	{
+		// Custom characters use the mapped source character's class and logic.
+		const string name = CharacterAlias::resolve(rawName);
+
 		clearActionData();
 		setRole(role);
 		setGroup(group);
 
 		auto fileUtils = FileUtils::sharedFileUtils();
-		string fpath = fileUtils->fullPathForFilename(format("Unit/Ninja/{}/{}.xml", name, name).c_str());
-		if (!fileUtils->isFileExist(fpath))
+		auto findUnitXml = [&](const string &n) -> string
 		{
-			fpath = fileUtils->fullPathForFilename(format("Unit/Kuchiyose/{}/{}.xml", name, name).c_str());
-			if (!fileUtils->isFileExist(fpath))
+			for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
 			{
-				fpath = fileUtils->fullPathForFilename(format("Unit/Kugutsu/{}/{}.xml", name, name).c_str());
-				if (!fileUtils->isFileExist(fpath))
-				{
-					fpath = fileUtils->fullPathForFilename(format("Unit/Guardian/{}/{}.xml", name, name).c_str());
-					if (!fileUtils->isFileExist(fpath))
-					{
-						CCLOGERROR("Not found file %s", fpath.c_str());
-						return;
-					}
-				}
+				string p = fileUtils->fullPathForFilename(format("Unit/{}/{}/{}.xml", dir, n, n).c_str());
+				if (fileUtils->isFileExist(p))
+					return p;
 			}
+			return "";
+		};
+
+		// Prefer a custom XML for its own sprites and stats, then fall back to the source XML.
+		string fpath = findUnitXml(rawName);
+		if (fpath.empty())
+			fpath = findUnitXml(name);
+		if (fpath.empty())
+		{
+			CCLOGERROR("Not found unit xml for %s (%s)", rawName.c_str(), name.c_str());
+			return;
 		}
 		CCArray *animationArray = CCArray::create();
 		KTools::readXMLToArray(fpath, animationArray);
+
+		for (int n = 1; n <= 5; ++n)
+		{
+			string donor = CharacterAlias::skillSource(rawName, n);
+			if (donor.empty())
+				continue;
+			string donorPath = findUnitXml(donor);
+			if (donorPath.empty())
+			{
+				CCLOGERROR("Skill%d donor %s not found for %s", n, donor.c_str(), rawName.c_str());
+				continue;
+			}
+			CCArray *donorArray = CCArray::create();
+			KTools::readXMLToArray(donorPath, donorArray);
+			unsigned int actionIndex = 7 + n;
+			if (donorArray->count() <= actionIndex)
+			{
+				CCLOGERROR("Skill%d donor XML %s has no action entry for %s", n, donor.c_str(), rawName.c_str());
+				continue;
+			}
+			animationArray->replaceObjectAtIndex(actionIndex, donorArray->objectAtIndex(actionIndex));
+		}
 
 		// init
 		CCArray *tmpAction = (CCArray *)(animationArray->objectAtIndex(0));

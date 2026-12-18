@@ -1,79 +1,68 @@
-name: Build Debug APK
+name: Build Naruto Senki APK
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag (mis. v2.1-debug)"
-        required: true
-        default: "v2.1-debug"
-      ndk_version:
-        description: "Versi NDK (sdkmanager)"
-        required: true
-        default: "21.4.7075529" # r21e: paling aman untuk AGP 3.3.3
+  push:
+    branches:
+      - master
+    paths:
+      - "projects/NarutoSenki/**"
+      - "cocos2dx/**"
+      - "extensions/**"
+      - "external/**"
+      - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Build Debug APK
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
-    env:
-      PROJ: projects/NarutoSenki/proj.android-studio
+    timeout-minutes: 90
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      # 1) Pasang SDK + NDK memakai Java bawaan runner (sdkmanager butuh Java baru)
-      - name: Install Android SDK platform, build-tools, NDK
-        run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-31" "build-tools;31.0.0" "ndk;${{ inputs.ndk_version }}"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${{ inputs.ndk_version }}" >> "$GITHUB_ENV"
-          printf "sdk.dir=%s\nndk.dir=%s\n" "$ANDROID_HOME" "$ANDROID_HOME/ndk/${{ inputs.ndk_version }}" > "$PROJ/local.properties"
-
-      # 2) Gradle 5.6.4 + AGP 3.3.3 hanya jalan di Java 8
-      - uses: actions/setup-java@v4
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "8"
 
-      # 3) narsen.py sync (PNG -> .pvr.ccz) butuh numpy + Pillow
-      - uses: actions/setup-python@v5
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-31" \
+            "build-tools;31.0.0"
+
+      - name: Set up Android NDK
+        uses: android-actions/setup-ndk@v3
         with:
-          python-version: "3.11"
-      - run: pip install numpy pillow
+          ndk-version: 21.4.7075529
 
-      - name: Build debug APK
-        working-directory: ${{ env.PROJ }}
+      - name: Build Debug APK
+        working-directory: projects/NarutoSenki/proj.android-studio
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace --no-daemon
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :narutosenki:assembleDebug
 
-      - name: Collect APK
-        run: |
-          APK=$(find "$PROJ/app/build/outputs/apk/debug" -name "*.apk" | head -n1)
-          test -n "$APK"
-          cp "$APK" NarutoSenki-debug.apk
-          ls -lh NarutoSenki-debug.apk
-
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: NarutoSenki-debug
-          path: NarutoSenki-debug.apk
-
-      # 4) Terbitkan ke tab Releases
-      - name: Publish to Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ inputs.tag }}"
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" NarutoSenki-debug.apk --clobber
-          else
-            gh release create "$TAG" NarutoSenki-debug.apk \
-              --title "Naruto Senki $TAG (debug APK)" \
-              --notes "APK debug otomatis dari GitHub Actions." \
-              --prerelease
-          fi
+          name: NarutoSenki-debug-apk
+          path: projects/NarutoSenki/proj.android-studio/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

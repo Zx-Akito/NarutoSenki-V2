@@ -17,8 +17,9 @@
 -- Kabuto = { Naruto, Skill5 = Hiruzen }
 
 #Buff
-
+-- Buff
 #Mons
+-- Custom Mons
 
 #Projectile
 -- CustomKunai = HiraishinKunai

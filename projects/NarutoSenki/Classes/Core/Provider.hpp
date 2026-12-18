@@ -1,4 +1,5 @@
 #pragma once
+#include "Utils/CharacterAlias.hpp"
 
 // Shinobi
 #include "Shinobi/Asuma.hpp"
@@ -78,9 +79,12 @@ class DefaultAI : public Hero
 class Provider
 {
 public:
-	static Hero *create(const string &name, Role role, Group group)
+	static Hero *create(const string &rawName, Role role, Group group)
 	{
 		Hero *ptr;
+
+		// Resolve custom names to the source class before selecting a Hero implementation.
+		const string name = CharacterAlias::resolve(rawName);
 
 		__begin__
 		is("Akamaru") 						ptr = new Akamaru();
@@ -148,7 +152,7 @@ public:
 
 		if (ptr->init())
 		{
-			ptr->setID(name, role, group);
+			ptr->setID(rawName, role, group);
 			ptr->autorelease();
 		}
 		else

@@ -1,0 +1,383 @@
+From 3e04364b745d00eec4e4a2b3106eb0f752f55035 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 16:16:38 +0000
+Subject: [PATCH] Add Characters.lua alias system for custom characters
+
+---
+ projects/NarutoSenki/Classes/Core/Hero.hpp    |  54 ++++--
+ .../NarutoSenki/Classes/Core/Provider.hpp     |   8 +-
+ .../Classes/Utils/CharacterAlias.hpp          | 168 ++++++++++++++++++
+ projects/NarutoSenki/Resources/Characters.lua |  68 +++++++
+ 4 files changed, 281 insertions(+), 17 deletions(-)
+ create mode 100644 projects/NarutoSenki/Classes/Utils/CharacterAlias.hpp
+ create mode 100644 projects/NarutoSenki/Resources/Characters.lua
+
+diff --git a/projects/NarutoSenki/Classes/Core/Hero.hpp b/projects/NarutoSenki/Classes/Core/Hero.hpp
+index cef77ed..92f6b43 100644
+--- a/projects/NarutoSenki/Classes/Core/Hero.hpp
++++ b/projects/NarutoSenki/Classes/Core/Hero.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "Element.h"
++#include "Utils/CharacterAlias.hpp"
+ 
+ typedef std::function<void()> AIHandler;
+ 
+@@ -49,34 +50,57 @@ class Hero : public CharacterBase
+ 		return true;
+ 	}
+ 
+-	virtual void setID(const string &name, Role role, Group group)
++	virtual void setID(const string &rawName, Role role, Group group)
+ 	{
++		// Karakter custom (Characters.lua) memakai logika karakter source yang dipetakan
++		const string name = CharacterAlias::resolve(rawName);
++
+ 		clearActionData();
+ 		setRole(role);
+ 		setGroup(group);
+ 
+ 		auto fileUtils = FileUtils::sharedFileUtils();
+-		string fpath = fileUtils->fullPathForFilename(format("Unit/Ninja/{}/{}.xml", name, name).c_str());
+-		if (!fileUtils->isFileExist(fpath))
++		auto findUnitXml = [&](const string &n) -> string
+ 		{
+-			fpath = fileUtils->fullPathForFilename(format("Unit/Kuchiyose/{}/{}.xml", name, name).c_str());
+-			if (!fileUtils->isFileExist(fpath))
++			for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
+ 			{
+-				fpath = fileUtils->fullPathForFilename(format("Unit/Kugutsu/{}/{}.xml", name, name).c_str());
+-				if (!fileUtils->isFileExist(fpath))
+-				{
+-					fpath = fileUtils->fullPathForFilename(format("Unit/Guardian/{}/{}.xml", name, name).c_str());
+-					if (!fileUtils->isFileExist(fpath))
+-					{
+-						CCLOGERROR("Not found file %s", fpath.c_str());
+-						return;
+-					}
+-				}
++				string p = fileUtils->fullPathForFilename(format("Unit/{}/{}/{}.xml", dir, n, n).c_str());
++				if (fileUtils->isFileExist(p))
++					return p;
+ 			}
++			return "";
++		};
++
++		// XML custom diutamakan (sprite/stat sendiri), jika tidak ada pakai XML karakter source
++		string fpath = findUnitXml(rawName);
++		if (fpath.empty())
++			fpath = findUnitXml(name);
++		if (fpath.empty())
++		{
++			CCLOGERROR("Not found unit xml for %s (%s)", rawName.c_str(), name.c_str());
++			return;
+ 		}
+ 		CCArray *animationArray = CCArray::create();
+ 		KTools::readXMLToArray(fpath, animationArray);
+ 
++		// Override skill dari karakter lain: Kabuto = { Kakashi, Skill1 = Naruto }
++		// Index action XML: skill1 = 8 ... skill5 = 12
++		for (int n = 1; n <= 5; ++n)
++		{
++			string donor = CharacterAlias::skillSource(rawName, n);
++			if (donor.empty())
++				continue;
++			string donorPath = findUnitXml(donor);
++			if (donorPath.empty())
++			{
++				CCLOGERROR("Skill%d donor %s not found for %s", n, donor.c_str(), rawName.c_str());
++				continue;
++			}
++			CCArray *donorArray = CCArray::create();
++			KTools::readXMLToArray(donorPath, donorArray);
++			animationArray->replaceObjectAtIndex(7 + n, donorArray->objectAtIndex(7 + n));
++		}
++
+ 		// init
+ 		CCArray *tmpAction = (CCArray *)(animationArray->objectAtIndex(0));
+ 		CCArray *tmpData = (CCArray *)(tmpAction->objectAtIndex(0));
+diff --git a/projects/NarutoSenki/Classes/Core/Provider.hpp b/projects/NarutoSenki/Classes/Core/Provider.hpp
+index 8f6aa65..9678def 100644
+--- a/projects/NarutoSenki/Classes/Core/Provider.hpp
++++ b/projects/NarutoSenki/Classes/Core/Provider.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "Utils/CharacterAlias.hpp"
+ 
+ // Shinobi
+ #include "Shinobi/Asuma.hpp"
+@@ -78,10 +79,13 @@ class DefaultAI : public Hero
+ class Provider
+ {
+ public:
+-	static Hero *create(const string &name, Role role, Group group)
++	static Hero *create(const string &rawName, Role role, Group group)
+ 	{
+ 		Hero *ptr;
+ 
++		// Nama custom dari Characters.lua dipetakan ke karakter source untuk memilih class
++		const string name = CharacterAlias::resolve(rawName);
++
+ 		__begin__
+ 		is("Akamaru") 						ptr = new Akamaru();
+ 		is("Asuma") 						ptr = new Asuma();
+@@ -148,7 +152,7 @@ class Provider
+ 
+ 		if (ptr->init())
+ 		{
+-			ptr->setID(name, role, group);
++			ptr->setID(rawName, role, group);
+ 			ptr->autorelease();
+ 		}
+ 		else
+diff --git a/projects/NarutoSenki/Classes/Utils/CharacterAlias.hpp b/projects/NarutoSenki/Classes/Utils/CharacterAlias.hpp
+new file mode 100644
+index 0000000..0a175ef
+--- /dev/null
++++ b/projects/NarutoSenki/Classes/Utils/CharacterAlias.hpp
+@@ -0,0 +1,168 @@
++#pragma once
++#include "Defines.h"
++#include <array>
++#include <map>
++#include <sstream>
++
++/**
++ * Pembaca section #Characters dari Characters.lua.
++ *
++ *   Kabuto = Kakashi
++ *   Kabuto = { Kakashi, Skill1 = Naruto, Skill4 = Sakura }
++ *
++ * resolve("Kabuto")       -> "Kakashi"  (nama karakter source untuk class/logika)
++ * skillSource("Kabuto",1) -> "Naruto"   (sumber skill 1, kosong jika tidak di-override)
++ */
++class CharacterAlias
++{
++public:
++	struct Entry
++	{
++		string base;
++		std::array<string, 5> skill; // Skill1..Skill5
++	};
++
++	static CharacterAlias &get()
++	{
++		static CharacterAlias inst;
++		return inst;
++	}
++
++	static string resolve(const string &name)
++	{
++		auto &self = get();
++		self.ensureLoaded();
++		auto it = self._map.find(name);
++		return it == self._map.end() ? name : it->second.base;
++	}
++
++	static bool isAlias(const string &name)
++	{
++		auto &self = get();
++		self.ensureLoaded();
++		return self._map.find(name) != self._map.end();
++	}
++
++	// n = 1..5. Mengembalikan string kosong jika tidak di-override.
++	static string skillSource(const string &name, int n)
++	{
++		auto &self = get();
++		self.ensureLoaded();
++		auto it = self._map.find(name);
++		if (it == self._map.end() || n < 1 || n > 5)
++			return "";
++		return it->second.skill[n - 1];
++	}
++
++	void reload()
++	{
++		_loaded = false;
++		ensureLoaded();
++	}
++
++private:
++	std::map<string, Entry> _map;
++	bool _loaded = false;
++
++	static string trim(const string &s)
++	{
++		size_t b = s.find_first_not_of(" \t\r\n");
++		if (b == string::npos)
++			return "";
++		size_t e = s.find_last_not_of(" \t\r\n");
++		return s.substr(b, e - b + 1);
++	}
++
++	static std::vector<string> split(const string &s, char sep)
++	{
++		std::vector<string> out;
++		std::stringstream ss(s);
++		string item;
++		while (std::getline(ss, item, sep))
++			out.push_back(trim(item));
++		return out;
++	}
++
++	void ensureLoaded()
++	{
++		if (_loaded)
++			return;
++		_loaded = true;
++		_map.clear();
++
++		auto fileUtils = FileUtils::sharedFileUtils();
++		string path = fileUtils->fullPathForFilename("Characters.lua");
++		if (!fileUtils->isFileExist(path))
++			return;
++
++		unsigned long size = 0;
++		unsigned char *data = fileUtils->getFileData(path.c_str(), "r", &size);
++		if (!data)
++			return;
++		string content((const char *)data, size);
++		delete[] data;
++
++		std::stringstream stream(content);
++		string line;
++		bool inSection = false;
++		while (std::getline(stream, line))
++		{
++			line = trim(line);
++			if (line.empty() || line.compare(0, 2, "--") == 0)
++				continue;
++			if (line[0] == '#')
++			{
++				inSection = (trim(line.substr(1)) == "Characters");
++				continue;
++			}
++			if (!inSection)
++				continue;
++			parseLine(line);
++		}
++	}
++
++	void parseLine(const string &line)
++	{
++		size_t eq = line.find('=');
++		if (eq == string::npos)
++			return;
++		string custom = trim(line.substr(0, eq));
++		string rhs = trim(line.substr(eq + 1));
++		if (custom.empty() || rhs.empty())
++			return;
++
++		Entry entry;
++		if (rhs.front() == '{')
++		{
++			size_t close = rhs.rfind('}');
++			if (close == string::npos)
++				return;
++			auto parts = split(rhs.substr(1, close - 1), ',');
++			for (size_t i = 0; i < parts.size(); ++i)
++			{
++				if (parts[i].empty())
++					continue;
++				size_t peq = parts[i].find('=');
++				if (peq == string::npos)
++				{
++					if (entry.base.empty())
++						entry.base = parts[i];
++					continue;
++				}
++				string key = trim(parts[i].substr(0, peq));
++				string val = trim(parts[i].substr(peq + 1));
++				if (key.size() == 6 && key.compare(0, 5, "Skill") == 0 && key[5] >= '1' && key[5] <= '5')
++					entry.skill[key[5] - '1'] = val;
++			}
++		}
++		else
++		{
++			entry.base = rhs;
++		}
++
++		if (entry.base.empty() || custom == entry.base)
++			return;
++		_map[custom] = entry;
++		CCLOG("[CharacterAlias] %s -> %s", custom.c_str(), entry.base.c_str());
++	}
++};
+diff --git a/projects/NarutoSenki/Resources/Characters.lua b/projects/NarutoSenki/Resources/Characters.lua
+new file mode 100644
+index 0000000..d69bf1f
+--- /dev/null
++++ b/projects/NarutoSenki/Resources/Characters.lua
+@@ -0,0 +1,68 @@
++-- Characters.lua
++-- Menghubungkan unit karakter custom (yang TIDAK ada di source code) ke karakter bawaan
++-- supaya memakai class/logika/skill karakter source code tersebut.
++-- File ini dibaca oleh game (CharacterAlias.hpp), bukan dijalankan sebagai Lua biasa.
++-- Baris yang diawali "--" adalah komentar. Hapus "--" di depan baris untuk mengaktifkannya.
++--
++-- Format section #Characters:
++--   NamaCustom = NamaSource                      -> pakai karakter source sepenuhnya
++--   NamaCustom = { NamaSource, Skill1 = X, ... } -> pakai NamaSource, tapi Skill1..Skill5 diambil dari X
++--
++-- Catatan:
++--   * Jika ada folder Unit/Ninja/NamaCustom/NamaCustom.xml, XML (sprite, stat, frame) custom itu
++--     yang dipakai, sedangkan logika (AI, skill code) mengikuti NamaSource.
++--   * Jika XML custom tidak ada, XML NamaSource yang dipakai.
++--   * Karakter asli yang tidak dipetakan tidak berubah.
++--   * Section lain (#Buff, #Clone, dst.) belum diproses oleh game; dibiarkan sebagai template.
++
++#Characters
++-- Kabuto = Kakashi
++-- Kabuto = { Kakashi, Skill1 = Naruto, Skill2 = Naruto, Skill4 = Sakura }
++-- Kabuto = { Naruto, Skill5 = Hiruzen }
++
++#Buff
++
++#Mons
++
++#Projectile
++-- CustomKunai = HiraishinKunai
++
++#Kugutsu
++-- Puppet
++-- ThirdKazekage = Parents
++
++#Kuchiyose
++-- CustomSummon
++
++#Ninja
++-- AnimalPathAddon
++
++#Clone
++-- Hiruko = { Puppet, Id = 0, Area = 0, setMonAttack = 1 = skill01, untarget = tower, closing = dead, lock = skill01, unlock = skill02 + skill03, Attack = skill02 }
++-- Area: 0 sangat kecil, 1 dekat owner, 2 sedang, 3 luas, Free tanpa batas. target hanya menyerang jenis itu; untarget mengecualikannya.
++-- closing = dead hanya berakhir saat clone mati; closing = timer memakai durasi XML. Skills = Lock mengunci semua skill owner selama clone hidup.
++-- Sintaks clone donor lama tetap didukung: Toto = { 2 = Shizune }
++
++#Assets
++-- Kabuto_skill1.png = Naruto_skill4.png
++-- HinataWar_avatar.png = Hinata_avatar.png
++-- HinataWar_select.png = Choji_select.png
++
++#Flog
++-- CustomFlog = Flog
++
++#Guardian
++-- Utakata = Roshi
++
++#SkillEffects
++-- Byakugan = Bagua
++
++#FontEffects
++-- CustomFont = Heal
++
++#Transform
++-- Satu atau beberapa tahap transform visual:
++-- Minato = Minato > HokageMinato
++-- Zabuza = Zabuza > ZabuzaET > Zabuza Ronin
++#Gears
++-- Zabuza = Gear08,Gear00,Gear06
+-- 
+2.43.0
+

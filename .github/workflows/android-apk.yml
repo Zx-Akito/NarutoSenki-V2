@@ -18,12 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 8
+      - name: Set up Java 17 for Android SDK tools
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "8"
-          cache: gradle
+          java-version: "17"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -31,6 +30,13 @@ jobs:
       - name: Install Android SDK and NDK
         run: |
           sdkmanager "platforms;android-31" "build-tools;31.0.0" "ndk;21.4.7075529"
+
+      - name: Set up Java 8 for Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: gradle
 
       - name: Build release APK
         working-directory: projects/NarutoSenki/proj.android-studio

@@ -1,4 +1,5 @@
 #include "LoadLayer.h"
+#include "Utils/ModCustomXml.hpp"
 #include "GameMode/GameModeImpl.h"
 
 LoadLayer::LoadLayer()
@@ -128,20 +129,41 @@ void LoadLayer::preloadIMG()
 	scheduleOnce(schedule_selector(LoadLayer::onLoadFinish), 3.0f);
 }
 
-void LoadLayer::perloadCharIMG(const string &name)
+// Plist owner of a unit: the custom folder when it has its own plist, otherwise the mapped source unit.
+static string resolvePlistOwner(const string &name, const string &base)
+{
+	if (name == base)
+		return name;
+	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
+	return FileUtils::sharedFileUtils()->isFileExist(path.c_str()) ? name : base;
+}
+
+void LoadLayer::perloadCharIMG(const string &rawName)
 {
 	Texture2D::PVRImagesHavePremultipliedAlpha(true);
 
-	auto path = format("Unit/Ninja/{}/{}_Skill.plist", name, name);
+	// Custom characters (lua/class/ModCustomXml.lua) reuse the source character's extra assets.
+	const string name = ModCustomXml::resolveUnit(rawName);
+	const string owner = resolvePlistOwner(rawName, name);
+
+	auto path = format("Unit/Ninja/{}/{}_Skill.plist", owner, owner);
 	if (FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
 		addSprites(path);
 	// else
 	// CCLOG("Not found file %s", path);
 
-	KTools::prepareFileOGG(name);
+	KTools::prepareFileOGG(owner);
 
-	path = format("Unit/Ninja/{}/{}.plist", name, name);
+	path = format("Unit/Ninja/{}/{}.plist", owner, owner);
 	addSprites(path);
+	if (owner != name)
+	{
+		// Custom plist is loaded, the source plist is still needed for shared frames.
+		auto basePath = format("Unit/Ninja/{}/{}.plist", name, name);
+		if (FileUtils::sharedFileUtils()->isFileExist(basePath.c_str()))
+			addSprites(basePath);
+		KTools::prepareFileOGG(name);
+	}
 	// Add extra sprites
 	if (name == HeroEnum::Jiraiya)
 	{
@@ -219,6 +241,15 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	auto name = c->getName();
 	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
 	removeSprites(path);
+	{
+		// Custom character mapped to a source character: also release the source plist.
+		const string base = ModCustomXml::resolveUnit(name);
+		if (base != name)
+		{
+			removeSprites(format("Unit/Ninja/{}/{}.plist", base, base));
+			name = base;
+		}
+	}
 
 	if (c->isPlayerOrCom())
 	{

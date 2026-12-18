@@ -2,6 +2,7 @@
 #include "Defines.h"
 #include "HudLayer.h"
 #include "LoadLayer.h"
+#include "Utils/ModCustomXml.hpp"
 
 Monster::Monster()
 {
@@ -33,7 +34,14 @@ void Monster::setID(const string &name, Role role, Group group)
 	setGroup(group);
 
 	CCArray *animationArray = CCArray::create();
+	// Custom mon: prefer its own xml, otherwise use the mapped source mon xml (lua/class/ModCustomXml.lua).
 	auto filePath = format("Unit/Mon/{}.xml", name);
+	if (!FileUtils::sharedFileUtils()->isFileExist(FileUtils::sharedFileUtils()->fullPathForFilename(filePath.c_str())))
+	{
+		const string source = ModCustomXml::resolveMon(name);
+		if (source != name)
+			filePath = format("Unit/Mon/{}.xml", source);
+	}
 	KTools::readXMLToArray(filePath, animationArray);
 
 	CCArray *tmpAction = (CCArray *)(animationArray->objectAtIndex(0));

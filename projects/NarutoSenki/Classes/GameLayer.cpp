@@ -360,6 +360,29 @@ Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnP
 	hero->setShadows();
 	hero->idle();
 	hero->setCharId(charId);
+
+	// Preset gears from lua/class/ModCustomXml.lua (#Gears). Only for AI controlled characters.
+	if (!hero->isPlayer() && !ModCustomXml::suppressPresetGears() && hero->getGearArray().empty() && _enableGear)
+	{
+		const auto &presetGears = ModCustomXml::gears(name);
+		if (!presetGears.empty())
+		{
+			const auto oldCoin = hero->getCoin();
+			hero->setCoin(oldCoin + 5000);
+			for (auto gear : presetGears)
+			{
+				if (gear == GearType::Gear07)
+				{
+					// Gear07 touches the player's HUD, apply its effect only.
+					hero->getGearArray().push_back(gear);
+					hero->gearRecoverValue = 3000;
+					continue;
+				}
+				hero->setGear(gear);
+			}
+			hero->setCoin(oldCoin);
+		}
+	}
 	hero->schedule(schedule_selector(CharacterBase::setRestore2), 1.0f);
 
 	addChild(hero, -hero->getPositionY());

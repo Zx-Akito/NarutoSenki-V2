@@ -1,13 +1,17 @@
 #include "Effect.h"
 #include "CharacterBase.h"
 #include "GameLayer.h"
+#include "Utils/ModCustomXml.hpp"
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
 
-bool Effect::init(const string &name, CharacterBase *attacker)
+bool Effect::init(const string &rawName, CharacterBase *attacker)
 {
 	RETURN_FALSE_IF(!Sprite::init());
+
+	// Custom skill effect -> source skill effect (lua/class/ModCustomXml.lua #SkillEffects)
+	const string name = ModCustomXml::skillEffect(rawName);
 
 	at = attacker;
 	if (!at)

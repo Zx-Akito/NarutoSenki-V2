@@ -93,6 +93,14 @@ void LoadLayer::preloadIMG()
 		i++;
 	}
 
+	for (const auto &plist : ModCustomXml::monSpritePlists())
+	{
+		if (FileUtils::sharedFileUtils()->isFileExist(plist.c_str()))
+			addSprites(plist);
+		else
+			CCLOG("[ModCustomXml] monster sprite plist not found: %s", plist.c_str());
+	}
+
 	if (_isHardCoreMode)
 	{
 		addSprites(kGuardian_Han);

@@ -122,7 +122,7 @@ void LoadLayer::preloadIMG()
 
 	setRand();
 	int num = rand() % 3 + 1;
-	Sprite *tips = Sprite::createWithSpriteFrameName(format("tip{}.png", num).c_str());
+	Sprite *tips = Sprite::createWithSpriteFrameName(AppFormat::format("tip{}.png", num).c_str());
 	tips->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
 	addChild(tips);
 
@@ -361,7 +361,7 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
-	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
+	auto loadingAvator = Sprite::createWithSpriteFrameName(AppFormat::format("{}_Walk_01", player).c_str());
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));

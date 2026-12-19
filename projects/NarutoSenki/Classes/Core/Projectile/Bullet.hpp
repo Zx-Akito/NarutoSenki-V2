@@ -25,7 +25,7 @@ public:
 		setGroup(group);
 
 		CCArray *animationArray = CCArray::create();
-		auto filePath = format("Unit/Projectile/{}.xml", name);
+		auto filePath = AppFormat::format("Unit/Projectile/{}.xml", name);
 		KTools::readXMLToArray(filePath, animationArray);
 
 		CCArray *tmpAction = (CCArray *)(animationArray->objectAtIndex(0));

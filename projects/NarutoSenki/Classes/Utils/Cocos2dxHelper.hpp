@@ -16,6 +16,15 @@ using namespace fmt;
 using namespace cocos2d;
 using namespace std;
 
+namespace AppFormat
+{
+#if CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || CC_TARGET_PLATFORM == CC_PLATFORM_MAC
+using std::format;
+#else
+using fmt::format;
+#endif
+}
+
 #define nameof(varType) #varType
 #define typeof(varType) typeid(varType).name()
 

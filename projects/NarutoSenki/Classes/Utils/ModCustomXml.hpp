@@ -168,7 +168,7 @@ public:
 		auto fileUtils = FileUtils::sharedFileUtils();
 		for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
 		{
-			string p = fileUtils->fullPathForFilename(format("Unit/{}/{}/{}.xml", dir, n, n).c_str());
+			string p = fileUtils->fullPathForFilename(AppFormat::format("Unit/{}/{}/{}.xml", dir, n, n).c_str());
 			if (fileUtils->isFileExist(p))
 				return true;
 		}

@@ -11,7 +11,7 @@ bool KTools::readXMLToArray(const string &filePath, CCArray *&array)
 	auto data = (const char *)FileUtils::sharedFileUtils()->getFileData(filePath.c_str(), "r", &nSize);
 	if (data == nullptr)
 	{
-		CCMessageBox(format("Data {} is null", filePath).c_str(), "Read XML Error");
+		CCMessageBox(AppFormat::format("Data {} is null", filePath).c_str(), "Read XML Error");
 		return false;
 	}
 	tinyxml2::XMLDocument doc;
@@ -19,7 +19,7 @@ bool KTools::readXMLToArray(const string &filePath, CCArray *&array)
 	delete data;
 	if (err)
 	{
-		CCMessageBox(format("XML Error: {}", tinyxml2::XMLDocument::ErrorIDToName(err)).c_str(), "Parse XML Error");
+		CCMessageBox(AppFormat::format("XML Error: {}", tinyxml2::XMLDocument::ErrorIDToName(err)).c_str(), "Parse XML Error");
 		return false;
 	}
 
@@ -151,7 +151,7 @@ void KTools::initTableInDB()
 		sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
 
 		auto coin = "n>";
-		sql = format("insert into GameRecord values(1,'{}','1')", coin);
+		sql = AppFormat::format("insert into GameRecord values(1,'{}','1')", coin);
 		int result = sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
 
 		if (errorMsg != nullptr)
@@ -187,7 +187,7 @@ void KTools::initTableInDB()
 			key = rand() % 60 + 40;
 			encode(column3DB, key);
 
-			sql = format("insert into  CharRecord values('{}','{}','{}','{}')", name, column1DB, column2DB, column3DB);
+			sql = AppFormat::format("insert into  CharRecord values('{}','{}','{}','{}')", name, column1DB, column2DB, column3DB);
 			sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
 
 			if (errorMsg != nullptr)
@@ -228,7 +228,7 @@ void KTools::initColumeInDB()
 	if (to_int(str2.c_str()) > to_int(str3.c_str()))
 	{
 		auto coin = "uuuuu<";
-		sql = format("update GameRecord set coin='{}'", coin);
+		sql = AppFormat::format("update GameRecord set coin='{}'", coin);
 		sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
 	}
 }
@@ -303,7 +303,7 @@ bool KTools::saveToSQLite(const char *table /* ="GameRecord"*/, const char *colu
 		string coin = value;
 		encode(coin, key);
 
-		string sql = format("update {} set {}='{}'", table, column, coin);
+		string sql = AppFormat::format("update {} set {}='{}'", table, column, coin);
 		sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
 
 		if (errorMsg != nullptr)
@@ -327,7 +327,7 @@ string KTools::readFromSQLite(const char *table /* ="GameRecord" */, const char 
 	{
 		char **result;
 
-		string sql = format("select {} from  GameRecord", "coin");
+		string sql = AppFormat::format("select {} from  GameRecord", "coin");
 		int row = 0;
 		int column = 0;
 
@@ -351,7 +351,7 @@ string KTools::readSQLite(const char *table, const char *column, const char *val
 	{
 		char **result;
 
-		string sql = format("select {},{} from  {}", column, targetColumn, table);
+		string sql = AppFormat::format("select {},{} from  {}", column, targetColumn, table);
 		int row = 0;
 		int column = 0;
 
@@ -394,7 +394,7 @@ void KTools::saveSQLite(const char *table, const char *relatedColumn, const char
 	{
 		char **result;
 
-		string sql = format("select {},{} from {}", relatedColumn, targetColumn, table);
+		string sql = AppFormat::format("select {},{} from {}", relatedColumn, targetColumn, table);
 		int row = 0;
 		int column = 0;
 
@@ -419,7 +419,7 @@ void KTools::saveSQLite(const char *table, const char *relatedColumn, const char
 		if (isPlus)
 		{
 			saveValue = targetValue + target;
-			sql = format(("update {} set {}='{}' where {}='{}'"), table, targetColumn, saveValue, relatedColumn, columnValue);
+			sql = AppFormat::format(("update {} set {}='{}' where {}='{}'"), table, targetColumn, saveValue, relatedColumn, columnValue);
 		}
 		else
 		{
@@ -427,7 +427,7 @@ void KTools::saveSQLite(const char *table, const char *relatedColumn, const char
 		}
 		int key = rand() % 50 + 40;
 		encode(saveValue, key);
-		sql = format("update {} set {}='{}' where {}='{}'", table, targetColumn, saveValue, relatedColumn, columnValue);
+		sql = AppFormat::format("update {} set {}='{}' where {}='{}'", table, targetColumn, saveValue, relatedColumn, columnValue);
 		sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, nullptr);
 
 		if (isPlus)
@@ -444,7 +444,7 @@ void KTools::saveSQLite(const char *table, const char *relatedColumn, const char
 			if (to_int(str2.c_str()) > to_int(str3.c_str()))
 			{
 				auto coin = "uuuuu<";
-				sql = format("update GameRecord set coin='{}'", coin);
+				sql = AppFormat::format("update GameRecord set coin='{}'", coin);
 				sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
 			}
 		}

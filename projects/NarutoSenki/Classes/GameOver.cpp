@@ -71,7 +71,7 @@ void GameOver::listResult()
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/battle_over.ogg");
 
 	auto currPlayer = getGameLayer()->currentPlayer;
-	auto half = Sprite::createWithSpriteFrameName(format("{}_half.png", currPlayer->getName()).c_str());
+	auto half = Sprite::createWithSpriteFrameName(AppFormat::format("{}_half.png", currPlayer->getName()).c_str());
 
 	if (currPlayer->getName() == HeroEnum::Konan ||
 		currPlayer->getName() == HeroEnum::Karin ||
@@ -110,7 +110,7 @@ void GameOver::listResult()
 	timeBG->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - 11 - timeBG->getContentSize().width, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 46));
 	addChild(timeBG, 6);
 
-	auto tempTime = format("{:02d}:{:02d}:{:02d}", _hour, _minute, getGameLayer()->_second);
+	auto tempTime = AppFormat::format("{:02d}:{:02d}:{:02d}", _hour, _minute, getGameLayer()->_second);
 	auto gameClock = CCLabelBMFont::create(tempTime.c_str(), Fonts::Default);
 	gameClock->setAnchorPoint(Vec2(0.5f, 0));
 	gameClock->setPosition(Vec2(timeBG->getPositionX() + timeBG->getContentSize().width / 2, timeBG->getPositionY() + 3));
@@ -180,7 +180,7 @@ void GameOver::listResult()
 			hero->changeGroup();
 		}
 
-		auto avator_small = Sprite::createWithSpriteFrameName(format("{}_small.png", hero->getName()).c_str());
+		auto avator_small = Sprite::createWithSpriteFrameName(AppFormat::format("{}_small.png", hero->getName()).c_str());
 		avator_small->setAnchorPoint(Vec2(0, 0));
 
 		uint32_t realKillNum = hero->getKillNum();
@@ -225,7 +225,7 @@ void GameOver::listResult()
 			int j = 0;
 			for (auto gear : hero->getGearArray())
 			{
-				auto gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)gear).c_str());
+				auto gearIcon = Sprite::createWithSpriteFrameName(AppFormat::format("gear_{:02d}.png", (int)gear).c_str());
 				gearIcon->setPosition(Vec2(flogNum->getPositionX() + 22 + j * 19, flogNum->getPositionY() - 1));
 				gearIcon->setScale(0.5f);
 				addChild(gearIcon, 7);

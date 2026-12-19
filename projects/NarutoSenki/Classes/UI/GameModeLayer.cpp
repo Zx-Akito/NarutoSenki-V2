@@ -45,7 +45,7 @@ bool GameModeLayer::init()
 	const float posY = (winSize.height / 2) + 30;
 	for (int i = 0; i < 3; i++)
 	{
-		auto mode_btn = ModeMenuButton::create(format("GameMode/{}.png", i + 1));
+		auto mode_btn = ModeMenuButton::create(AppFormat::format("GameMode/{}.png", i + 1));
 		mode_btn->mode = (GameMode)i;
 		mode_btn->setDelegate(this);
 		mode_btn->setPositionX(offset);
@@ -55,7 +55,7 @@ bool GameModeLayer::init()
 	}
 	for (int i = 3; i < 6; i++)
 	{
-		auto mode_btn = ModeMenuButton::create(format("GameMode/{}.png", i + 1));
+		auto mode_btn = ModeMenuButton::create(AppFormat::format("GameMode/{}.png", i + 1));
 		mode_btn->mode = (GameMode)i;
 		mode_btn->setDelegate(this);
 		mode_btn->setPositionX(offset + 10 + (i - 2) * (80 + 5));
@@ -70,7 +70,7 @@ bool GameModeLayer::init()
 	}
 	for (size_t i = 6; i < GameMode::__Internal_Max_Length; i++)
 	{
-		auto mode_btn = ModeMenuButton::create(format("GameMode/{}.png", i + 1));
+		auto mode_btn = ModeMenuButton::create(AppFormat::format("GameMode/{}.png", i + 1));
 		mode_btn->mode = (GameMode)i;
 		mode_btn->setDelegate(this);
 		mode_btn->setPositionX(offset + 20 + (80 + 5) * 4);

@@ -122,11 +122,14 @@ Get the latest developments👇
 
 ## How to build?
 
-### Adnroid
+### Android
 
-Open `project/NarutoSenki/proj.android` with Android Studio
+Use JDK 17 and install Android SDK Platform 35, Android SDK Build-Tools 35.0.0,
+and Android NDK 27.2.12479018 (Side by side) in Android Studio's SDK Manager.
+The project wrapper pins Gradle 8.7 and Android Gradle Plugin 8.6.1.
 
-Press `Ctrl + F9` to make project
+Open `projects/NarutoSenki/proj.android-studio` with Android Studio, sync Gradle,
+then build the `narutosenki` debug variant.
 
 ### Linux
 

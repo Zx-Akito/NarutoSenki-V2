@@ -123,11 +123,14 @@
 
 ## 如何编译？
 
-### Adnroid
+### Android
 
-Android Studio打开`project/NarutoSenki/proj.android-studio`
+使用 JDK 17，并在 Android Studio 的 SDK Manager 中安装 Android SDK Platform 35、
+Android SDK Build-Tools 35.0.0 和 Android NDK 27.2.12479018 (Side by side)。
+项目固定使用 Gradle 8.7 和 Android Gradle Plugin 8.6.1。
 
-按`Ctrl + F9`编译项目
+在 Android Studio 中打开`projects/NarutoSenki/proj.android-studio`，同步 Gradle，
+然后编译 `narutosenki` 的 debug 变体。
 
 ### Linux
 

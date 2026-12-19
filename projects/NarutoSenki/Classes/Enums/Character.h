@@ -30,8 +30,8 @@
 #define kGroupAkatsuki "Akatsuki"
 
 // Tile maps (Made with Tiled)
-#define GetMapPath(mapId) AppFormat::format("Maps/{}.tmx", mapId).c_str()
-#define GetMapBgPath(mapId) AppFormat::format("Maps/map_bg{}.png", mapId).c_str()
+#define GetMapPath(mapId) format("Maps/{}.tmx", mapId).c_str()
+#define GetMapBgPath(mapId) format("Maps/map_bg{}.png", mapId).c_str()
 
 enum class Role : uint8_t
 {

@@ -9,6 +9,8 @@
 #define FMT_HEADER_ONLY
 #define FMT_CONSTEVAL
 #include "fmt/core.h"
+
+using namespace fmt;
 #endif
 
 using namespace cocos2d;

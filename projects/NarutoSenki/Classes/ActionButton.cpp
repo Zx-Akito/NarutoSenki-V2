@@ -245,7 +245,7 @@ void ActionButton::beganAnimation(bool isLock)
 
 void ActionButton::setGearType(GearType type)
 {
-	auto gearIcon = Sprite::createWithSpriteFrameName(AppFormat::format("gear_{:02d}.png", (int)type).c_str());
+	auto gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)type).c_str());
 	gearIcon->setScale(0.85f);
 	gearIcon->setPosition(Vec2(18, 18));
 	addChild(gearIcon);

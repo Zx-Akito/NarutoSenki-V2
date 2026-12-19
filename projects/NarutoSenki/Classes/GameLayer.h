@@ -99,7 +99,7 @@ public:
 
 	bool init();
 	void initTileMap();
-	bool initHeros();
+	void initHeros();
 	void initFlogs();
 	void initTower();
 	void initGard();

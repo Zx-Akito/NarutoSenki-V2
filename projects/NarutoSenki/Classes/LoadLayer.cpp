@@ -404,39 +404,16 @@ void LoadLayer::preloadAudio()
 void LoadLayer::onLoadFinish(float dt)
 {
 	Scene *gameScene = Scene::create();
-	if (!gameScene)
-	{
-		CCLOGERROR("Failed to create game scene");
-		CCMessageBox("Unable to start the battle. Please try again.", "Game startup failed");
-		return;
-	}
 
 	_hudLayer = HudLayer::create();
 
 	_gameLayer = GameLayer::create();
-	if (!_hudLayer || !_gameLayer)
-	{
-		CCLOGERROR("Failed to create battle layers");
-		CCMessageBox("Unable to start the battle. Please try again.", "Game startup failed");
-		return;
-	}
 	_gameLayer->setHudLayer(_hudLayer);
 	_gameLayer->setTotalKills(0);
 	_gameLayer->setTotalTime(0);
-	if (!_gameLayer->initHeros())
-	{
-		CCLOGERROR("Battle initialization failed");
-		CCMessageBox("Unable to start the battle. Please try again.", "Game startup failed");
-		return;
-	}
+	_gameLayer->initHeros();
 
 	_bgLayer = BGLayer::create();
-	if (!_bgLayer)
-	{
-		CCLOGERROR("Failed to create battle background layer");
-		CCMessageBox("Unable to start the battle. Please try again.", "Game startup failed");
-		return;
-	}
 	_bgLayer->initBg(_gameLayer->mapId);
 
 	_hudLayer->initHeroInterface();

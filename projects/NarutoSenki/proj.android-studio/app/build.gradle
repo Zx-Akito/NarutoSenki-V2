@@ -3,15 +3,14 @@ import org.apache.tools.ant.taskdefs.condition.Os
 apply plugin: 'com.android.application'
 
 android {
-    namespace "re.naruto.game"
-    compileSdkVersion 35
-    buildToolsVersion "35.0.0"
-    ndkVersion "27.2.12479018"
+    compileSdkVersion 31
+    buildToolsVersion "31.0.0"
 
     defaultConfig {
         applicationId "net.zakume.game"
         minSdkVersion 21
-        targetSdkVersion 35
+        //noinspection ExpiredTargetSdkVersion
+        targetSdkVersion 31
         versionCode 2
         versionName "2.1"
 
@@ -54,11 +53,6 @@ android {
         jniLibs.srcDir "libs"
         manifest.srcFile "AndroidManifest.xml"
         assets.srcDir "assets"
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
     }
 
     externalNativeBuild {

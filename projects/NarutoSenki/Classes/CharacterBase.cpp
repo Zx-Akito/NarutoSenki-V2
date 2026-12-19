@@ -1477,7 +1477,7 @@ void CharacterBase::setCoinDisplay(int num)
 	coinSprite->setPosition(Vec2(14, 0));
 	coinDisplay->addChild(coinSprite);
 
-	auto rewardLabel = CCLabelBMFont::create(AppFormat::format("+{}", num).c_str(), Fonts::Yellow);
+	auto rewardLabel = CCLabelBMFont::create(format("+{}", num).c_str(), Fonts::Yellow);
 	rewardLabel->setPosition(Vec2(0, 0));
 	rewardLabel->setScale(0.3f);
 	coinDisplay->addChild(rewardLabel);

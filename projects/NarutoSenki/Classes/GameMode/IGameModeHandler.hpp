@@ -228,28 +228,16 @@ protected:
 		else
 		{
 			auto selcetList = selectLayer->_selectList;
-			vector<string> availableCharacters;
-			if (selcetList)
-			{
-				for (unsigned int i = 0; i < selcetList->count(); ++i)
-				{
-					auto character = (CCString *)selcetList->objectAtIndex(i);
-					if (character && character->m_sString != "None")
-						availableCharacters.push_back(character->m_sString);
-				}
-			}
-
-			if (availableCharacters.empty())
-			{
-				CCLOGERROR("No selectable characters found; using the first built-in character.");
-				tmpChar = HeroPool::at(0);
-			}
-			else
+			int count = selcetList->count();
+			setRand();
+			int index = random(count);
+			tmpChar = ((CCString *)selcetList->objectAtIndex(index))->m_sString;
+			do
 			{
 				setRand();
-				int index = random(availableCharacters.size());
-				tmpChar = availableCharacters.at(index);
-			}
+				index = random(count);
+				tmpChar = ((CCString *)selcetList->objectAtIndex(index))->m_sString;
+			} while (tmpChar == "None");
 
 			selectLayer->_playerSelect = tmpChar.c_str();
 			gd.isRandomChar = true;

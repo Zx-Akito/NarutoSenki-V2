@@ -3003,67 +3003,67 @@ void CharacterBase::setMon(const string &monName)
 	monster->setFlipX(_isFlipped);
 	monster->_isFlipped = _isFlipped;
 
-	if (monName == "FakeDeidara" ||
-		monName == "FakeKisame" ||
-		monName == "DeidaraBom" ||
-		monName == "ChuiDi" ||
-		monName == "SakuraBom" ||
-		monName == "Shoryu" ||
-		monName == "Stream" ||
-		monName == "FakeMinato")
+	if (sourceMonName == "FakeDeidara" ||
+		sourceMonName == "FakeKisame" ||
+		sourceMonName == "DeidaraBom" ||
+		sourceMonName == "ChuiDi" ||
+		sourceMonName == "SakuraBom" ||
+		sourceMonName == "Shoryu" ||
+		sourceMonName == "Stream" ||
+		sourceMonName == "FakeMinato")
 	{
 		monster->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "LeeBom")
+	else if (sourceMonName == "LeeBom")
 	{
 		// monster->setAnchorPoint(Vec2(0.5,0.5f));
 		monster->setPosition(Vec2(getPositionX(), getPositionY()));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "FakeItachi")
+	else if (sourceMonName == "FakeItachi")
 	{
 		monster->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY() - 4));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "Tenmu")
+	else if (sourceMonName == "Tenmu")
 	{
 		monster->setPosition(Vec2(getPositionX(), _originY));
 		monster->setAnchorPoint(Vec2(0.5, -0.1f));
 		monster->attack(NAttack);
 	}
-	else if (monName == "Kaiten")
+	else if (sourceMonName == "Kaiten")
 	{
 		monster->setPosition(Vec2(getPositionX(), getPositionY()));
 		monster->setAnchorPoint(Vec2(0.5, 0.25f));
 		monster->attack(NAttack);
 	}
-	else if (monName == "Crash" ||
-			 monName == "Crash2")
+	else if (sourceMonName == "Crash" ||
+			 sourceMonName == "Crash2")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped ? -32 : 32), _originY ? _originY : getPositionY()));
 		monster->setAnchorPoint(Vec2(0.5, 0.25f));
 		monster->attack(NAttack);
 	}
-	else if (monName == "SansyoRed")
+	else if (sourceMonName == "SansyoRed")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 240 : getPositionX() + 240, getPositionY() - 32));
 		monster->attack(NAttack);
 	}
-	else if (monName == "SansyoGreen")
+	else if (sourceMonName == "SansyoGreen")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 144 : getPositionX() + 144, getPositionY() - 32 + 1));
 		monster->attack(NAttack);
 	}
-	else if (monName == "SansyoBlue")
+	else if (sourceMonName == "SansyoBlue")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 48 : getPositionX() + 48, getPositionY() - 32 + 2));
 		monster->attack(NAttack);
 	}
-	else if (monName == SummonEnum::SmallSlug)
+	else if (sourceMonName == SummonEnum::SmallSlug)
 	{
 		if (_monsterArray.size() < 3)
 		{
@@ -3077,49 +3077,49 @@ void CharacterBase::setMon(const string &monName)
 			return;
 		}
 	}
-	else if (monName == "Kuroari")
+	else if (sourceMonName == "Kuroari")
 	{
 		monster->setSkillEffect("smk");
 		_monsterArray.push_back(monster);
 		monster->doAI();
 	}
-	else if (monName == "PaperRain" ||
-			 monName == "Steam")
+	else if (sourceMonName == "PaperRain" ||
+			 sourceMonName == "Steam")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 16 : getPositionX() + 16, _originY));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "FireRain")
+	else if (sourceMonName == "FireRain")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 75 : getPositionX() + 75, _originY - 1));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "Tuji" ||
-			 monName == "Tuji2" ||
-			 monName == "Suiji")
+	else if (sourceMonName == "Tuji" ||
+			 sourceMonName == "Tuji2" ||
+			 sourceMonName == "Suiji")
 	{
 		monster->setPositionY(getPositionY() - 24);
 		monster->setPositionX(getPositionX() + (_isFlipped ? -64 : 64));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "ThunderWave")
+	else if (sourceMonName == "ThunderWave")
 	{
 		monster->setPosition(Vec2(getPositionX(), getPositionY() - 1));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "Jibaku" ||
-			 monName == "JibakuEX" ||
-			 monName == "Shenwei")
+	else if (sourceMonName == "Jibaku" ||
+			 sourceMonName == "JibakuEX" ||
+			 sourceMonName == "Shenwei")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped ? -96 : 96), getPositionY()));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "Bikyu")
+	else if (sourceMonName == "Bikyu")
 	{
 		monster->setFlipX(_isFlipped);
 		monster->hasArmorBroken = true;
@@ -3127,60 +3127,60 @@ void CharacterBase::setMon(const string &monName)
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "Qilin")
+	else if (sourceMonName == "Qilin")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped ? -4 : 4), getPositionY() - 6));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "Laser")
+	else if (sourceMonName == "Laser")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped ? -100 : 100), getPositionY()));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "MagicDragon")
+	else if (sourceMonName == "MagicDragon")
 	{
 		monster->hasArmorBroken = true;
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 		monster->setDirectMove(156, 2.0f, false);
 	}
-	else if (monName == "Chameleon" ||
-			 monName == "Naraka" ||
-			 monName == "Roar" ||
-			 monName == "Smoke" ||
-			 monName == "BannShou" ||
-			 monName == "Bull" ||
-			 monName == "Raintiger")
+	else if (sourceMonName == "Chameleon" ||
+			 sourceMonName == "Naraka" ||
+			 sourceMonName == "Roar" ||
+			 sourceMonName == "Smoke" ||
+			 sourceMonName == "BannShou" ||
+			 sourceMonName == "Bull" ||
+			 sourceMonName == "Raintiger")
 	{
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "SuiRyuDan" ||
-			 monName == "DotonPillar" ||
-			 monName == "Yataikuzu" ||
-			 monName == "Yominuma" ||
-			 monName == "Dogs" ||
-			 monName == "SandHand" ||
-			 monName == "KageFeng" ||
-			 monName == "Sanbao" ||
-			 monName == "SandBall" ||
-			 monName == "Sabaku" ||
-			 monName == "SandWave" ||
-			 monName == "Tsukuyomi" ||
-			 monName == "Shark")
+	else if (sourceMonName == "SuiRyuDan" ||
+			 sourceMonName == "DotonPillar" ||
+			 sourceMonName == "Yataikuzu" ||
+			 sourceMonName == "Yominuma" ||
+			 sourceMonName == "Dogs" ||
+			 sourceMonName == "SandHand" ||
+			 sourceMonName == "KageFeng" ||
+			 sourceMonName == "Sanbao" ||
+			 sourceMonName == "SandBall" ||
+			 sourceMonName == "Sabaku" ||
+			 sourceMonName == "SandWave" ||
+			 sourceMonName == "Tsukuyomi" ||
+			 sourceMonName == "Shark")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped == true ? -48 : 48), getPositionY() - 4));
 		monster->attack(NAttack);
 	}
-	else if (monName == "Suijin" ||
-			 monName == "BugPillar")
+	else if (sourceMonName == "Suijin" ||
+			 sourceMonName == "BugPillar")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped == true ? -64 : 64), getPositionY() + 1));
 		monster->attack(NAttack);
 	}
-	else if (monName == "Mine")
+	else if (sourceMonName == "Mine")
 	{
 		monster->setSkillEffect("smk");
 		_monsterArray.push_back(monster);
@@ -3190,7 +3190,7 @@ void CharacterBase::setMon(const string &monName)
 			monster->setVisible(false);
 		}
 	}
-	else if (monName == "Kage")
+	else if (sourceMonName == "Kage")
 	{
 		_isCatchOne = true;
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped ? -getContentSize().width / 2 + 4 : getContentSize().width / 2 - 4), getPositionY()));
@@ -3208,7 +3208,7 @@ void CharacterBase::setMon(const string &monName)
 		monster->attack(NAttack);
 		monster->doAI();
 	}
-	else if (monName == "KageHand")
+	else if (sourceMonName == "KageHand")
 	{
 		Vec2 dir = Vec2(_isFlipped ? getPositionX() - getContentSize().width : getPositionX() + getContentSize().width, getPositionY());
 		monster->setPosition(dir);
@@ -3218,7 +3218,7 @@ void CharacterBase::setMon(const string &monName)
 			_master->_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "KageHands")
+	else if (sourceMonName == "KageHands")
 	{
 		if (_master)
 			_master->_monsterArray.push_back(monster);
@@ -3226,23 +3226,23 @@ void CharacterBase::setMon(const string &monName)
 		monster->setAnchorPoint(Vec2(0.5f, 0.15f));
 		monster->attack(NAttack);
 	}
-	else if (monName == "QuanRen")
+	else if (sourceMonName == "QuanRen")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 64 : getPositionX() + 64, _originY));
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
 	}
-	else if (monName == "ItachiSusano" ||
-			 monName == "SasukeSusano")
+	else if (sourceMonName == "ItachiSusano" ||
+			 sourceMonName == "SasukeSusano")
 	{
 		_monsterArray.push_back(monster);
 	}
-	else if (monName == SkillEnum::HiraishinMark)
+	else if (sourceMonName == SkillEnum::HiraishinMark)
 	{
 		_monsterArray.push_back(monster);
 		_isCanSkill1 = true;
 	}
-	else if (monName == "CircleMark")
+	else if (sourceMonName == "CircleMark")
 	{
 		monster->setPosition(Vec2(getPositionX(), getPositionY()));
 		monster->setAnchorPoint(Vec2(0.5f, 0.5f));
@@ -3254,13 +3254,13 @@ void CharacterBase::setMon(const string &monName)
 			getGameLayer()->getHudLayer()->skill1Button->setLock();
 		}
 	}
-	else if (monName == "InkDragon")
+	else if (sourceMonName == "InkDragon")
 	{
 		monster->setPosition(Vec2(_isFlipped ? getPositionX() - 128 : getPositionX() + 128, getPositionY()));
 		monster->attack(NAttack);
 		monster->setDirectMove(156, 2.0f, false);
 	}
-	else if (monName == "BugTomado")
+	else if (sourceMonName == "BugTomado")
 	{
 		monster->attack(NAttack);
 		monster->setDirectMove(128, 2.0f, false);
@@ -3300,41 +3300,41 @@ void CharacterBase::setMon(const string &monName)
 			monster->walk(moveDirection);
 		}
 	}
-	else if (monName == "Kubi")
+	else if (sourceMonName == "Kubi")
 	{
 		monster->attack(NAttack);
 		monster->setDirectMove(128, 0.8f, true);
 	}
-	else if (monName == "Shark2")
+	else if (sourceMonName == "Shark2")
 	{
 		monster->attack(NAttack);
 		monster->setEaseIn(224, 3.0f);
 	}
-	else if (monName == "WaterBullet" ||
-			 monName == "BoneBullet" ||
-			 monName == "WaterBom")
+	else if (sourceMonName == "WaterBullet" ||
+			 sourceMonName == "BoneBullet" ||
+			 sourceMonName == "WaterBom")
 	{
 		monster->attack(NAttack);
 		monster->setEaseIn(224, 1.0f);
 	}
-	else if (monName == "Hasan")
+	else if (sourceMonName == "Hasan")
 	{
 		monster->attack(NAttack);
 		monster->setAnchorPoint(Vec2(0.5f, 0.28f));
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped == true ? -24 : 24), getPositionY()));
 		monster->setEaseIn(224, 1.0f);
 	}
-	else if (monName == "Wave")
+	else if (sourceMonName == "Wave")
 	{
 		monster->attack(NAttack);
 		monster->setAnchorPoint(Vec2(0.5f, 0.1f));
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped == true ? -24 : 24), getPositionY()));
 		monster->setEaseIn(224, 1.0f);
 	}
-	else if (monName == "InkBird" ||
-			 monName == "FakeTobirama" ||
-			 monName == "TamaBomb" ||
-			 monName == "Shenwei2")
+	else if (sourceMonName == "InkBird" ||
+			 sourceMonName == "FakeTobirama" ||
+			 sourceMonName == "TamaBomb" ||
+			 sourceMonName == "Shenwei2")
 	{
 		_monsterArray.push_back(monster);
 		monster->attack(NAttack);
@@ -3345,22 +3345,22 @@ void CharacterBase::setMon(const string &monName)
 		monster->doAI();
 	}
 
-	if (monName == "ItachiSusano")
+	if (sourceMonName == "ItachiSusano")
 	{
 		monster->setFlipX(_isFlipped);
 		monster->setAnchorPoint(Vec2(0.5f, 0));
 		monster->setPosition(Vec2(146 / 2 - 10, -40));
 		addChild(monster, -1000);
 	}
-	else if (monName == "SasukeSusano")
+	else if (sourceMonName == "SasukeSusano")
 	{
 		monster->setFlipX(_isFlipped);
 		monster->setAnchorPoint(Vec2(0.5f, 0));
 		monster->setPosition(Vec2(141 / 2, -6));
 		addChild(monster, -1000);
 	}
-	else if (monName == "CircleMark" ||
-			 monName == "Yominuma")
+	else if (sourceMonName == "CircleMark" ||
+			 sourceMonName == "Yominuma")
 	{
 		getGameLayer()->addChild(monster, -5000);
 	}

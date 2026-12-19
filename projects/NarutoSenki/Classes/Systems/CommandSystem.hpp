@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/Hero.hpp"
 #include "Enums/Enums.hpp"
+#include "Utils/ModCustomXml.hpp"
 
 #include <unordered_map>
 
@@ -112,6 +113,7 @@ private:
 		   });
 		on(Command::findTarget, [](CharacterBase *thiz)
 		   {
+			   const string sourceMonName = ModCustomXml::resolveMon(thiz->getName());
 			   if (thiz->notFindHero(0))
 			   {
 				   if (thiz->notFindFlog(0) ||
@@ -121,21 +123,21 @@ private:
 
 			   if (thiz->_mainTarget)
 			   {
-				   if (thiz->getName() == SkillEnum::Dogs ||
-					   thiz->getName() == SkillEnum::Yominuma ||
-					   thiz->getName() == SkillEnum::SandBall ||
-					   thiz->getName() == SkillEnum::Sabaku ||
-					   thiz->getName() == SkillEnum::Yataikuzu ||
+				   if (sourceMonName == SkillEnum::Dogs ||
+					   sourceMonName == SkillEnum::Yominuma ||
+					   sourceMonName == SkillEnum::SandBall ||
+					   sourceMonName == SkillEnum::Sabaku ||
+					   sourceMonName == SkillEnum::Yataikuzu ||
 					   thiz->getName() == HeroEnum::Lee ||
 					   thiz->getName() == HeroEnum::RockLee)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY : thiz->_mainTarget->getPositionY());
 				   }
-				   else if (thiz->getName() == SkillEnum::Tsukuyomi)
+				   else if (sourceMonName == SkillEnum::Tsukuyomi)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY : thiz->_mainTarget->getPositionY() + 2);
 				   }
-				   else if (thiz->getName() == SkillEnum::KageFeng)
+				   else if (sourceMonName == SkillEnum::KageFeng)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY - 6 : thiz->_mainTarget->getPositionY() - 6);
 				   }
@@ -232,7 +234,7 @@ private:
 			   thiz->setPosition(Vec2(tsPosX, tsPosY));
 			   CCNotificationCenter::sharedNotificationCenter()->postNotification("updateMap", thiz);
 
-			   if (thiz->getName() != SkillEnum::Yominuma)
+			   if (ModCustomXml::resolveMon(thiz->getName()) != SkillEnum::Yominuma)
 			   {
 				   getGameLayer()->reorderChild(thiz, -tsPosY);
 			   }

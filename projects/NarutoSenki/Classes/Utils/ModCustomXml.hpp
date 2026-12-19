@@ -14,7 +14,7 @@
  *
  * Sections:
  *   #Characters   CustomName = SourceName | { SourceName, Skill1 = X, ... }
- *   #Mon          CustomMon = SourceMon
+ *   #Mon          CustomMon = SourceMon[, SpriteAtlasPath...]
  *   #Kugutsu      CustomPuppet = SourcePuppet
  *   #Kuchiyose    CustomSummon = SourceSummon
  *   #Assets       custom_frame.png = source_frame.png
@@ -79,6 +79,13 @@ public:
 		self.ensureLoaded();
 		auto it = self._mon.find(name);
 		return it == self._mon.end() ? name : it->second;
+	}
+
+	static const std::set<string> &monSpritePlists()
+	{
+		auto &self = get();
+		self.ensureLoaded();
+		return self._monSpritePlists;
 	}
 
 	// ---- Skill effects ----
@@ -177,6 +184,7 @@ public:
 private:
 	std::map<string, CharEntry> _chars;
 	std::map<string, string> _mon;
+	std::set<string> _monSpritePlists;
 	std::map<string, string> _kugutsu;
 	std::map<string, string> _kuchiyose;
 	std::map<string, string> _assets;
@@ -295,6 +303,7 @@ private:
 		_loaded = true;
 		_chars.clear();
 		_mon.clear();
+		_monSpritePlists.clear();
 		_kugutsu.clear();
 		_kuchiyose.clear();
 		_assets.clear();
@@ -360,9 +369,19 @@ private:
 			parseCharacter(lhs, rhs);
 			break;
 		case Section::Mon:
-			if (lhs != rhs)
-				_mon[lhs] = rhs;
+		{
+			const auto fields = split(rhs, ',');
+			if (fields.empty() || fields[0].empty())
+				break;
+			if (lhs != fields[0])
+				_mon[lhs] = fields[0];
+			for (size_t i = 1; i < fields.size(); i++)
+			{
+				if (!fields[i].empty())
+					_monSpritePlists.insert(fields[i]);
+			}
 			break;
+		}
 		case Section::Kugutsu:
 			if (lhs != rhs)
 				_kugutsu[lhs] = rhs;

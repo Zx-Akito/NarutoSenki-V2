@@ -27,19 +27,20 @@ NarutoRikudou = Kakashi
 -- Custom Mon
 -- XML kustom Unit/Mon/<NamaCustom>.xml akan dipakai dulu; jika tidak ada, XML sumber digunakan.
 -- Monster bawaan memakai nama sumbernya langsung; tambahkan alias di sini hanya untuk nama custom.
+-- Tambahkan path plist sprite sumber setelah koma agar frame monster juga dimuat saat match.
 
-NarutoRikudouDogs = Dogs
-NarutoRikudouFudonSRK = FutonSRK
-NarutoRikudouFudonSRK2 = FutonSRK2
-NarutoRikudouKuramaHead = FakeDeidara
-NarutoRikudouShukakuHead = FakeDeidara
-NarutoRikudouSansyoGreen = SansyoGreen
-NarutoRikudouSansyoBlue = SansyoBlue
-NarutoRikudouSansyoRed = SansyoRed
-NarutoRikudouThunderWave = ThunderWave
-NarutoRikudouSteam = Steam
-NarutoRikudouTuji = Tuji
-NarutoRikudouTuji2 = Tuji2
+NarutoRikudouDogs = Dogs, Unit/Ninja/Kakashi/Kakashi_Skill.plist
+NarutoRikudouFudonSRK = FutonSRK, Unit/Ninja/Naruto/Naruto_Skill.plist
+NarutoRikudouFudonSRK2 = FutonSRK2, Unit/Ninja/Naruto/Naruto_Skill.plist
+NarutoRikudouKuramaHead = FakeDeidara, Unit/Ninja/Deidara/Deidara.plist
+NarutoRikudouShukakuHead = FakeDeidara, Unit/Ninja/Deidara/Deidara.plist
+NarutoRikudouSansyoGreen = SansyoGreen, Unit/Ninja/Orochimaru/Orochimaru_Skill.plist
+NarutoRikudouSansyoBlue = SansyoBlue, Unit/Ninja/Orochimaru/Orochimaru_Skill.plist
+NarutoRikudouSansyoRed = SansyoRed, Unit/Ninja/Orochimaru/Orochimaru_Skill.plist
+NarutoRikudouThunderWave = ThunderWave, Unit/Ninja/Kakashi/Kakashi_Skill.plist
+NarutoRikudouSteam = Steam, Unit/Ninja/Kisame/Kisame_Skill.plist
+NarutoRikudouTuji = Tuji, Unit/Ninja/Tsunade/Tsunade_Skill.plist
+NarutoRikudouTuji2 = Tuji2, Unit/Ninja/Hiruzen/Hiruzen_Skill.plist
 
 #Kugutsu
 -- Custom Kugutsu/Puppet

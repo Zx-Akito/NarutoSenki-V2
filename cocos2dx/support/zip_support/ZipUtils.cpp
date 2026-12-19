@@ -29,6 +29,7 @@
 #include "ccMacros.h"
 #include "platform/CCFileUtils.h"
 #include "unzip.h"
+#include <algorithm>
 #include <map>
 
 NS_CC_BEGIN
@@ -541,6 +542,35 @@ bool ZipFile::fileExists(const std::string &fileName) const
     } while(false);
     
     return ret;
+}
+
+std::vector<std::string> ZipFile::getFileList(const std::string &dirName) const
+{
+    std::vector<std::string> files;
+    if (!_data)
+        return files;
+
+    std::string prefix = dirName;
+    if (!prefix.empty() && prefix[prefix.length() - 1] != '/')
+        prefix += "/";
+
+    for (ZipFilePrivate::FileListContainer::const_iterator it = _data->fileList.begin();
+         it != _data->fileList.end(); ++it)
+    {
+        std::string name = it->first;
+        if (name.compare(0, 7, "assets/") == 0)
+            name.erase(0, 7);
+        if (name.compare(0, prefix.length(), prefix) != 0)
+            continue;
+
+        std::string rest = name.substr(prefix.length());
+        if (rest.empty() || rest.find('/') != std::string::npos)
+            continue;
+        files.push_back(prefix + rest);
+    }
+
+    std::sort(files.begin(), files.end());
+    return files;
 }
 
 unsigned char *ZipFile::getFileData(const std::string &fileName, unsigned long *pSize)

@@ -109,6 +109,9 @@ public:
      */
     virtual unsigned char* getFileDataFromZip(const char* pszZipFilePath, const char* pszFileName, unsigned long * pSize);
 
+    /** Lists direct files in a resource directory. Directories are omitted. */
+    virtual std::vector<std::string> listFiles(const std::string& dirPath);
+
     
     /** Returns the fullpath for a given filename.
      

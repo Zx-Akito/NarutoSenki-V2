@@ -96,11 +96,11 @@ void Monster::initAction()
 	setDeadAction(createAnimation(deadArray, 10, false, false));
 
 	const string sourceName = ModCustomXml::resolveMon(getName());
-	if (getName() == SkillEnum::Kage ||
-		getName() == SkillEnum::KageHand ||
+	if (sourceName == SkillEnum::Kage ||
+		sourceName == SkillEnum::KageHand ||
 		sourceName == SkillEnum::FutonSRK ||
 		sourceName == SkillEnum::FutonSRK2 ||
-		getName() == SkillEnum::Kubi)
+		sourceName == SkillEnum::Kubi)
 	{
 		setNAttackAction(createAnimation(nattackArray, 10, false, false));
 	}
@@ -169,9 +169,8 @@ void Monster::changeHPbar()
 
 void Monster::setAI(float dt)
 {
-	auto charName = getName();
-	const string sourceName = ModCustomXml::resolveMon(charName);
-	if (charName == SkillEnum::Kage)
+	const string sourceName = ModCustomXml::resolveMon(getName());
+	if (sourceName == SkillEnum::Kage)
 	{
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
@@ -198,13 +197,13 @@ void Monster::setAI(float dt)
 		}
 		return;
 	}
-	else if (charName == SkillEnum::Mouse)
+	else if (sourceName == SkillEnum::Mouse)
 	{
 		if (notFindHero(0))
 			_mainTarget = nullptr;
 	}
-	else if (charName == SkillEnum::Spider ||
-			 charName == SkillEnum::ClayBird)
+	else if (sourceName == SkillEnum::Spider ||
+			 sourceName == SkillEnum::ClayBird)
 	{
 		if (notFindHero(0))
 		{
@@ -249,7 +248,7 @@ void Monster::setAI(float dt)
 				dealloc();
 			}
 		}
-		else if (charName == "Traps")
+		else if (sourceName == "Traps")
 		{
 			if (abs(sp.x) > 32 || abs(sp.y) > 32)
 			{
@@ -261,11 +260,11 @@ void Monster::setAI(float dt)
 		}
 		else if (abs(sp.x) > 32 || abs(sp.y) > 16)
 		{
-			if (charName != "Dogs" &&
-				charName != "Mine" &&
-				charName != "Traps" &&
-				charName != "Yominuma" &&
-				charName != "Tsukuyomi")
+			if (sourceName != "Dogs" &&
+				sourceName != "Mine" &&
+				sourceName != "Traps" &&
+				sourceName != "Yominuma" &&
+				sourceName != "Tsukuyomi")
 			{
 				moveDirection = sp.getNormalized();
 
@@ -274,7 +273,7 @@ void Monster::setAI(float dt)
 		}
 		else
 		{
-			if (charName == "Mine")
+			if (sourceName == "Mine")
 			{
 				if (_mainTarget->isPlayerOrCom())
 				{
@@ -287,7 +286,7 @@ void Monster::setAI(float dt)
 				changeSide(sp);
 				attack(NAttack);
 
-				if (charName != SummonEnum::SmallSlug)
+				if (sourceName != SummonEnum::SmallSlug)
 				{
 					unschedule(schedule_selector(CharacterBase::setAI));
 				}
@@ -296,9 +295,9 @@ void Monster::setAI(float dt)
 	}
 	else
 	{
-		if (charName == "Rocket" ||
-			charName == "Spider" ||
-			charName == "ClayBird")
+		if (sourceName == "Rocket" ||
+			sourceName == "Spider" ||
+			sourceName == "ClayBird")
 		{
 			stepOn();
 		}
@@ -323,7 +322,7 @@ void Monster::dealloc()
 		runAction(seq);
 		return;
 	}
-	if (getName() == SkillEnum::HiraishinMark)
+	if (sourceName == SkillEnum::HiraishinMark)
 	{
 		_master->_isCanSkill1 = false;
 		_master->setActionResume();
@@ -342,7 +341,7 @@ void Monster::dealloc()
 		return;
 	}
 
-	if (getName() == SummonEnum::SmallSlug)
+	if (sourceName == SummonEnum::SmallSlug)
 	{
 		if (_secmaster)
 			_secmaster->removeMon(this);
@@ -353,7 +352,7 @@ void Monster::dealloc()
 			_master->removeMon(this);
 	}
 
-	if (getName() == SkillEnum::KageHand || getName() == SkillEnum::Kage)
+	if (sourceName == SkillEnum::KageHand || sourceName == SkillEnum::Kage)
 	{
 		auto call = CallFunc::create(std::bind(&Monster::setResume, this));
 		auto call2 = CallFunc::create(std::bind(&Monster::removeFromParent, this));

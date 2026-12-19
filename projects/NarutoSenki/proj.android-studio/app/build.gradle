@@ -18,7 +18,7 @@ android {
         externalNativeBuild {
             if (PROP_BUILD_TYPE == 'ndk-build') {
                 ndkBuild {
-                    targets 'cocos2dcpp'
+                    targets 'cocos2dcpp_shared'
                     // arguments 'NDK_TOOLCHAIN_VERSION=clang'
                     arguments '-j' + Math.max(1, Math.min(Runtime.runtime.availableProcessors(), 2))
                     // arguments 'APP_PLATFORM=android-'+PROP_APP_PLATFORM

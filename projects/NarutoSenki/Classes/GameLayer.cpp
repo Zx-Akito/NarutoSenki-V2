@@ -51,7 +51,7 @@ void BattleRuntimeSystem::updateGameTime(GameLayer *layer) const
 		layer->_minute += 1;
 		layer->_second = 0;
 	}
-	auto tempTime = format("{:02d}:{:02d}", layer->_minute, layer->_second);
+	auto tempTime = AppFormat::format("{:02d}:{:02d}", layer->_minute, layer->_second);
 	layer->getHudLayer()->gameClock->setString(tempTime.c_str());
 	layer->setTotalTime(layer->getTotalTime() + 1);
 }
@@ -513,7 +513,7 @@ void GameLayer::addFlog(float dt)
 
 void GameLayer::initTower()
 {
-	addSprites(format("Unit/Tower/Tower{}.plist", mapId));
+	addSprites(AppFormat::format("Unit/Tower/Tower{}.plist", mapId));
 
 	TMXObjectGroup *metaGroup = currentMap->objectGroupNamed("meta");
 	CCArray *metaArray = metaGroup->getObjects();
@@ -896,7 +896,7 @@ void GameLayer::onLeft()
 	}
 
 	LoadLayer::unloadAllCharsIMG(_CharacterArray);
-	removeSprites(format("Unit/Tower/Tower{}.plist", mapId));
+	removeSprites(AppFormat::format("Unit/Tower/Tower{}.plist", mapId));
 
 	if (_isHardCoreGame)
 	{
@@ -937,17 +937,17 @@ void GameLayer::checkBackgroundMusic(float dt)
 				int id = (mapId - 1) > 4 ? 4 : (mapId - 1);
 				if (_playNum == 0)
 				{
-					SimpleAudioEngine::sharedEngine()->playBackgroundMusic(format("Audio/Music/Battle{}.ogg", 2 + id * 3).c_str(), false);
+					SimpleAudioEngine::sharedEngine()->playBackgroundMusic(AppFormat::format("Audio/Music/Battle{}.ogg", 2 + id * 3).c_str(), false);
 					_playNum++;
 				}
 				else if (_playNum == 1)
 				{
-					SimpleAudioEngine::sharedEngine()->playBackgroundMusic(format("Audio/Music/Battle{}.ogg", 3 + id * 3).c_str(), false);
+					SimpleAudioEngine::sharedEngine()->playBackgroundMusic(AppFormat::format("Audio/Music/Battle{}.ogg", 3 + id * 3).c_str(), false);
 					_playNum++;
 				}
 				else if (_playNum == 2)
 				{
-					SimpleAudioEngine::sharedEngine()->playBackgroundMusic(format("Audio/Music/Battle{}.ogg", 1 + id * 3).c_str(), false);
+					SimpleAudioEngine::sharedEngine()->playBackgroundMusic(AppFormat::format("Audio/Music/Battle{}.ogg", 1 + id * 3).c_str(), false);
 					_playNum = 0;
 				}
 			}
@@ -979,7 +979,7 @@ void GameLayer::setOugis(CharacterBase *sender)
 
 		if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 		{
-			SimpleAudioEngine::sharedEngine()->playEffect(format("Audio/Ougis/{}_ougis.ogg", ougisChar->getName()).c_str());
+			SimpleAudioEngine::sharedEngine()->playEffect(AppFormat::format("Audio/Ougis/{}_ougis.ogg", ougisChar->getName()).c_str());
 		}
 
 		_hudLayer->setOugis(ougisChar->getName(), ougisChar->getGroup());
@@ -1034,7 +1034,7 @@ int GameLayer::getMapCount()
 	int index = 1;
 	int mapCount = 0;
 	auto fileUtils = FileUtils::sharedFileUtils();
-	while (fileUtils->isFileExist(format("Maps/{}.tmx", index++).c_str()))
+	while (fileUtils->isFileExist(AppFormat::format("Maps/{}.tmx", index++).c_str()))
 		mapCount++;
 	CCLOG("===== Found %d maps =====", mapCount);
 	return mapCount;

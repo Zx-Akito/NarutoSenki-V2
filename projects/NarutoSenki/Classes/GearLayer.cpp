@@ -49,13 +49,13 @@ void GearButton::setBtnType(GearType type, GearButtonType btnType, bool isBuyed)
 
 	if (_btnType == GearButtonType::Buy)
 	{
-		Sprite *gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)_gearType).c_str());
+		Sprite *gearIcon = Sprite::createWithSpriteFrameName(AppFormat::format("gear_{:02d}.png", (int)_gearType).c_str());
 		gearIcon->setPosition(Vec2(20, 30));
 		addChild(gearIcon);
 	}
 	else
 	{
-		Sprite *gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)_gearType).c_str());
+		Sprite *gearIcon = Sprite::createWithSpriteFrameName(AppFormat::format("gear_{:02d}.png", (int)_gearType).c_str());
 		gearIcon->setScale(0.75f);
 		addChild(gearIcon);
 	}

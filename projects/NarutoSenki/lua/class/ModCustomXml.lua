@@ -26,6 +26,7 @@ NarutoRikudou = Kakashi
 #Mon
 -- Custom Mon
 -- XML kustom Unit/Mon/<NamaCustom>.xml akan dipakai dulu; jika tidak ada, XML sumber digunakan.
+-- Monster bawaan memakai nama sumbernya langsung; tambahkan alias di sini hanya untuk nama custom.
 
 NarutoRikudouDogs = Dogs
 NarutoRikudouFudonSRK = FutonSRK

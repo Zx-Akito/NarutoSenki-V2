@@ -108,6 +108,13 @@ bool CCFileUtilsAndroid::isAbsolutePath(const std::string& strPath)
     return false;
 }
 
+std::vector<std::string> CCFileUtilsAndroid::listFiles(const std::string& dirPath)
+{
+    if (!s_pZipFile)
+        return std::vector<std::string>();
+    return s_pZipFile->getFileList(dirPath);
+}
+
 
 unsigned char* CCFileUtilsAndroid::getFileData(const char* pszFileName, const char* pszMode, unsigned long * pSize)
 {    

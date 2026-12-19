@@ -122,7 +122,7 @@ void LoadLayer::preloadIMG()
 
 	setRand();
 	int num = rand() % 3 + 1;
-	Sprite *tips = Sprite::createWithSpriteFrameName(format("tip{}.png", num).c_str());
+	Sprite *tips = Sprite::createWithSpriteFrameName(AppFormat::format("tip{}.png", num).c_str());
 	tips->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
 	addChild(tips);
 
@@ -142,8 +142,45 @@ static string resolvePlistOwner(const string &name, const string &base)
 {
 	if (name == base)
 		return name;
-	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
-	return FileUtils::sharedFileUtils()->isFileExist(path.c_str()) ? name : base;
+	for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
+	{
+		auto folder = string("Unit/") + dir + "/" + name;
+		for (const auto &file : FileUtils::sharedFileUtils()->listFiles(folder))
+		{
+			if (file.size() >= 6 && file.compare(file.size() - 6, 6, ".plist") == 0)
+				return name;
+		}
+	}
+	return base;
+}
+
+static vector<string> listUnitPlists(const string &name)
+{
+	vector<string> plists;
+	for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
+	{
+		auto folder = string("Unit/") + dir + "/" + name;
+		for (const auto &file : FileUtils::sharedFileUtils()->listFiles(folder))
+		{
+			if (file.size() >= 6 && file.compare(file.size() - 6, 6, ".plist") == 0)
+				plists.push_back(file);
+		}
+	}
+	std::sort(plists.begin(), plists.end());
+	plists.erase(std::unique(plists.begin(), plists.end()), plists.end());
+	return plists;
+}
+
+static void loadUnitPlists(const string &name)
+{
+	for (const auto &plist : listUnitPlists(name))
+		addSprites(plist);
+}
+
+static void unloadUnitPlists(const string &name)
+{
+	for (const auto &plist : listUnitPlists(name))
+		removeSprites(plist);
 }
 
 void LoadLayer::perloadCharIMG(const string &rawName)
@@ -154,22 +191,12 @@ void LoadLayer::perloadCharIMG(const string &rawName)
 	const string name = ModCustomXml::resolveUnit(rawName);
 	const string owner = resolvePlistOwner(rawName, name);
 
-	auto path = format("Unit/Ninja/{}/{}_Skill.plist", owner, owner);
-	if (FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
-		addSprites(path);
-	// else
-	// CCLOG("Not found file %s", path);
-
 	KTools::prepareFileOGG(owner);
-
-	path = format("Unit/Ninja/{}/{}.plist", owner, owner);
-	addSprites(path);
+	loadUnitPlists(owner);
 	if (owner != name)
 	{
-		// Custom plist is loaded, the source plist is still needed for shared frames.
-		auto basePath = format("Unit/Ninja/{}/{}.plist", name, name);
-		if (FileUtils::sharedFileUtils()->isFileExist(basePath.c_str()))
-			addSprites(basePath);
+		// Custom plists are loaded, the source plists are still needed for shared frames.
+		loadUnitPlists(name);
 		KTools::prepareFileOGG(name);
 	}
 	// Add extra sprites
@@ -247,14 +274,13 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	}
 
 	auto name = c->getName();
-	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
-	removeSprites(path);
+	unloadUnitPlists(name);
 	{
 		// Custom character mapped to a source character: also release the source plist.
 		const string base = ModCustomXml::resolveUnit(name);
 		if (base != name)
 		{
-			removeSprites(format("Unit/Ninja/{}/{}.plist", base, base));
+			unloadUnitPlists(base);
 			name = base;
 		}
 	}
@@ -335,7 +361,7 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
-	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
+	auto loadingAvator = Sprite::createWithSpriteFrameName(AppFormat::format("{}_Walk_01", player).c_str());
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));

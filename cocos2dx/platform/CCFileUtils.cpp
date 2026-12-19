@@ -31,8 +31,73 @@ THE SOFTWARE.
 #include "support/zip_support/unzip.h"
 #include <stack>
 #include <algorithm>
+#include <cctype>
+
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#include <windows.h>
+#else
+#include <dirent.h>
+#endif
 
 using namespace std;
+
+NS_CC_BEGIN
+
+std::vector<std::string> CCFileUtils::listFiles(const std::string& dirPath)
+{
+    std::vector<std::string> files;
+    if (dirPath.empty())
+        return files;
+
+    std::string fullDir = fullPathForFilename(dirPath.c_str());
+
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+    std::string pattern = fullDir;
+    if (!pattern.empty() && pattern[pattern.length() - 1] != '\\' && pattern[pattern.length() - 1] != '/')
+        pattern += "\\";
+    pattern += "*";
+
+    WIN32_FIND_DATAA findData;
+    HANDLE handle = FindFirstFileA(pattern.c_str(), &findData);
+    if (handle != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                continue;
+            files.push_back(dirPath + "/" + findData.cFileName);
+        } while (FindNextFileA(handle, &findData));
+        FindClose(handle);
+    }
+#else
+    DIR *dir = opendir(fullDir.c_str());
+    if (!dir)
+        return files;
+
+    while (dirent *entry = readdir(dir))
+    {
+        if (entry->d_name[0] == '.')
+            continue;
+        std::string name(entry->d_name);
+        std::string fullName = fullDir;
+        if (!fullName.empty() && fullName[fullName.length() - 1] != '/')
+            fullName += "/";
+        fullName += name;
+
+        FILE *file = fopen(fullName.c_str(), "rb");
+        if (!file)
+            continue;
+        fclose(file);
+        files.push_back(dirPath + "/" + name);
+    }
+    closedir(dir);
+#endif
+
+    std::sort(files.begin(), files.end());
+    return files;
+}
+
+NS_CC_END
 
 #if (CC_TARGET_PLATFORM != CC_PLATFORM_IOS) && (CC_TARGET_PLATFORM != CC_PLATFORM_MAC)
 

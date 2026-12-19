@@ -25,6 +25,7 @@ THE SOFTWARE.
 #define __SUPPORT_ZIPUTILS_H__
 
 #include <string>
+#include <vector>
 #include "CCPlatformDefine.h"
 #include "platform/CCPlatformConfig.h"
 
@@ -218,6 +219,7 @@ namespace cocos2d
         * @since v2.0.5
         */
         unsigned char *getFileData(const std::string &fileName, unsigned long *pSize);
+        std::vector<std::string> getFileList(const std::string &dirName) const;
 
     private:
         bool setFilter(const std::string &filer, ZipFilePrivate *data);

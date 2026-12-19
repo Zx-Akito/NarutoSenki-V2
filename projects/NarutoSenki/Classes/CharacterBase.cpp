@@ -6,6 +6,7 @@
 #include "MyUtils/CCShake.h"
 #include "Systems/CommandSystem.hpp"
 #include "Utils/Debug/UnitDebug.hpp"
+#include "Utils/ModCustomXml.hpp"
 
 CharacterBase::CharacterBase()
 {
@@ -2974,6 +2975,7 @@ void CharacterBase::removeAllClones()
 void CharacterBase::setMon(const string &monName)
 {
 	float monsterStayTime = _attackRangeY;
+	const string sourceMonName = ModCustomXml::resolveMon(monName);
 
 	auto monster = Monster::create();
 	monster->setID(monName, Role::Mon, _group);
@@ -3263,8 +3265,8 @@ void CharacterBase::setMon(const string &monName)
 		monster->attack(NAttack);
 		monster->setDirectMove(128, 2.0f, false);
 	}
-	else if (monName == "FutonSRK2" ||
-			 monName == "FutonSRK")
+	else if (sourceMonName == "FutonSRK2" ||
+			 sourceMonName == "FutonSRK")
 	{
 		monster->setPosition(Vec2(getPositionX() + (_isFlipped == true ? -48 : 48), getPositionY()));
 

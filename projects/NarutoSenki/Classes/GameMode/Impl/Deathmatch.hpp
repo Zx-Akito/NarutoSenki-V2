@@ -3,7 +3,7 @@
 #include "Core/Utils/UnitEx.hpp"
 #include "GameMode/IGameModeHandler.hpp"
 
-class ModeRandomDeathmatch : public IGameModeHandler
+class ModeDeathmatch : public IGameModeHandler
 {
 public:
 	const uint8_t kRebornCount = 40;
@@ -18,7 +18,7 @@ private:
 public:
 	void init()
 	{
-		CCLOG("Enter Random Deathmatch mode.");
+		CCLOG("Enter Deathmatch mode.");
 
 		konohaRebornCount = kRebornCount;
 		akatsukiRebornCount = kRebornCount;

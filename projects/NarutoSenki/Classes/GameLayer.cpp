@@ -92,6 +92,7 @@ GameLayer::GameLayer()
 	_spawnSystem = std::make_unique<SpawnSystem>();
 	_sessionState = std::make_unique<SessionState>();
 
+	currentMap = nullptr;
 	mapId = 0;
 
 	_isAttackButtonRelease = true;
@@ -206,11 +207,19 @@ void GameLayer::initTileMap()
 	int mapCount = getMapCount();
 	if (mapCount == 0)
 	{
+		currentMap = nullptr;
 		CCMessageBox("Not found any map", "[Error] Not found any map");
 		return;
 	}
 	mapId = random(mapCount) + 1;
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
+	if (!currentMap)
+	{
+		CCLOGERROR("Failed to load map %d", mapId);
+		CCMessageBox("Failed to load the selected map", "[Error] Map load failed");
+		mapId = 0;
+		return;
+	}
 	addChild(currentMap, kMapOrder);
 }
 
@@ -221,6 +230,11 @@ void GameLayer::initGard()
 	auto guardianName = index == 0 ? GuardianEnum::Roshi : GuardianEnum::Han;
 	auto guardianGroup = playerGroup == Group::Konoha ? Group::Akatsuki : Group::Konoha;
 	auto guardian = Provider::create(guardianName, Role::Com, guardianGroup);
+	if (!guardian)
+	{
+		CCLOGERROR("Failed to create guardian %s", guardianName);
+		return;
+	}
 
 	if (playerGroup == Group::Konoha)
 	{
@@ -250,21 +264,23 @@ void GameLayer::initGard()
 	_hasSpawnedGuardian = true;
 }
 
-void GameLayer::initHeros()
+bool GameLayer::initHeros()
 {
 	_spawnSystem->initMatchUnits(this);
 	if (currentMap == nullptr)
 	{
-		// initTileMap() failed (e.g. no map asset bundled). The error has
-		// already been surfaced to the user via CCMessageBox; bail out here
-		// instead of dereferencing the null tilemap below.
-		return;
+		return false;
 	}
 
 	addSprites("UI/hpBar/hpBar.plist");
 
 	auto handler = getGameModeHandler();
 	auto herosDataVector = handler->getHerosArray();
+	if (herosDataVector.empty() || (is4V4Mode && herosDataVector.size() < 5))
+	{
+		CCLOGERROR("Invalid hero lineup for game mode");
+		return false;
+	}
 
 	_isOugis2Game = true;
 
@@ -272,9 +288,15 @@ void GameLayer::initHeros()
 	if (group == nullptr)
 	{
 		CCMessageBox("Map is missing the 'object' layer", "[Error] Bad map");
-		return;
+		return false;
 	}
 	CCArray *objectArray = group->getObjects();
+	if (!objectArray || currentMap->objectGroupNamed("meta") == nullptr)
+	{
+		CCLOGERROR("Map is missing required object data");
+		CCMessageBox("Map is missing required object data", "[Error] Bad map");
+		return false;
+	}
 
 	// 4v4 spawn layout
 	if (is4V4Mode)
@@ -283,10 +305,12 @@ void GameLayer::initHeros()
 		auto &hero5 = herosDataVector.at(4);
 
 		hero1.setSpawnPoint(getCustomSpawnPoint(hero1));
-		addHero(hero1, 1);
+		if (!addHero(hero1, 1))
+			return false;
 
 		hero5.setSpawnPoint(getCustomSpawnPoint(hero5));
-		addHero(hero5, 5);
+		if (!addHero(hero5, 5))
+			return false;
 	}
 
 	int i = 0;
@@ -307,10 +331,22 @@ void GameLayer::initHeros()
 				mapPos -= MapPosCount;
 		}
 
+		if (mapPos < 0 || mapPos >= static_cast<int>(objectArray->count()))
+		{
+			CCLOGERROR("Map has no spawn point at index %d", mapPos);
+			return false;
+		}
 		Ref *mapObject = objectArray->objectAtIndex(mapPos);
 		auto mapdict = (CCDictionary *)mapObject;
-		int x = ((CCString *)mapdict->objectForKey("x"))->intValue();
-		int y = ((CCString *)mapdict->objectForKey("y"))->intValue();
+		auto xValue = mapdict ? (CCString *)mapdict->objectForKey("x") : nullptr;
+		auto yValue = mapdict ? (CCString *)mapdict->objectForKey("y") : nullptr;
+		if (!xValue || !yValue)
+		{
+			CCLOGERROR("Map spawn point %d is missing coordinates", mapPos);
+			return false;
+		}
+		int x = xValue->intValue();
+		int y = yValue->intValue();
 		data.setSpawnPoint(Vec2(x, y));
 
 		if (is4V4Mode)
@@ -318,13 +354,20 @@ void GameLayer::initHeros()
 			int id = i + 2;
 			if (id >= 5)
 				id++;
-			addHero(data, id);
+			if (!addHero(data, id))
+				return false;
 		}
 		else
 		{
-			addHero(data, i + 1);
+			if (!addHero(data, i + 1))
+				return false;
 		}
 		i++;
+	}
+	if (!currentPlayer)
+	{
+		CCLOGERROR("Game mode did not create a player character");
+		return false;
 	}
 
 	// Tower HP bar color depends on currentPlayer group, so towers must be
@@ -333,6 +376,7 @@ void GameLayer::initHeros()
 
 	schedule(schedule_selector(GameLayer::updateViewPoint), 0.00f);
 	scheduleOnce(schedule_selector(GameLayer::playGameOpeningAnimation), 0.5f);
+	return true;
 }
 
 Hero *GameLayer::addHero(const HeroData &data, int charId)
@@ -343,6 +387,11 @@ Hero *GameLayer::addHero(const HeroData &data, int charId)
 Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnPoint, int charId)
 {
 	auto hero = Provider::create(name, role, group);
+	if (!hero)
+	{
+		CCLOGERROR("Failed to create character %s", name.c_str());
+		return nullptr;
+	}
 	if (hero->isPlayer())
 	{
 		currentPlayer = hero;

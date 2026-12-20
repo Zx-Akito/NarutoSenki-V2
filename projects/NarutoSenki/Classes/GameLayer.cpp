@@ -265,6 +265,12 @@ void GameLayer::initHeros()
 
 	auto handler = getGameModeHandler();
 	auto herosDataVector = handler->getHerosArray();
+	if (herosDataVector.empty() || (is4V4Mode && herosDataVector.size() < 8))
+	{
+		CCLOG("[GameLayer] Invalid hero count for match initialization: %d", static_cast<int>(herosDataVector.size()));
+		CCMessageBox("The selected game mode has invalid character data.", "[Error] Match initialization failed");
+		return;
+	}
 
 	_isOugis2Game = true;
 
@@ -275,6 +281,27 @@ void GameLayer::initHeros()
 		return;
 	}
 	CCArray *objectArray = group->getObjects();
+	if (objectArray == nullptr)
+	{
+		CCMessageBox("Map spawn points could not be loaded.", "[Error] Bad map");
+		return;
+	}
+	if (objectArray->count() < MapPosCount * 2)
+	{
+		CCLOG("[GameLayer] Map has too few spawn points: %u", objectArray->count());
+		CCMessageBox("Map does not contain enough character spawn points.", "[Error] Bad map");
+		return;
+	}
+	for (int mapPos = 0; mapPos < MapPosCount * 2; mapPos++)
+	{
+		auto mapdict = (CCDictionary *)objectArray->objectAtIndex(mapPos);
+		if (mapdict == nullptr || mapdict->objectForKey("x") == nullptr || mapdict->objectForKey("y") == nullptr)
+		{
+			CCLOG("[GameLayer] Map spawn point %d is missing coordinates", mapPos);
+			CCMessageBox("Map spawn point data is invalid.", "[Error] Bad map");
+			return;
+		}
+	}
 
 	// 4v4 spawn layout
 	if (is4V4Mode)
@@ -307,10 +334,25 @@ void GameLayer::initHeros()
 				mapPos -= MapPosCount;
 		}
 
+		if (mapPos < 0 || static_cast<unsigned int>(mapPos) >= objectArray->count())
+		{
+			CCLOG("[GameLayer] Map spawn point index out of range: %d (count: %u)", mapPos, objectArray->count());
+			CCMessageBox("Map does not contain enough character spawn points.", "[Error] Bad map");
+			return;
+		}
+
 		Ref *mapObject = objectArray->objectAtIndex(mapPos);
 		auto mapdict = (CCDictionary *)mapObject;
-		int x = ((CCString *)mapdict->objectForKey("x"))->intValue();
-		int y = ((CCString *)mapdict->objectForKey("y"))->intValue();
+		auto xValue = mapdict ? (CCString *)mapdict->objectForKey("x") : nullptr;
+		auto yValue = mapdict ? (CCString *)mapdict->objectForKey("y") : nullptr;
+		if (xValue == nullptr || yValue == nullptr)
+		{
+			CCLOG("[GameLayer] Map spawn point %d is missing coordinates", mapPos);
+			CCMessageBox("Map spawn point data is invalid.", "[Error] Bad map");
+			return;
+		}
+		int x = xValue->intValue();
+		int y = yValue->intValue();
 		data.setSpawnPoint(Vec2(x, y));
 
 		if (is4V4Mode)

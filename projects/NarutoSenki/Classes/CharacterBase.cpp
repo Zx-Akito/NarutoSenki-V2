@@ -1971,7 +1971,6 @@ void CharacterBase::setSound(const string &file)
 
 		if (_isPlayable)
 		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
 			SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 		}
 	}
@@ -1997,7 +1996,6 @@ void CharacterBase::setDSound(const string &file)
 
 		if (_isPlayable && _isHitOne)
 		{
-			SimpleAudioEngine::sharedEngine()->preloadEffect(file.c_str());
 			SimpleAudioEngine::sharedEngine()->playEffect(file.c_str());
 		}
 	}

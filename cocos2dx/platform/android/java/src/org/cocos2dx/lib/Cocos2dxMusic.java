@@ -27,6 +27,7 @@ import java.io.FileInputStream;
 
 import android.content.Context;
 import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.media.MediaPlayer.OnCompletionListener;
 import android.media.MediaPlayer.OnErrorListener;
@@ -239,6 +240,11 @@ public class Cocos2dxMusic {
 		this.mPaused = false;
 
 		try {
+			mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+					.setUsage(AudioAttributes.USAGE_GAME)
+					.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+					.build());
+
 			if (pPath.startsWith("/")) {
 				try (FileInputStream fis = new FileInputStream(pPath)) {
 					mediaPlayer.setDataSource(fis.getFD());

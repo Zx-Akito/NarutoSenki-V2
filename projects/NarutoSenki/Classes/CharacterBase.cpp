@@ -604,7 +604,11 @@ void CharacterBase::acceptAttack(Ref *object)
 						}
 						else if (hitType == "f3_hit")
 						{
-							floatUP(128, true, false);
+							floatUP(32, true, false);
+						}
+						else if (hitType == "f4_hit")
+						{
+							floatUP(64, true, false);
 						}
 						else if (hitType == "b_hit")
 						{
@@ -945,7 +949,17 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(128, true, false);
+								floatUP(32, true, false);
+							}
+						}
+						else if (hitType == "f4_hit")
+						{
+							if (_state != State::OATTACK ||
+								(_state == State::OATTACK &&
+								 (attacker->_state == State::O2ATTACK ||
+								  attacker->_state == State::OATTACK)))
+							{
+								floatUP(64, true, false);
 							}
 						}
 						else if (hitType == "b_hit")

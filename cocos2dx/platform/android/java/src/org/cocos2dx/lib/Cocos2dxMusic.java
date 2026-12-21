@@ -28,6 +28,9 @@ import java.io.FileInputStream;
 import android.content.Context;
 import android.content.res.AssetFileDescriptor;
 import android.media.MediaPlayer;
+import android.media.MediaPlayer.OnCompletionListener;
+import android.media.MediaPlayer.OnErrorListener;
+import android.media.MediaPlayer.OnPreparedListener;
 import android.util.Log;
 
 public class Cocos2dxMusic {
@@ -47,6 +50,8 @@ public class Cocos2dxMusic {
 	private float mRightVolume;
 	private boolean mPaused;
     private boolean mIsLoop = false;
+	private boolean mPrepared;
+	private boolean mPlayWhenPrepared;
 	private String mCurrentPath;
 
 	// ===========================================================
@@ -71,108 +76,112 @@ public class Cocos2dxMusic {
 	// Methods
 	// ===========================================================
 
-	public void preloadBackgroundMusic(final String pPath) {
+	public synchronized void preloadBackgroundMusic(final String pPath) {
 		if ((this.mCurrentPath == null) || (!this.mCurrentPath.equals(pPath))) {
-			// preload new background music
-
-			// release old resource and create a new one
-			if (this.mBackgroundMediaPlayer != null) {
-				this.mBackgroundMediaPlayer.release();
-			}
-
-			this.mBackgroundMediaPlayer = this.createMediaplayer(pPath);
-
-			// record the path
-			this.mCurrentPath = pPath;
+			this.createMediaplayer(pPath);
 		}
 	}
 
-	public void playBackgroundMusic(final String path, final boolean isLoop) {
+	public synchronized void playBackgroundMusic(final String path, final boolean isLoop) {
 		if (mCurrentPath == null) {
-			// it is the first time to play background music or end() was called
-			mBackgroundMediaPlayer = createMediaplayer(path);
-			mCurrentPath = path;
-		} else {
-			if (!mCurrentPath.equals(path)) {
-				// play new background music
-
-				// release old resource and create a new one
-				if (mBackgroundMediaPlayer != null) {
-					mBackgroundMediaPlayer.release();
-				}
-				mBackgroundMediaPlayer = createMediaplayer(path);
-
-				// record the path
-				mCurrentPath = path;
-			}
+			this.createMediaplayer(path);
+		} else if (!mCurrentPath.equals(path)) {
+			this.createMediaplayer(path);
 		}
 
 		if (mBackgroundMediaPlayer == null) {
 			Log.e(Cocos2dxMusic.TAG, "playBackgroundMusic: background media player is null");
 		} else {
 			try {
-				// if the music is playing or paused, stop it
-				if (mPaused) {
-					mBackgroundMediaPlayer.seekTo(0);
-					mBackgroundMediaPlayer.start();
-				} else if (mBackgroundMediaPlayer.isPlaying()) {
-					mBackgroundMediaPlayer.seekTo(0);
-				} else {
-					mBackgroundMediaPlayer.start();
-				}
-				mBackgroundMediaPlayer.setLooping(isLoop);
-				mPaused = false;
 				mIsLoop = isLoop;
+				mPlayWhenPrepared = true;
+				mPaused = false;
+				if (mPrepared) {
+					mBackgroundMediaPlayer.setLooping(isLoop);
+					mBackgroundMediaPlayer.seekTo(0);
+					if (!mBackgroundMediaPlayer.isPlaying()) {
+						mBackgroundMediaPlayer.start();
+					}
+				}
 			} catch (final Exception e) {
-				Log.e(Cocos2dxMusic.TAG, "playBackgroundMusic: error state");
+				mPlayWhenPrepared = false;
+				Log.e(Cocos2dxMusic.TAG, "playBackgroundMusic: error state", e);
 			}
 		}
 	}
 
-	public void stopBackgroundMusic() {
+	public synchronized void stopBackgroundMusic() {
 		if (this.mBackgroundMediaPlayer != null) {
-			mBackgroundMediaPlayer.release();
-        	mBackgroundMediaPlayer = createMediaplayer(mCurrentPath);
-
-			// should set the state, if not, the following sequence will be error
-			// play -> pause -> stop -> resume
+			mPlayWhenPrepared = false;
 			this.mPaused = false;
+			if (mPrepared) {
+				try {
+					if (mBackgroundMediaPlayer.isPlaying()) {
+						mBackgroundMediaPlayer.pause();
+					}
+					mBackgroundMediaPlayer.seekTo(0);
+				} catch (final IllegalStateException e) {
+					Log.e(Cocos2dxMusic.TAG, "stopBackgroundMusic: error state", e);
+				}
+			}
 		}
 	}
 
-	public void pauseBackgroundMusic() {
-		if (this.mBackgroundMediaPlayer != null && this.mBackgroundMediaPlayer.isPlaying()) {
-			this.mBackgroundMediaPlayer.pause();
+	public synchronized void pauseBackgroundMusic() {
+		if (this.mBackgroundMediaPlayer != null && this.mPlayWhenPrepared) {
+			this.mPlayWhenPrepared = false;
 			this.mPaused = true;
+			if (mPrepared) {
+				try {
+					if (this.mBackgroundMediaPlayer.isPlaying()) {
+						this.mBackgroundMediaPlayer.pause();
+					}
+				} catch (final IllegalStateException e) {
+					Log.e(Cocos2dxMusic.TAG, "pauseBackgroundMusic: error state", e);
+				}
+			}
 		}
 	}
 
-	public void resumeBackgroundMusic() {
+	public synchronized void resumeBackgroundMusic() {
 		if (this.mBackgroundMediaPlayer != null && this.mPaused) {
-			this.mBackgroundMediaPlayer.start();
+			if (mPrepared) {
+				try {
+					this.mBackgroundMediaPlayer.start();
+				} catch (final IllegalStateException e) {
+					Log.e(Cocos2dxMusic.TAG, "resumeBackgroundMusic: error state", e);
+					return;
+				}
+			} else {
+				this.mPlayWhenPrepared = true;
+			}
 			this.mPaused = false;
 		}
 	}
 
-	public void rewindBackgroundMusic() {
+	public synchronized void rewindBackgroundMusic() {
 		if (this.mBackgroundMediaPlayer != null) {
 			playBackgroundMusic(mCurrentPath, mIsLoop);
 		}
 	}
 
-	public boolean isBackgroundMusicPlaying() {
-		boolean ret = false;
-
+	public synchronized boolean isBackgroundMusicPlaying() {
 		if (this.mBackgroundMediaPlayer == null) {
-			ret = false;
-		} else {
-			ret = this.mBackgroundMediaPlayer.isPlaying();
+			return false;
 		}
-
-		return ret;
+		if (!mPrepared) {
+			// Avoid restarting or replacing a track while asynchronous preparation is pending.
+			return mPlayWhenPrepared;
+		}
+		try {
+			return this.mBackgroundMediaPlayer.isPlaying();
+		} catch (final IllegalStateException e) {
+			Log.e(Cocos2dxMusic.TAG, "isBackgroundMusicPlaying: error state", e);
+			return false;
+		}
 	}
 
-	public void end() {
+	public synchronized void end() {
 		if (this.mBackgroundMediaPlayer != null) {
 			this.mBackgroundMediaPlayer.release();
 		}
@@ -180,7 +189,7 @@ public class Cocos2dxMusic {
 		this.initData();
 	}
 
-	public float getBackgroundVolume() {
+	public synchronized float getBackgroundVolume() {
 		if (this.mBackgroundMediaPlayer != null) {
 			return (this.mLeftVolume + this.mRightVolume) / 2;
 		} else {
@@ -188,7 +197,7 @@ public class Cocos2dxMusic {
 		}
 	}
 
-	public void setBackgroundVolume(float pVolume) {
+	public synchronized void setBackgroundVolume(float pVolume) {
 		if (pVolume < 0.0f) {
 			pVolume = 0.0f;
 		}
@@ -198,7 +207,7 @@ public class Cocos2dxMusic {
 		}
 
 		this.mLeftVolume = this.mRightVolume = pVolume;
-		if (this.mBackgroundMediaPlayer != null) {
+		if (this.mBackgroundMediaPlayer != null && mPrepared) {
 			this.mBackgroundMediaPlayer.setVolume(this.mLeftVolume, this.mRightVolume);
 		}
 	}
@@ -208,38 +217,94 @@ public class Cocos2dxMusic {
 		this.mRightVolume = 0.5f;
 		this.mBackgroundMediaPlayer = null;
 		this.mPaused = false;
+		this.mPrepared = false;
+		this.mPlayWhenPrepared = false;
+		this.mIsLoop = false;
 		this.mCurrentPath = null;
 	}
 
 	/**
-	 * create mediaplayer for music
-	 * 
-	 * @param pPath
-	 *            the pPath relative to assets
-	 * @return
+	 * Create a player and prepare it without blocking the game thread.
 	 */
-	private MediaPlayer createMediaplayer(final String pPath) {
+	private void createMediaplayer(final String pPath) {
+		if (this.mBackgroundMediaPlayer != null) {
+			this.mBackgroundMediaPlayer.release();
+		}
+
 		MediaPlayer mediaPlayer = new MediaPlayer();
+		this.mBackgroundMediaPlayer = mediaPlayer;
+		this.mCurrentPath = pPath;
+		this.mPrepared = false;
+		this.mPlayWhenPrepared = false;
+		this.mPaused = false;
 
 		try {
 			if (pPath.startsWith("/")) {
-				final FileInputStream fis = new FileInputStream(pPath);
-				mediaPlayer.setDataSource(fis.getFD());
-				fis.close();
+				try (FileInputStream fis = new FileInputStream(pPath)) {
+					mediaPlayer.setDataSource(fis.getFD());
+				}
 			} else {
-				final AssetFileDescriptor assetFileDescritor = this.mContext.getAssets().openFd(pPath);
-				mediaPlayer.setDataSource(assetFileDescritor.getFileDescriptor(), assetFileDescritor.getStartOffset(), assetFileDescritor.getLength());
+				try (AssetFileDescriptor assetFileDescriptor = this.mContext.getAssets().openFd(pPath)) {
+					mediaPlayer.setDataSource(assetFileDescriptor.getFileDescriptor(), assetFileDescriptor.getStartOffset(), assetFileDescriptor.getLength());
+				}
 			}
 
-			mediaPlayer.prepare();
-
-			mediaPlayer.setVolume(this.mLeftVolume, this.mRightVolume);
+			mediaPlayer.setOnPreparedListener(new OnPreparedListener() {
+				@Override
+				public void onPrepared(MediaPlayer player) {
+					synchronized (Cocos2dxMusic.this) {
+						if (player != mBackgroundMediaPlayer) {
+							return;
+						}
+						mPrepared = true;
+						try {
+							player.setVolume(mLeftVolume, mRightVolume);
+							player.setLooping(mIsLoop);
+							if (mPlayWhenPrepared) {
+								player.start();
+							}
+						} catch (final IllegalStateException e) {
+							mPlayWhenPrepared = false;
+							Log.e(Cocos2dxMusic.TAG, "onPrepared: error state", e);
+						}
+					}
+				}
+			});
+			mediaPlayer.setOnCompletionListener(new OnCompletionListener() {
+				@Override
+				public void onCompletion(MediaPlayer player) {
+					synchronized (Cocos2dxMusic.this) {
+						if (player == mBackgroundMediaPlayer) {
+							mPlayWhenPrepared = false;
+							mPaused = false;
+						}
+					}
+				}
+			});
+			mediaPlayer.setOnErrorListener(new OnErrorListener() {
+				@Override
+				public boolean onError(MediaPlayer player, int what, int extra) {
+					synchronized (Cocos2dxMusic.this) {
+						if (player == mBackgroundMediaPlayer) {
+							player.release();
+							mBackgroundMediaPlayer = null;
+							mCurrentPath = null;
+							mPrepared = false;
+							mPlayWhenPrepared = false;
+							mPaused = false;
+						}
+					}
+					Log.e(Cocos2dxMusic.TAG, "MediaPlayer error: what=" + what + ", extra=" + extra);
+					return true;
+				}
+			});
+			mediaPlayer.prepareAsync();
 		} catch (final Exception e) {
-			mediaPlayer = null;
+			mediaPlayer.release();
+			this.mBackgroundMediaPlayer = null;
+			this.mCurrentPath = null;
 			Log.e(Cocos2dxMusic.TAG, "error: " + e.getMessage(), e);
 		}
-
-		return mediaPlayer;
 	}
 
 	// ===========================================================

@@ -1,5 +1,6 @@
 package re.naruto.game;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -30,9 +31,9 @@ class LuaGLSurfaceView extends Cocos2dxGLSurfaceView{
 	}
 
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		// exit program when key back is entered
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
-			android.os.Process.killProcess(android.os.Process.myPid());
+			((Activity) getContext()).finish();
+			return true;
 		}
 		return super.onKeyDown(keyCode, event);
 	}

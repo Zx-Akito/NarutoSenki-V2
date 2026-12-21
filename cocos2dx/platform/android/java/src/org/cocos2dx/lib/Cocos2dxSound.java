@@ -24,6 +24,7 @@ THE SOFTWARE.
 package org.cocos2dx.lib;
 
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
 import android.media.AudioManager;
 import android.media.SoundPool;
 import android.util.Log;
@@ -34,7 +35,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.concurrent.CountDownLatch;
 
 public class Cocos2dxSound {
 	// ===========================================================
@@ -105,7 +105,7 @@ public class Cocos2dxSound {
 	// ===========================================================
 
 	public int preloadEffect(final String pPath) {
-		synchronized (this.mSoundPool) {
+		synchronized (this) {
 			Integer soundID = this.mPathSoundIDMap.get(pPath);
 
 			if (soundID == null) {
@@ -121,7 +121,7 @@ public class Cocos2dxSound {
 	}
 
 	public void unloadEffect(final String pPath) {
-		synchronized (this.mSoundPool) {
+		synchronized (this) {
 			// stop effects
 			final ArrayList<Integer> streamIDs = this.mPathStreamIDsMap.get(pPath);
 			if (streamIDs != null) {
@@ -139,8 +139,6 @@ public class Cocos2dxSound {
 				for (Iterator<SoundInfoForLoadedCompleted> iter = mEffecToPlayWhenLoadedArray.iterator(); iter.hasNext();) {
 					SoundInfoForLoadedCompleted info = iter.next();
 					if (info.soundID == soundID) {
-						info.streamID = Cocos2dxSound.INVALID_STREAM_ID;
-						info.loaded.countDown();
 						iter.remove();
 					}
 				}
@@ -149,8 +147,7 @@ public class Cocos2dxSound {
 	}
 
 	public int playEffect(final String pPath, final boolean pLoop) {
-		final SoundInfoForLoadedCompleted pending;
-		synchronized (this.mSoundPool) {
+		synchronized (this) {
 			Integer soundID = this.mPathSoundIDMap.get(pPath);
 			if (soundID == null) {
 				soundID = this.preloadEffect(pPath);
@@ -163,56 +160,62 @@ public class Cocos2dxSound {
 				return this.doPlayEffect(pPath, soundID.intValue(), pLoop);
 			}
 
-			pending = new SoundInfoForLoadedCompleted(pPath, soundID.intValue(), pLoop);
-			mEffecToPlayWhenLoadedArray.add(pending);
+			mEffecToPlayWhenLoadedArray.add(new SoundInfoForLoadedCompleted(pPath, soundID.intValue(), pLoop));
+			return Cocos2dxSound.INVALID_STREAM_ID;
 		}
-
-		try {
-			pending.loaded.await();
-		} catch (InterruptedException e) {
-			synchronized (this.mSoundPool) {
-				mEffecToPlayWhenLoadedArray.remove(pending);
-			}
-			Thread.currentThread().interrupt();
-			return Cocos2dxSound.INVALID_SOUND_ID;
-		}
-
-		return pending.streamID;
 	}
 
 	public void stopEffect(final int pStreamID) {
-		this.mSoundPool.stop(pStreamID);
+		if (pStreamID == Cocos2dxSound.INVALID_STREAM_ID) {
+			return;
+		}
 
-		// remove record
-		for (final String pPath : this.mPathStreamIDsMap.keySet()) {
-			if (this.mPathStreamIDsMap.get(pPath).contains(pStreamID)) {
-				this.mPathStreamIDsMap.get(pPath).remove((Integer) pStreamID);
-				break;
+		synchronized (this) {
+			this.mSoundPool.stop(pStreamID);
+
+			// remove record
+			for (final String pPath : this.mPathStreamIDsMap.keySet()) {
+				if (this.mPathStreamIDsMap.get(pPath).contains(pStreamID)) {
+					this.mPathStreamIDsMap.get(pPath).remove((Integer) pStreamID);
+					break;
+				}
 			}
 		}
 	}
 
 	public void pauseEffect(final int pStreamID) {
-		this.mSoundPool.pause(pStreamID);
+		if (pStreamID != Cocos2dxSound.INVALID_STREAM_ID) {
+			synchronized (this) {
+				this.mSoundPool.pause(pStreamID);
+			}
+		}
 	}
 
 	public void resumeEffect(final int pStreamID) {
-		this.mSoundPool.resume(pStreamID);
+		if (pStreamID != Cocos2dxSound.INVALID_STREAM_ID) {
+			synchronized (this) {
+				this.mSoundPool.resume(pStreamID);
+			}
+		}
 	}
 
 	public void pauseAllEffects() {
-		this.mSoundPool.autoPause();
+		synchronized (this) {
+			this.mSoundPool.autoPause();
+		}
 	}
 
 	public void resumeAllEffects() {
 		// can not only invoke SoundPool.autoResume() here, because
 		// it only resumes all effects paused by pauseAllEffects()
-		if (!this.mPathStreamIDsMap.isEmpty()) {
-			final Iterator<Entry<String, ArrayList<Integer>>> iter = this.mPathStreamIDsMap.entrySet().iterator();
-			while (iter.hasNext()) {
-				final Entry<String, ArrayList<Integer>> entry = iter.next();
-				for (final int pStreamID : entry.getValue()) {
-					this.mSoundPool.resume(pStreamID);
+		synchronized (this) {
+			if (!this.mPathStreamIDsMap.isEmpty()) {
+				final Iterator<Entry<String, ArrayList<Integer>>> iter = this.mPathStreamIDsMap.entrySet().iterator();
+				while (iter.hasNext()) {
+					final Entry<String, ArrayList<Integer>> entry = iter.next();
+					for (final int pStreamID : entry.getValue()) {
+						this.mSoundPool.resume(pStreamID);
+					}
 				}
 			}
 		}
@@ -220,22 +223,25 @@ public class Cocos2dxSound {
 
 	@SuppressWarnings("unchecked")
 	public void stopAllEffects() {
-		// stop effects
-		if (!this.mPathStreamIDsMap.isEmpty()) {
-			final Iterator<?> iter = this.mPathStreamIDsMap.entrySet().iterator();
-			while (iter.hasNext()) {
-				final Map.Entry<String, ArrayList<Integer>> entry = (Map.Entry<String, ArrayList<Integer>>) iter.next();
-				for (final int pStreamID : entry.getValue()) {
-					this.mSoundPool.stop(pStreamID);
+		synchronized (this) {
+			// stop effects
+			if (!this.mPathStreamIDsMap.isEmpty()) {
+				final Iterator<?> iter = this.mPathStreamIDsMap.entrySet().iterator();
+				while (iter.hasNext()) {
+					final Map.Entry<String, ArrayList<Integer>> entry = (Map.Entry<String, ArrayList<Integer>>) iter.next();
+					for (final int pStreamID : entry.getValue()) {
+						this.mSoundPool.stop(pStreamID);
+					}
 				}
 			}
-		}
 
-		// remove records
-		this.mPathStreamIDsMap.clear();
+			// remove records and discard sounds that have not loaded yet
+			this.mPathStreamIDsMap.clear();
+			this.mEffecToPlayWhenLoadedArray.clear();
+		}
 	}
 
-	public float getEffectsVolume() {
+	public synchronized float getEffectsVolume() {
 		return (this.mLeftVolume + this.mRightVolume) / 2;
 	}
 
@@ -248,48 +254,46 @@ public class Cocos2dxSound {
 			pVolume = 1;
 		}
 
-		this.mLeftVolume = this.mRightVolume = pVolume;
+		synchronized (this) {
+			this.mLeftVolume = this.mRightVolume = pVolume;
 
-		// change the volume of playing sounds
-		if (!this.mPathStreamIDsMap.isEmpty()) {
-			final Iterator<Entry<String, ArrayList<Integer>>> iter = this.mPathStreamIDsMap.entrySet().iterator();
-			while (iter.hasNext()) {
-				final Entry<String, ArrayList<Integer>> entry = iter.next();
-				for (final int pStreamID : entry.getValue()) {
-					this.mSoundPool.setVolume(pStreamID, this.mLeftVolume, this.mRightVolume);
+			// change the volume of playing sounds
+			if (!this.mPathStreamIDsMap.isEmpty()) {
+				final Iterator<Entry<String, ArrayList<Integer>>> iter = this.mPathStreamIDsMap.entrySet().iterator();
+				while (iter.hasNext()) {
+					final Entry<String, ArrayList<Integer>> entry = iter.next();
+					for (final int pStreamID : entry.getValue()) {
+						this.mSoundPool.setVolume(pStreamID, this.mLeftVolume, this.mRightVolume);
+					}
 				}
 			}
 		}
 	}
 
 	public void end() {
-		final SoundPool soundPool = this.mSoundPool;
-		synchronized (soundPool) {
-			for (SoundInfoForLoadedCompleted info : mEffecToPlayWhenLoadedArray) {
-				info.streamID = Cocos2dxSound.INVALID_STREAM_ID;
-				info.loaded.countDown();
-			}
+		synchronized (this) {
 			this.mSoundPool.release();
 			this.mPathStreamIDsMap.clear();
 			this.mPathSoundIDMap.clear();
 			this.mLoadedSoundIDs.clear();
 			this.mEffecToPlayWhenLoadedArray.clear();
-		}
 
-		this.mLeftVolume = 0.5f;
-		this.mRightVolume = 0.5f;
-		
-		this.initData(this.simultaneousStreams);
+			this.mLeftVolume = 0.5f;
+			this.mRightVolume = 0.5f;
+			this.initData(this.simultaneousStreams);
+		}
 	}
 
-	public int createSoundIDFromAsset(final String pPath) {
+	public synchronized int createSoundIDFromAsset(final String pPath) {
 		int soundID = Cocos2dxSound.INVALID_SOUND_ID;
 
 		try {
 			if (pPath.startsWith("/")) {
 				soundID = this.mSoundPool.load(pPath, 0);
 			} else {
-				soundID = this.mSoundPool.load(this.mContext.getAssets().openFd(pPath), 0);
+				try (AssetFileDescriptor assetFileDescriptor = this.mContext.getAssets().openFd(pPath)) {
+					soundID = this.mSoundPool.load(assetFileDescriptor, 0);
+				}
 			}
 		} catch (final Exception e) {
 			soundID = Cocos2dxSound.INVALID_SOUND_ID;
@@ -307,6 +311,9 @@ public class Cocos2dxSound {
 	private int doPlayEffect(final String pPath, final int soundId, final boolean pLoop) {
 		// play sound
 		int streamID = this.mSoundPool.play(soundId, this.mLeftVolume, this.mRightVolume, Cocos2dxSound.SOUND_PRIORITY, pLoop ? -1 : 0, Cocos2dxSound.SOUND_RATE);
+		if (streamID == 0) {
+			return Cocos2dxSound.INVALID_STREAM_ID;
+		}
 
 		// record stream id
 		ArrayList<Integer> streamIDs = this.mPathStreamIDsMap.get(pPath);
@@ -327,8 +334,6 @@ public class Cocos2dxSound {
 		public int soundID;
 	    public boolean isLoop;
 	    public String path;
-		public int streamID = Cocos2dxSound.INVALID_STREAM_ID;
-		public final CountDownLatch loaded = new CountDownLatch(1);
 	    
 	    public SoundInfoForLoadedCompleted(String path, int soundId, boolean isLoop) {
 	    	this.path = path;
@@ -341,7 +346,7 @@ public class Cocos2dxSound {
 
 		@Override
 		public void onLoadComplete(SoundPool soundPool, int sampleId, int status) {
-			synchronized (soundPool) {
+			synchronized (Cocos2dxSound.this) {
 				if (soundPool != mSoundPool) {
 					return;
 				}
@@ -360,9 +365,8 @@ public class Cocos2dxSound {
 					SoundInfoForLoadedCompleted info = iter.next();
 					if (sampleId == info.soundID) {
 						if (status == 0) {
-							info.streamID = doPlayEffect(info.path, info.soundID, info.isLoop);
+							doPlayEffect(info.path, info.soundID, info.isLoop);
 						}
-						info.loaded.countDown();
 						iter.remove();
 					}
 				}

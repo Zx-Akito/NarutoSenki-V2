@@ -604,7 +604,7 @@ void CharacterBase::acceptAttack(Ref *object)
 						}
 						else if (hitType == "f3_hit")
 						{
-							floatUP(128, true);
+							floatUP(128, true, false);
 						}
 						else if (hitType == "b_hit")
 						{
@@ -945,7 +945,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(128, true);
+								floatUP(128, true, false);
 							}
 						}
 						else if (hitType == "b_hit")
@@ -4290,7 +4290,7 @@ void CharacterBase::absorb(Vec2 position, bool isImmediate)
 	}
 }
 
-void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
+void CharacterBase::floatUP(float floatHeight, bool isCancelSkill, bool isHorizontalKnockback)
 {
 	if (_state == State::SATTACK && !isCancelSkill)
 	{
@@ -4353,7 +4353,9 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
 		_originY = posY;
 		ActionInterval *_floatAwayAction;
 
-		if (floatHeight == 64)
+		if (!isHorizontalKnockback)
+			_floatAwayAction = JumpTo::create(1.0f, Vec2(posX, posY), floatHeight, 1);
+		else if (floatHeight == 64)
 			_floatAwayAction = JumpTo::create(0.8f, Vec2(posX + (_isFlipped ? 64 : -64), posY), 64, 1);
 		else if (floatHeight == 128)
 			_floatAwayAction = JumpTo::create(1.0f, Vec2(posX + (_isFlipped ? 128 : -128), posY), 64, 1);

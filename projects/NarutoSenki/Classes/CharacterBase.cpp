@@ -602,6 +602,10 @@ void CharacterBase::acceptAttack(Ref *object)
 							autoFlip(attacker);
 							floatUP(128, true);
 						}
+						else if (hitType == "f3_hit")
+						{
+							floatUP(128, true);
+						}
 						else if (hitType == "b_hit")
 						{
 							autoFlip(attacker);
@@ -926,6 +930,16 @@ void CharacterBase::acceptAttack(Ref *object)
 						else if (hitType == "f2_hit")
 						{
 							autoFlip(attacker);
+							if (_state != State::OATTACK ||
+								(_state == State::OATTACK &&
+								 (attacker->_state == State::O2ATTACK ||
+								  attacker->_state == State::OATTACK)))
+							{
+								floatUP(128, true);
+							}
+						}
+						else if (hitType == "f3_hit")
+						{
 							if (_state != State::OATTACK ||
 								(_state == State::OATTACK &&
 								 (attacker->_state == State::O2ATTACK ||

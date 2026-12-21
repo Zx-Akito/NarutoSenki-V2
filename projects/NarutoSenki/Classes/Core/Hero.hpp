@@ -9,6 +9,8 @@ class Hero : public CharacterBase
 	friend class CommandSystem;
 
 private:
+	// Retained when a custom hero changes to one of its source character's forms.
+	string _customName;
 	Sprite *rebornSprite = nullptr;
 	CCLabelBMFont *rebornLabel = nullptr;
 	// Hero *proxy = nullptr;
@@ -54,6 +56,10 @@ public:
 	{
 		// Custom characters use the mapped source character's class and logic.
 		const string name = CharacterAlias::resolve(rawName);
+		if (CharacterAlias::isAlias(rawName))
+			_customName = rawName;
+		const string oldSourceName = _sourceName;
+		_sourceName = name;
 
 		clearActionData();
 		setRole(role);
@@ -71,8 +77,10 @@ public:
 			return "";
 		};
 
-		// Prefer a custom XML for its own sprites and stats, then fall back to the source XML.
-		string fpath = findUnitXml(rawName);
+		// Keep custom XML active across source-form changes when it exists.
+		string fpath = _customName.empty() ? "" : findUnitXml(_customName);
+		if (fpath.empty())
+			fpath = findUnitXml(rawName);
 		if (fpath.empty())
 			fpath = findUnitXml(name);
 		if (fpath.empty())
@@ -85,7 +93,7 @@ public:
 
 		for (int n = 1; n <= 5; ++n)
 		{
-			string donor = CharacterAlias::skillSource(rawName, n);
+			string donor = CharacterAlias::skillSource(_customName.empty() ? rawName : _customName, n);
 			if (donor.empty())
 				continue;
 			string donorPath = findUnitXml(donor);
@@ -293,16 +301,16 @@ public:
 
 		if (!getName().empty() && isPlayer())
 		{
-			auto oldCharName = getName();
-			bool isUpdateUI = oldCharName != name;
-			setName(name);
+			const string &characterName = _customName.empty() ? rawName : _customName;
+			bool isUpdateUI = oldSourceName != name;
+			setName(characterName);
 
 			if (isUpdateUI)
 				getGameLayer()->updateHudSkillButtons();
 		}
 		else
 		{
-			setName(name);
+			setName(_customName.empty() ? rawName : _customName);
 		}
 
 		initAction();
@@ -513,7 +521,7 @@ public:
 		stopAllActions();
 		_state = State::DEAD;
 
-		if (!_monsterArray.empty() && getName() != HeroEnum::Minato)
+		if (!_monsterArray.empty() && getSourceName() != HeroEnum::Minato)
 		{
 			for (auto mo : _monsterArray)
 			{
@@ -656,17 +664,17 @@ public:
 	/** Character Macros */
 
 #define match_char_exp(_name, _fn, _name2, _fn2) \
-	if (getName() == _name)                      \
+	if (getSourceName() == _name)                 \
 		_fn;                                     \
-	else if (getName() == _name2)                \
+	else if (getSourceName() == _name2)           \
 		_fn2;
 
 #define match_char_exp3(_name, _fn, _name2, _fn2, _name3, _fn3)            \
-	match_char_exp(_name, _fn, _name2, _fn2) else if (getName() == _name3) \
+	match_char_exp(_name, _fn, _name2, _fn2) else if (getSourceName() == _name3) \
 		_fn3;
 
 #define match_char_exp4(_name, _fn, _name2, _fn2, _name3, _fn3, _name4, _fn4)             \
-	match_char_exp3(_name, _fn, _name2, _fn2, _name3, _fn3) else if (getName() == _name4) \
+	match_char_exp3(_name, _fn, _name2, _fn2, _name3, _fn3) else if (getSourceName() == _name4) \
 		_fn4;
 
 protected:

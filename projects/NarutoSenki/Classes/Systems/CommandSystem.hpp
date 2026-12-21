@@ -80,7 +80,7 @@ private:
 		   {
 			   Vector<SpriteFrame *> spriteFrames;
 
-			   if (thiz->getName() == HeroEnum::Tenten)
+			   if (thiz->getSourceName() == HeroEnum::Tenten)
 			   {
 				   int i = 1;
 				   while (i < 11)
@@ -117,7 +117,7 @@ private:
 			   if (thiz->notFindHero(0))
 			   {
 				   if (thiz->notFindFlog(0) ||
-					   thiz->getName() == HeroEnum::RikudoNaruto || thiz->getName() == HeroEnum::SageNaruto)
+					   thiz->getSourceName() == HeroEnum::RikudoNaruto || thiz->getSourceName() == HeroEnum::SageNaruto)
 					   thiz->_mainTarget = nullptr;
 			   }
 
@@ -128,8 +128,8 @@ private:
 					   sourceMonName == SkillEnum::SandBall ||
 					   sourceMonName == SkillEnum::Sabaku ||
 					   sourceMonName == SkillEnum::Yataikuzu ||
-					   thiz->getName() == HeroEnum::Lee ||
-					   thiz->getName() == HeroEnum::RockLee)
+					   thiz->getSourceName() == HeroEnum::Lee ||
+					   thiz->getSourceName() == HeroEnum::RockLee)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY : thiz->_mainTarget->getPositionY());
 				   }
@@ -202,7 +202,7 @@ private:
 				   }
 			   }
 
-			   if (thiz->getName() == HeroEnum::Sakura)
+			   if (thiz->getSourceName() == HeroEnum::Sakura)
 			   {
 				   float posY = thiz->getPositionY();
 				   if (!thiz->_originY)
@@ -320,7 +320,7 @@ private:
 					   hero->_state == State::DEAD &&
 					   hero->rebornSprite &&
 					   hero->isPlayerOrCom() &&
-					   hero->getName() != HeroEnum::Kakuzu)
+					   hero->getSourceName() != HeroEnum::Kakuzu)
 				   {
 					   Vec2 sp = hero->getPosition() - thiz->getPosition();
 					   if (abs(sp.x) <= 48 && abs(sp.y) <= 48)

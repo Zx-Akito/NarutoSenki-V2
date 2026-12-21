@@ -433,7 +433,7 @@ void Monster::setResume()
 	}
 	else
 	{
-		if (_master && _master->getName() == HeroEnum::Shikamaru)
+		if (_master && _master->getSourceName() == HeroEnum::Shikamaru)
 		{
 			_master->idle();
 		}

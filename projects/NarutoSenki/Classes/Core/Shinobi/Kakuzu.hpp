@@ -252,17 +252,17 @@ class Kakuzu : public Hero
 
 		for (auto mo : _monsterArray)
 		{
-			if (mo->getName() == KugutsuEnum::MaskRaiton)
+			if (mo->getSourceName() == KugutsuEnum::MaskRaiton)
 			{
 				countMon++;
 				isRaiton = true;
 			}
-			if (mo->getName() == KugutsuEnum::MaskFuton)
+			if (mo->getSourceName() == KugutsuEnum::MaskFuton)
 			{
 				countMon++;
 				isFuton = true;
 			}
-			if (mo->getName() == KugutsuEnum::MaskKaton)
+			if (mo->getSourceName() == KugutsuEnum::MaskKaton)
 			{
 				countMon++;
 				isKaton = true;

@@ -38,8 +38,11 @@ public:
 	virtual void		setHPbar();
 	virtual void		changeHPbar();
 	virtual void		setShadows();
+	// Keep the displayed custom name separate from the source form used by gameplay.
+	const string		&getSourceName() const { return _sourceName.empty() ? _name : _sourceName; }
 
 	PPROP(string, _name, Name);
+	string				_sourceName;
 	PPROP(Role, _role, Role);
 	PPROP(Group, _group, Group);
 	VPROP(int, _charId, CharId);

@@ -398,7 +398,7 @@ void CharacterBase::acceptAttack(Ref *object)
 	if (!onAcceptAttack(attacker))
 		return;
 
-	if (attacker->getName() == HeroEnum::Hiruzen && attacker->_state == State::O2ATTACK)
+	if (attacker->getSourceName() == HeroEnum::Hiruzen && attacker->_state == State::O2ATTACK)
 	{
 		isCannotMiss = true; // TODO: Add this as a parameter of CharacterBase::acceptAttack
 	}
@@ -476,15 +476,15 @@ void CharacterBase::acceptAttack(Ref *object)
 					return;
 				setDamage(attacker);
 
-				if (attacker->getName() == ProjectileEnum::HiraishinKunai ||
-					attacker->getName() == ProjectileEnum::Shintenshin)
+				if (attacker->getSourceName() == ProjectileEnum::HiraishinKunai ||
+					attacker->getSourceName() == ProjectileEnum::Shintenshin)
 				{
 					if (isPlayerOrCom() && isNotGuardian() && _state != State::DEAD)
 					{
 						attacker->stopAllActions();
 						attacker->dealloc();
 
-						if (attacker->getName() == ProjectileEnum::Shintenshin && !attacker->_isCatchOne)
+						if (attacker->getSourceName() == ProjectileEnum::Shintenshin && !attacker->_isCatchOne)
 						{
 							attacker->_isCatchOne = true;
 							if (attacker->_master)
@@ -643,10 +643,10 @@ void CharacterBase::acceptAttack(Ref *object)
 								setKnockLength(1);
 							}
 
-							if (attacker->getName() == HeroEnum::Kakuzu && _sticker)
+							if (attacker->getSourceName() == HeroEnum::Kakuzu && _sticker)
 							{
 								CharacterBase *stHero = _sticker;
-								if (stHero->getName() == HeroEnum::Kakuzu && stHero->hearts <= 4)
+								if (stHero->getSourceName() == HeroEnum::Kakuzu && stHero->hearts <= 4)
 								{
 									attacker->hearts += 1;
 
@@ -662,7 +662,7 @@ void CharacterBase::acceptAttack(Ref *object)
 									int monCount = 0;
 									for (auto mo : attacker->getMonsterArray())
 									{
-										if (mo->getName() != "Traps")
+										if (mo->getSourceName() != "Traps")
 										{
 											monCount++;
 										}
@@ -674,10 +674,10 @@ void CharacterBase::acceptAttack(Ref *object)
 									}
 								}
 							}
-							else if (attacker->getName() == HeroEnum::Nagato && _sticker)
+							else if (attacker->getSourceName() == HeroEnum::Nagato && _sticker)
 							{
 								CharacterBase *stHero = _sticker;
-								if (stHero->getName() == HeroEnum::Nagato && stHero->hearts <= 2)
+								if (stHero->getSourceName() == HeroEnum::Nagato && stHero->hearts <= 2)
 									attacker->hearts += 1;
 							}
 
@@ -690,12 +690,12 @@ void CharacterBase::acceptAttack(Ref *object)
 								setKnockLength(1);
 							}
 							if (hurt() &&
-								(!attacker->_isCatchOne || attacker->getName() == SkillEnum::FakeMinato))
+								(!attacker->_isCatchOne || attacker->getSourceName() == SkillEnum::FakeMinato))
 							{
 								attacker->_isCatchOne = true;
 								if (attacker->_master)
 								{
-									if (attacker->getName() == SkillEnum::FakeMinato)
+									if (attacker->getSourceName() == SkillEnum::FakeMinato)
 									{
 										setPosition(Vec2(attacker->_master->_isFlipped ? attacker->_master->getPositionX() - 64 : attacker->_master->getPositionX() + 64,
 														 attacker->_master->getPositionY() + 2));
@@ -792,14 +792,14 @@ void CharacterBase::acceptAttack(Ref *object)
 								  attacker->_state == State::OATTACK)))
 							{
 								if (attacker->_isCatchOne == false ||
-									attacker->getName() == SkillEnum::Shenwei)
+									attacker->getSourceName() == SkillEnum::Shenwei)
 								{
 									if (attacker->_master)
 									{
-										if (attacker->getName() == SkillEnum::Kuroari ||
-											attacker->getName() == SkillEnum::Shenwei ||
-											attacker->getName() == SkillEnum::Sabaku ||
-											attacker->getName() == SkillEnum::Shenwei2)
+										if (attacker->getSourceName() == SkillEnum::Kuroari ||
+											attacker->getSourceName() == SkillEnum::Shenwei ||
+											attacker->getSourceName() == SkillEnum::Sabaku ||
+											attacker->getSourceName() == SkillEnum::Shenwei2)
 										{
 											if (hardHurt(3000, false, true, false, false))
 											{
@@ -807,7 +807,7 @@ void CharacterBase::acceptAttack(Ref *object)
 												scheduleOnce(schedule_selector(CharacterBase::reCatched), 2.9f);
 											}
 										}
-										else if (attacker->getName() == SkillEnum::SandBall)
+										else if (attacker->getSourceName() == SkillEnum::SandBall)
 										{
 											if (hardHurt(1000, false, true, false, false))
 											{
@@ -815,10 +815,10 @@ void CharacterBase::acceptAttack(Ref *object)
 												scheduleOnce(schedule_selector(CharacterBase::reCatched), 0.9f);
 											}
 										}
-										else if (attacker->_master->getName() == HeroEnum::Shikamaru)
+										else if (attacker->_master->getSourceName() == HeroEnum::Shikamaru)
 										{
 											bool underAttack = false;
-											if (attacker->getName() == SkillEnum::KageHand)
+											if (attacker->getSourceName() == SkillEnum::KageHand)
 											{
 												underAttack = hardHurt(6000, false, false, true, false);
 												if (underAttack)
@@ -831,8 +831,8 @@ void CharacterBase::acceptAttack(Ref *object)
 													scheduleOnce(schedule_selector(CharacterBase::removeLostBlood), 6.0f);
 												}
 											}
-											else if (attacker->getName() == SkillEnum::QuanRen ||
-													 attacker->getName() == SkillEnum::KageBom)
+											else if (attacker->getSourceName() == SkillEnum::QuanRen ||
+													 attacker->getSourceName() == SkillEnum::KageBom)
 											{
 												underAttack = hardHurt(3000, false, false, true, false);
 											}
@@ -844,12 +844,12 @@ void CharacterBase::acceptAttack(Ref *object)
 												getGameLayer()->reorderChild(this, -getPositionY());
 											}
 										}
-										else if (attacker->_master->getName() == HeroEnum::Itachi ||
-												 attacker->_master->getName() == HeroEnum::Chiyo)
+										else if (attacker->_master->getSourceName() == HeroEnum::Itachi ||
+												 attacker->_master->getSourceName() == HeroEnum::Chiyo)
 										{
 											bool underAttack = false;
 
-											if (attacker->_master->getName() == HeroEnum::Chiyo)
+											if (attacker->_master->getSourceName() == HeroEnum::Chiyo)
 											{
 												underAttack = hardHurt(2000, false, false, true, false);
 											}
@@ -864,11 +864,11 @@ void CharacterBase::acceptAttack(Ref *object)
 												getGameLayer()->reorderChild(this, -getPositionY());
 											}
 										}
-										else if (attacker->_master->getName() == HeroEnum::Nagato)
+										else if (attacker->_master->getSourceName() == HeroEnum::Nagato)
 										{
 											bool underAttack = false;
 
-											if (attacker->getName() == HeroEnum::NarakaPath)
+											if (attacker->getSourceName() == HeroEnum::NarakaPath)
 												underAttack = hardHurt(2000, false, false, true, false);
 
 											if (underAttack)
@@ -881,8 +881,8 @@ void CharacterBase::acceptAttack(Ref *object)
 									}
 									else
 									{
-										if (attacker->getName() == HeroEnum::Lee ||
-											attacker->getName() == HeroEnum::RockLee)
+										if (attacker->getSourceName() == HeroEnum::Lee ||
+											attacker->getSourceName() == HeroEnum::RockLee)
 										{
 											if (hardHurt(1000, false, true, false, false))
 											{
@@ -890,7 +890,7 @@ void CharacterBase::acceptAttack(Ref *object)
 												scheduleOnce(schedule_selector(CharacterBase::reCatched), 1.1f);
 											}
 										}
-										else if (attacker->getName() == HeroEnum::Kakuzu)
+										else if (attacker->getSourceName() == HeroEnum::Kakuzu)
 										{
 											bool underAttack = false;
 
@@ -908,7 +908,7 @@ void CharacterBase::acceptAttack(Ref *object)
 												getGameLayer()->reorderChild(this, -getPositionY());
 											}
 										}
-										else if (attacker->getName() == HeroEnum::Tobi)
+										else if (attacker->getSourceName() == HeroEnum::Tobi)
 										{
 											if (!_isArmored)
 											{
@@ -1313,14 +1313,14 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 	else
 		criticalValue = rand() % 50;
 
-	if (attacker->getName() == HeroEnum::Hidan && attacker->_skillChangeBuffValue)
+	if (attacker->getSourceName() == HeroEnum::Hidan && attacker->_skillChangeBuffValue)
 	{
 		realValue = attackValue + criticalValue;
 	}
 	else
 	{
 		bool isCannotMiss = false; // is this attack has 100 percent accuracy
-		if (attacker->getName() == HeroEnum::Hiruzen && attacker->_state == State::O2ATTACK)
+		if (attacker->getSourceName() == HeroEnum::Hiruzen && attacker->_state == State::O2ATTACK)
 		{
 			isCannotMiss = true;
 		}
@@ -1348,14 +1348,14 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 				if (hasArmor)
 					decreaseRating += 0.25f;
 
-				if (getName() == HeroEnum::Kakuzu && _skillChangeBuffValue)
+				if (getSourceName() == HeroEnum::Kakuzu && _skillChangeBuffValue)
 					decreaseRating += 0.25f;
 
-				if (getName() == HeroEnum::Chiyo)
+				if (getSourceName() == HeroEnum::Chiyo)
 				{
 					for (auto mo : _monsterArray)
 					{
-						if (mo->getName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK)
+						if (mo->getSourceName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK)
 						{
 							Vec2 sp = mo->getPosition() - getPosition();
 							if (sp.x <= 48)
@@ -1380,11 +1380,11 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 	if (isClone() && _master && !_master->_isControlled)
 	{
 		uint32_t boundValue = 0;
-		if (getName() == HeroEnum::Naruto)
+		if (getSourceName() == HeroEnum::Naruto)
 			boundValue = realValue * 15 / 100;
-		else if (getName() == HeroEnum::SageNaruto)
+		else if (getSourceName() == HeroEnum::SageNaruto)
 			boundValue = realValue * 25 / 100;
-		else if (getName() == HeroEnum::RikudoNaruto)
+		else if (getSourceName() == HeroEnum::RikudoNaruto)
 			boundValue = realValue * 35 / 100;
 
 		// 4v4
@@ -1427,9 +1427,9 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 		}
 
 		bool isGainable = true;
-		if (getName() == HeroEnum::Tsunade && _skillChangeBuffValue)
+		if (getSourceName() == HeroEnum::Tsunade && _skillChangeBuffValue)
 			isGainable = false;
-		if (attacker->getName() == HeroEnum::Hinata && attacker->_skillUPBuffValue)
+		if (attacker->getSourceName() == HeroEnum::Hinata && attacker->_skillUPBuffValue)
 			isGainable = false;
 
 		if (isGainable)
@@ -1440,7 +1440,7 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 	{
 		uint32_t gainValue = 0;
 
-		if (attacker->getName() == HeroEnum::Kisame && attacker->_skillChangeBuffValue)
+		if (attacker->getSourceName() == HeroEnum::Kisame && attacker->_skillChangeBuffValue)
 		{
 			if (currentAttacker->isAttackGainCKR)
 				gainValue = realValue * 80 / 100;
@@ -1619,16 +1619,16 @@ void CharacterBase::setItem(ABType type)
 	if (_isControlled)
 		return;
 
-	if (getName() == HeroEnum::Kankuro ||
-		getName() == HeroEnum::Chiyo ||
-		getName() == HeroEnum::Kiba ||
-		getName() == HeroEnum::Kakuzu)
+	if (getSourceName() == HeroEnum::Kankuro ||
+		getSourceName() == HeroEnum::Chiyo ||
+		getSourceName() == HeroEnum::Kiba ||
+		getSourceName() == HeroEnum::Kakuzu)
 	{
 		if (hasMonsterArrayAny())
 		{
 			for (auto mo : _monsterArray)
 			{
-				if (mo->getName() != "Traps")
+				if (mo->getSourceName() != "Traps")
 				{
 					mo->setItem(Item1);
 				}
@@ -2009,9 +2009,9 @@ void CharacterBase::setAttackBox(const string &effectType)
 
 	if (_state == State::HURT)
 	{
-		if (getName() == HeroEnum::Sasuke ||
-			getName() == HeroEnum::ImmortalSasuke ||
-			getName() == HeroEnum::NarakaPath)
+		if (getSourceName() == HeroEnum::Sasuke ||
+			getSourceName() == HeroEnum::ImmortalSasuke ||
+			getSourceName() == HeroEnum::NarakaPath)
 		{
 			increaseHpAndUpdateUI(260);
 
@@ -2025,7 +2025,7 @@ void CharacterBase::setAttackBox(const string &effectType)
 			_attackRangeX = _spcAttackRangeX1;
 			_attackRangeY = _spcAttackRangeY1;
 		}
-		// else if (getName() == HeroEnum::Nagato)
+		// else if (getSourceName() == HeroEnum::Nagato)
 		// {
 		// 	uint realValue;
 
@@ -2033,7 +2033,7 @@ void CharacterBase::setAttackBox(const string &effectType)
 		// 	CharacterBase *currentAttacker = attacker->_master ? attacker->_master : attacker;
 		// 	float gainValue = 0;
 
-		// 	if (attacker->getName() == HeroEnum::Nagato)
+		// 	if (attacker->getSourceName() == HeroEnum::Nagato)
 		// 	{
 		// 		if (currentAttacker->isAttackGainCKR)
 		// 			gainValue = realValue * 80 / 100;
@@ -2221,8 +2221,8 @@ void CharacterBase::setBuff(int buffValue)
 					{
 						if (!hero->_isVisable)
 						{
-							if (hero->getName() == HeroEnum::Konan ||
-								hero->getName() == HeroEnum::Deidara)
+							if (hero->getSourceName() == HeroEnum::Konan ||
+								hero->getSourceName() == HeroEnum::Deidara)
 							{
 								hero->unschedule(schedule_selector(CharacterBase::disableBuff));
 							}
@@ -2239,7 +2239,7 @@ void CharacterBase::setBuff(int buffValue)
 					}
 				}
 			}
-			if (getName() == HeroEnum::Neji)
+			if (getSourceName() == HeroEnum::Neji)
 			{
 				_isArmored = true;
 			}
@@ -2249,9 +2249,9 @@ void CharacterBase::setBuff(int buffValue)
 	{
 		_skillChangeBuffValue = buffValue;
 
-		if (getName() == HeroEnum::Shino ||
-			getName() == HeroEnum::Sai ||
-			getName() == HeroEnum::Deidara)
+		if (getSourceName() == HeroEnum::Shino ||
+			getSourceName() == HeroEnum::Sai ||
+			getSourceName() == HeroEnum::Deidara)
 		{
 			if (_skillChangeBuffValue == 17)
 			{
@@ -2264,15 +2264,15 @@ void CharacterBase::setBuff(int buffValue)
 				scheduleOnce(schedule_selector(CharacterBase::resumeAction), buffStayTime);
 			}
 		}
-		else if (getName() == HeroEnum::Kiba)
+		else if (getSourceName() == HeroEnum::Kiba)
 		{
 			if (_skillChangeBuffValue == 18)
 			{
 				scheduleOnce(schedule_selector(CharacterBase::resumeAction), buffStayTime);
 			}
 		}
-		else if ((getName() == HeroEnum::ImmortalSasuke ||
-				  getName() == HeroEnum::Sasuke) &&
+		else if ((getSourceName() == HeroEnum::ImmortalSasuke ||
+				  getSourceName() == HeroEnum::Sasuke) &&
 				 _skillChangeBuffValue == 18)
 		{
 			unschedule(schedule_selector(CharacterBase::resumeAction));
@@ -2284,7 +2284,7 @@ void CharacterBase::setBuff(int buffValue)
 
 			scheduleOnce(schedule_selector(CharacterBase::resumeAction), buffStayTime);
 		}
-		else if (getName() == HeroEnum::Minato)
+		else if (getSourceName() == HeroEnum::Minato)
 		{
 			if (_skillChangeBuffValue == 18)
 			{
@@ -2294,16 +2294,16 @@ void CharacterBase::setBuff(int buffValue)
 		else
 		{
 			if (isNotGuardian() &&
-				getName() != HeroEnum::Kankuro &&
-				getName() != HeroEnum::Chiyo &&
-				getName() != HeroEnum::Hiruzen &&
-				getName() != HeroEnum::Suigetsu &&
-				getName() != HeroEnum::Jugo &&
-				getName() != HeroEnum::Kisame &&
-				getName() != KugutsuEnum::Parents &&
-				getName() != HeroEnum::Lee &&
-				getName() != HeroEnum::RockLee &&
-				getName() != HeroEnum::Nagato)
+				getSourceName() != HeroEnum::Kankuro &&
+				getSourceName() != HeroEnum::Chiyo &&
+				getSourceName() != HeroEnum::Hiruzen &&
+				getSourceName() != HeroEnum::Suigetsu &&
+				getSourceName() != HeroEnum::Jugo &&
+				getSourceName() != HeroEnum::Kisame &&
+				getSourceName() != KugutsuEnum::Parents &&
+				getSourceName() != HeroEnum::Lee &&
+				getSourceName() != HeroEnum::RockLee &&
+				getSourceName() != HeroEnum::Nagato)
 			{
 				scheduleOnce(schedule_selector(CharacterBase::resumeAction), buffStayTime);
 			}
@@ -2323,7 +2323,7 @@ void CharacterBase::setBuff(int buffValue)
 	else if (_attackType == "gBuff")
 	{
 		_skillChangeBuffValue = buffValue;
-		if (getName() == HeroEnum::Nagato)
+		if (getSourceName() == HeroEnum::Nagato)
 		{
 			if (_skillChangeBuffValue == 18 && hearts == 1)
 			{
@@ -2464,7 +2464,7 @@ void CharacterBase::disableBuff(float dt)
 		setSAttackValue3(getSAttackValue3() - _skillUPBuffValue);
 		_skillUPBuffValue = 0;
 
-		if (getName() == HeroEnum::Neji)
+		if (getSourceName() == HeroEnum::Neji)
 		{
 			_isArmored = false;
 		}
@@ -2485,7 +2485,7 @@ void CharacterBase::disableBuff(float dt)
 		if (_shadow)
 			_shadow->setVisible(true);
 	}
-	else if (_skillChangeBuffValue && getName() == HeroEnum::Tobi)
+	else if (_skillChangeBuffValue && getSourceName() == HeroEnum::Tobi)
 	{
 		setOpacity(255);
 	}
@@ -2493,7 +2493,7 @@ void CharacterBase::disableBuff(float dt)
 
 void CharacterBase::disableDebuff(float dt)
 {
-	if ((getName() == HeroEnum::ImmortalSasuke || getName() == HeroEnum::Itachi) && _isArmored)
+	if ((getSourceName() == HeroEnum::ImmortalSasuke || getSourceName() == HeroEnum::Itachi) && _isArmored)
 	{
 		return;
 	}
@@ -2514,7 +2514,7 @@ void CharacterBase::healBuff(float dt)
 	}
 	int limitTime = 10000;
 
-	if (getName() == HeroEnum::Tsunade)
+	if (getSourceName() == HeroEnum::Tsunade)
 	{
 		limitTime = 15000;
 	}
@@ -2528,7 +2528,7 @@ void CharacterBase::healBuff(float dt)
 		return;
 	}
 
-	if (getName() == HeroEnum::Karin)
+	if (getSourceName() == HeroEnum::Karin)
 	{
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
@@ -2558,13 +2558,13 @@ void CharacterBase::healBuff(float dt)
 			}
 		}
 	}
-	else if (getName() == HeroEnum::Chiyo)
+	else if (getSourceName() == HeroEnum::Chiyo)
 	{
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
 			if (getGroup() == hero->getGroup() &&
 				hero->isPlayerOrCom() &&
-				hero->getName() != HeroEnum::Chiyo)
+				hero->getSourceName() != HeroEnum::Chiyo)
 			{
 				Vec2 sp = hero->getPosition() - getPosition();
 				if (abs(sp.x) <= kAttackRange)
@@ -2585,7 +2585,7 @@ void CharacterBase::healBuff(float dt)
 			}
 		}
 	}
-	else if (getName() == SummonEnum::Slug)
+	else if (getSourceName() == SummonEnum::Slug)
 	{
 		auto list = isAkatsukiGroup()
 						? getGameLayer()->_AkatsukiFlogArray
@@ -2604,8 +2604,8 @@ void CharacterBase::healBuff(float dt)
 			}
 		}
 	}
-	else if (getName() == HeroEnum::Sakura ||
-			 getName() == HeroEnum::Tsunade)
+	else if (getSourceName() == HeroEnum::Sakura ||
+			 getSourceName() == HeroEnum::Tsunade)
 	{
 		increaseHpAndUpdateUI(_healBuffValue);
 	}
@@ -2632,7 +2632,7 @@ void CharacterBase::dehealBuff(float dt)
 
 	for (auto hero : getGameLayer()->_CharacterArray)
 	{
-		if (hero->getName() == HeroEnum::Asuma)
+		if (hero->getSourceName() == HeroEnum::Asuma)
 			_slayer = hero;
 	}
 
@@ -2653,7 +2653,7 @@ void CharacterBase::lostBlood(float dt)
 
 	for (auto hero : getGameLayer()->_CharacterArray)
 	{
-		if (hero->getCharId() == lbAttackerId && hero->getName() == HeroEnum::Shikamaru)
+		if (hero->getCharId() == lbAttackerId && hero->getSourceName() == HeroEnum::Shikamaru)
 		{
 			_slayer = hero;
 			lbAttackerId = -1;
@@ -2683,7 +2683,7 @@ void CharacterBase::changeAction()
 
 void CharacterBase::changeAction2()
 {
-	if (getName() == HeroEnum::Minato)
+	if (getSourceName() == HeroEnum::Minato)
 	{
 		_attackValue = getSpcAttackValue2();
 		setAttackType(getSpcAttack2Type());
@@ -2692,7 +2692,7 @@ void CharacterBase::changeAction2()
 
 		setSkill2Action(createAnimation(skillSPC2Array, 10, false, true));
 	}
-	else if (getName() == HeroEnum::Nagato)
+	else if (getSourceName() == HeroEnum::Nagato)
 	{
 		if (_skillChangeBuffValue == 18)
 		{
@@ -2722,11 +2722,11 @@ void CharacterBase::setActionResume()
 
 void CharacterBase::setActionResume2()
 {
-	if (getName() == HeroEnum::Minato)
+	if (getSourceName() == HeroEnum::Minato)
 	{
 		setSkill2Action(createAnimation(skill2Array, 10, false, true));
 	}
-	else if (getName() == HeroEnum::Nagato)
+	else if (getSourceName() == HeroEnum::Nagato)
 	{
 		if (_skillChangeBuffValue == 18)
 		{
@@ -2912,7 +2912,7 @@ void CharacterBase::setClone(int cloneTime)
 	Hero *clone = createClone(cloneTime);
 	if (clone == nullptr)
 	{
-		CCLOG("Current character %s can not create clone", getName().c_str());
+		CCLOG("Current character %s can not create clone", getSourceName().c_str());
 		return;
 	}
 
@@ -2928,8 +2928,8 @@ void CharacterBase::setClone(int cloneTime)
 
 	clone->setPosition(Vec2(getPositionX() + (_isFlipped ? -32 : 32), getPositionY() - 1));
 
-	if ((getName() == HeroEnum::SageNaruto || getName() == HeroEnum::Naruto) ||
-		(getName() == HeroEnum::RikudoNaruto && cloneTime == 10))
+	if ((getSourceName() == HeroEnum::SageNaruto || getSourceName() == HeroEnum::Naruto) ||
+		(getSourceName() == HeroEnum::RikudoNaruto && cloneTime == 10))
 	{
 		clone->setHPValue(getHP(), false);
 	}
@@ -2946,7 +2946,7 @@ void CharacterBase::setClone(int cloneTime)
 	clone->setHPbar();
 	clone->_hpBar->getHPBAR()->setScaleX(clone->getHpPercent());
 
-	if (getName() == HeroEnum::RikudoNaruto && cloneTime == 9)
+	if (getSourceName() == HeroEnum::RikudoNaruto && cloneTime == 9)
 	{
 		if (clone->_hpBar)
 		{
@@ -2954,7 +2954,7 @@ void CharacterBase::setClone(int cloneTime)
 		}
 		clone->setNAttackValue(1060);
 	}
-	else if (getName() == HeroEnum::Kakashi)
+	else if (getSourceName() == HeroEnum::Kakashi)
 	{
 		clone->setNAttackValue(1060);
 	}
@@ -3402,11 +3402,11 @@ void CharacterBase::setMonPer(float dt)
 {
 	auto monster = Monster::create();
 
-	if (getName() == HeroEnum::Deidara)
+	if (getSourceName() == HeroEnum::Deidara)
 	{
 		monster->setID("Spider", Role::Mon, _group);
 	}
-	else if (getName() == HeroEnum::Sai)
+	else if (getSourceName() == HeroEnum::Sai)
 	{
 		monster->setID("Mouse", Role::Mon, _group);
 		setSound("Audio/Sai/ink_mouse.ogg");
@@ -3438,8 +3438,8 @@ void CharacterBase::setTrap(const string &trapName)
 				{
 					if (!hero->_isVisable)
 					{
-						if (hero->getName() == HeroEnum::Konan ||
-							hero->getName() == HeroEnum::Deidara)
+						if (hero->getSourceName() == HeroEnum::Konan ||
+							hero->getSourceName() == HeroEnum::Deidara)
 						{
 							hero->unschedule(schedule_selector(CharacterBase::disableBuff));
 						}
@@ -3457,7 +3457,7 @@ void CharacterBase::setTrap(const string &trapName)
 			}
 		}
 
-		if (getName() == HeroEnum::ImmortalSasuke)
+		if (getSourceName() == HeroEnum::ImmortalSasuke)
 		{
 			Vec2 targetPoint = _mainTarget ? _mainTarget->getPosition() : getPosition();
 
@@ -3565,15 +3565,15 @@ void CharacterBase::setMonAttack(int skillNum)
 {
 	for (auto mo : _monsterArray)
 	{
-		if (mo->getName() != "Traps")
+		if (mo->getSourceName() != "Traps")
 		{
-			if (getName() == HeroEnum::Kiba)
+			if (getSourceName() == HeroEnum::Kiba)
 			{
 				mo->attack(SKILL1);
 			}
-			else if (getName() == HeroEnum::Kankuro)
+			else if (getSourceName() == HeroEnum::Kankuro)
 			{
-				if (mo->getName() == KugutsuEnum::Karasu)
+				if (mo->getSourceName() == KugutsuEnum::Karasu)
 				{
 					if (skillNum == 1)
 					{
@@ -3585,9 +3585,9 @@ void CharacterBase::setMonAttack(int skillNum)
 					}
 				}
 			}
-			else if (getName() == HeroEnum::Chiyo)
+			else if (getSourceName() == HeroEnum::Chiyo)
 			{
-				if (mo->getName() == KugutsuEnum::Parents)
+				if (mo->getSourceName() == KugutsuEnum::Parents)
 				{
 					if (skillNum == 1 && !mo->_skillChangeBuffValue)
 					{
@@ -3599,8 +3599,8 @@ void CharacterBase::setMonAttack(int skillNum)
 					}
 				}
 			}
-			else if (getName() == HeroEnum::Itachi ||
-					 getName() == HeroEnum::ImmortalSasuke)
+			else if (getSourceName() == HeroEnum::Itachi ||
+					 getSourceName() == HeroEnum::ImmortalSasuke)
 			{
 				if (_state == State::NATTACK)
 				{
@@ -3616,8 +3616,8 @@ void CharacterBase::setTransform()
 	CCNotificationCenter::sharedNotificationCenter()->removeObserver(this, "acceptAttack");
 	unschedule(schedule_selector(CharacterBase::dehealBuff));
 
-	if (getName() == HeroEnum::Lee ||
-		getName() == HeroEnum::RockLee)
+	if (getSourceName() == HeroEnum::Lee ||
+		getSourceName() == HeroEnum::RockLee)
 	{
 		removeBuffEffect("dhBuff");
 	}
@@ -3637,19 +3637,19 @@ void CharacterBase::setTransform()
 	auto oldHP = getHP();
 
 	// NOTE: Update HudLayer logic was moved to Hero::setID
-	if (getName() == HeroEnum::Naruto)
+	if (getSourceName() == HeroEnum::Naruto)
 		setID(HeroEnum::SageNaruto, _role, _group);
-	else if (getName() == HeroEnum::SageNaruto)
+	else if (getSourceName() == HeroEnum::SageNaruto)
 		setID(HeroEnum::RikudoNaruto, _role, _group);
-	else if (getName() == HeroEnum::Jiraiya)
+	else if (getSourceName() == HeroEnum::Jiraiya)
 		setID(HeroEnum::SageJiraiya, _role, _group);
-	else if (getName() == HeroEnum::Sasuke)
+	else if (getSourceName() == HeroEnum::Sasuke)
 		setID(HeroEnum::ImmortalSasuke, _role, _group);
-	else if (getName() == HeroEnum::Lee)
+	else if (getSourceName() == HeroEnum::Lee)
 		setID(HeroEnum::RockLee, _role, _group);
-	else if (getName() == HeroEnum::RockLee)
+	else if (getSourceName() == HeroEnum::RockLee)
 		setID(HeroEnum::Lee, _role, _group);
-	else if (getName() == HeroEnum::Pain)
+	else if (getSourceName() == HeroEnum::Pain)
 		setID(HeroEnum::Nagato, _role, _group);
 
 	setNAttackValue(oldNAttackValue);
@@ -3815,8 +3815,8 @@ void CharacterBase::sAttack(ABType type)
 	{
 		if (!_isVisable)
 		{
-			if (getName() == HeroEnum::Konan ||
-				getName() == HeroEnum::Deidara)
+			if (getSourceName() == HeroEnum::Konan ||
+				getSourceName() == HeroEnum::Deidara)
 			{
 				unschedule(schedule_selector(CharacterBase::disableBuff));
 			}
@@ -3895,8 +3895,8 @@ void CharacterBase::oAttack(ABType type)
 		}
 		if (!_isVisable)
 		{
-			if (getName() == HeroEnum::Konan ||
-				getName() == HeroEnum::Deidara)
+			if (getSourceName() == HeroEnum::Konan ||
+				getSourceName() == HeroEnum::Deidara)
 			{
 				unschedule(schedule_selector(CharacterBase::disableBuff));
 			}
@@ -3993,10 +3993,10 @@ void CharacterBase::walk(Vec2 direction)
 
 		if (_state == State::NATTACK &&
 			_isOnlySkillLocked &&
-			(getName() == HeroEnum::Suigetsu ||
-			 getName() == HeroEnum::Jugo ||
-			 getName() == HeroEnum::Hiruzen ||
-			 getName() == HeroEnum::Kisame))
+			(getSourceName() == HeroEnum::Suigetsu ||
+			 getSourceName() == HeroEnum::Jugo ||
+			 getSourceName() == HeroEnum::Hiruzen ||
+			 getSourceName() == HeroEnum::Kisame))
 		{
 			if (isNotPlayer())
 			{
@@ -4022,18 +4022,18 @@ void CharacterBase::walk(Vec2 direction)
 			}
 		}
 
-		if (getName() == HeroEnum::Itachi ||
-			getName() == HeroEnum::ImmortalSasuke ||
-			getName() == HeroEnum::Chiyo)
+		if (getSourceName() == HeroEnum::Itachi ||
+			getSourceName() == HeroEnum::ImmortalSasuke ||
+			getSourceName() == HeroEnum::Chiyo)
 		{
 			for (auto mo : _monsterArray)
 			{
-				if (mo->getName() == "ItachiSusano" ||
-					mo->getName() == "SasukeSusano")
+				if (mo->getSourceName() == "ItachiSusano" ||
+					mo->getSourceName() == "SasukeSusano")
 				{
 					mo->setFlipX(_isFlipped);
 				}
-				else if (mo->getName() == KugutsuEnum::Parents)
+				else if (mo->getSourceName() == KugutsuEnum::Parents)
 				{
 					if (mo->_state == State::IDLE)
 					{
@@ -4065,7 +4065,7 @@ bool CharacterBase::hurt()
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
 			if (getGroup() == hero->getGroup() &&
-				hero->getName() == HeroEnum::Chiyo &&
+				hero->getSourceName() == HeroEnum::Chiyo &&
 				hero->_state != State::DEAD &&
 				hero->_buffStartTime)
 			{
@@ -4076,11 +4076,11 @@ bool CharacterBase::hurt()
 				}
 			}
 		}
-		if (getName() == HeroEnum::Chiyo)
+		if (getSourceName() == HeroEnum::Chiyo)
 		{
 			for (auto mo : _monsterArray)
 			{
-				if (mo->getName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK && mo->_state != State::DEAD)
+				if (mo->getSourceName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK && mo->_state != State::DEAD)
 				{
 					Vec2 sp = mo->getPosition() - getPosition();
 					if (sp.x <= 48)
@@ -4133,7 +4133,7 @@ bool CharacterBase::hardHurt(int delayTime, bool isHurtAction, bool isCatch, boo
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
 			if (getGroup() == hero->getGroup() &&
-				hero->getName() == HeroEnum::Chiyo &&
+				hero->getSourceName() == HeroEnum::Chiyo &&
 				hero->_state != State::DEAD &&
 				hero->_buffStartTime)
 			{
@@ -4145,11 +4145,11 @@ bool CharacterBase::hardHurt(int delayTime, bool isHurtAction, bool isCatch, boo
 			}
 		}
 
-		if (getName() == HeroEnum::Chiyo)
+		if (getSourceName() == HeroEnum::Chiyo)
 		{
 			for (auto mo : _monsterArray)
 			{
-				if (mo->getName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK && mo->_state != State::DEAD)
+				if (mo->getSourceName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK && mo->_state != State::DEAD)
 				{
 					Vec2 sp = mo->getPosition() - getPosition();
 					if (sp.x <= 48)
@@ -4324,7 +4324,7 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill, bool isHorizo
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
 			if (getGroup() == hero->getGroup() &&
-				hero->getName() == HeroEnum::Chiyo &&
+				hero->getSourceName() == HeroEnum::Chiyo &&
 				hero->_state != State::DEAD &&
 				hero->_buffStartTime)
 			{
@@ -4336,11 +4336,11 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill, bool isHorizo
 			}
 		}
 
-		if (getName() == HeroEnum::Chiyo)
+		if (getSourceName() == HeroEnum::Chiyo)
 		{
 			for (auto mo : _monsterArray)
 			{
-				if (mo->getName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK && mo->_state != State::DEAD)
+				if (mo->getSourceName() == KugutsuEnum::Parents && !mo->_skillChangeBuffValue && mo->_state != State::SATTACK && mo->_state != State::DEAD)
 				{
 					Vec2 sp = mo->getPosition() - getPosition();
 					if (sp.x <= 48)
@@ -4419,7 +4419,7 @@ void CharacterBase::dead()
 		_isControlled = false;
 		if (_controller->isPlayer())
 		{
-			if (_controller->getName() == HeroEnum::Ino)
+			if (_controller->getSourceName() == HeroEnum::Ino)
 			{
 				_isAI = true;
 				_isControlled = false;
@@ -4450,7 +4450,7 @@ void CharacterBase::dead()
 		_controller = nullptr;
 	}
 
-	if (getName() == HeroEnum::Minato || getName() == HeroEnum::Nagato)
+	if (getSourceName() == HeroEnum::Minato || getSourceName() == HeroEnum::Nagato)
 	{
 		setActionResume2();
 	}
@@ -4478,8 +4478,8 @@ void CharacterBase::dead()
 		_buffStartTime = 0;
 		unschedule(schedule_selector(CharacterBase::dehealBuff));
 
-		if (getName() != HeroEnum::RockLee &&
-			getName() != HeroEnum::Lee)
+		if (getSourceName() != HeroEnum::RockLee &&
+			getSourceName() != HeroEnum::Lee)
 		{
 			removeBuffEffect("all");
 		}
@@ -4852,8 +4852,8 @@ CharacterBase::findTargetEnemyBy(const vector<T *> &list, bool isTowerDected)
 				findSome = true;
 				if (target->isHurtingTower)
 				{
-					if (target->getName() == HeroEnum::Choji ||
-						target->getName() == HeroEnum::Sakura)
+					if (target->getSourceName() == HeroEnum::Choji ||
+						target->getSourceName() == HeroEnum::Sakura)
 					{
 						_mainTarget = target;
 						return true;
@@ -5127,11 +5127,11 @@ void CharacterBase::changeSide(Vec2 sp)
 		_isFlipped = true;
 	}
 
-	if (getName() == HeroEnum::Itachi || getName() == HeroEnum::ImmortalSasuke)
+	if (getSourceName() == HeroEnum::Itachi || getSourceName() == HeroEnum::ImmortalSasuke)
 	{
 		for (auto mo : _monsterArray)
 		{
-			if (mo->getName() == "ItachiSusano" || getName() == "SasukeSusano")
+			if (mo->getSourceName() == "ItachiSusano" || getSourceName() == "SasukeSusano")
 				mo->_isFlipped = _isFlipped;
 			mo->setFlipX(_isFlipped);
 		}

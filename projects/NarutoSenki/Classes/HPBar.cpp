@@ -70,8 +70,8 @@ void HPBar::loseHP(float percent)
 		if (_delegate->isFlog())
 		{
 			if (_slayer->getSecMaster() &&
-				_slayer->getName() != SkillEnum::KageHand &&
-				_slayer->getName() != SkillEnum::KageHands)
+				_slayer->getSourceName() != SkillEnum::KageHand &&
+				_slayer->getSourceName() != SkillEnum::KageHands)
 			{
 				if (_slayer->getSecMaster()->getController())
 					currentSlayer = _slayer->getSecMaster()->getController();
@@ -95,8 +95,8 @@ void HPBar::loseHP(float percent)
 
 			if (currentSlayer->getLV() != 6)
 			{
-				if (currentSlayer->getName() == HeroEnum::Naruto ||
-					currentSlayer->getName() == HeroEnum::SageNaruto)
+				if (currentSlayer->getSourceName() == HeroEnum::Naruto ||
+					currentSlayer->getSourceName() == HeroEnum::SageNaruto)
 				{
 					currentSlayer->setEXP(currentSlayer->getEXP() + 12);
 					currentSlayer->changeHPbar();
@@ -141,9 +141,9 @@ void HPBar::loseHP(float percent)
 		else if (_delegate->isTower())
 		{
 			if (_slayer->getSecMaster() &&
-				_slayer->getName() != SkillEnum::KageHand &&
-				_slayer->getName() != SkillEnum::KageHands &&
-				_slayer->getName() != SummonEnum::SmallSlug)
+				_slayer->getSourceName() != SkillEnum::KageHand &&
+				_slayer->getSourceName() != SkillEnum::KageHands &&
+				_slayer->getSourceName() != SummonEnum::SmallSlug)
 			{
 				if (_slayer->getSecMaster()->getController())
 					currentSlayer = _slayer->getSecMaster()->getController();
@@ -171,8 +171,8 @@ void HPBar::loseHP(float percent)
 
 				if (currentSlayer->getLV() != 6)
 				{
-					if (currentSlayer->getName() == HeroEnum::Naruto ||
-						currentSlayer->getName() == HeroEnum::SageNaruto)
+					if (currentSlayer->getSourceName() == HeroEnum::Naruto ||
+						currentSlayer->getSourceName() == HeroEnum::SageNaruto)
 					{
 						currentSlayer->setEXP(currentSlayer->getEXP() + 625);
 						currentSlayer->changeHPbar();
@@ -272,7 +272,7 @@ void HPBar::loseHP(float percent)
 		}
 		else if (_delegate->isPlayerOrCom())
 		{
-			if (_delegate->getName() == HeroEnum::Kakuzu && getGameLayer()->_isOugis2Game)
+			if (_delegate->getSourceName() == HeroEnum::Kakuzu && getGameLayer()->_isOugis2Game)
 			{
 				bool reieveAble = false;
 				if (_delegate->getCKR2() >= 25000 && _delegate->hearts > 0)
@@ -341,10 +341,10 @@ void HPBar::loseHP(float percent)
 				currentSlayer = _delegate->getController();
 			}
 			else if (_slayer->getSecMaster() &&
-					 _slayer->getName() != SkillEnum::KageHand &&
-					 _slayer->getName() != SkillEnum::KageHands &&
-					 _slayer->getName() != SummonEnum::SmallSlug &&
-					 _slayer->getName() != SkillEnum::FakeItachi)
+					 _slayer->getSourceName() != SkillEnum::KageHand &&
+					 _slayer->getSourceName() != SkillEnum::KageHands &&
+					 _slayer->getSourceName() != SummonEnum::SmallSlug &&
+					 _slayer->getSourceName() != SkillEnum::FakeItachi)
 			{
 				if (_slayer->getSecMaster()->getController())
 					currentSlayer = _slayer->getSecMaster()->getController();
@@ -366,7 +366,7 @@ void HPBar::loseHP(float percent)
 					currentSlayer = _slayer;
 			}
 
-			if (currentSlayer->getName() == HeroEnum::Kakuzu)
+			if (currentSlayer->getSourceName() == HeroEnum::Kakuzu)
 			{
 				if (currentSlayer->hearts <= 4)
 				{
@@ -414,8 +414,8 @@ void HPBar::loseHP(float percent)
 
 				if (currentSlayer->getLV() != 6)
 				{
-					if (currentSlayer->getName() == HeroEnum::Naruto ||
-						currentSlayer->getName() == HeroEnum::SageNaruto)
+					if (currentSlayer->getSourceName() == HeroEnum::Naruto ||
+						currentSlayer->getSourceName() == HeroEnum::SageNaruto)
 					{
 						currentSlayer->setEXP(currentSlayer->getEXP() + 125);
 						currentSlayer->changeHPbar();

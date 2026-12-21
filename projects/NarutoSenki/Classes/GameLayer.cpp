@@ -972,7 +972,7 @@ void GameLayer::setOugis(CharacterBase *sender)
 
 		if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 		{
-			SimpleAudioEngine::sharedEngine()->playEffect(format("Audio/Ougis/{}_ougis.ogg", ougisChar->getName()).c_str());
+			SimpleAudioEngine::sharedEngine()->playEffect(format("Audio/Ougis/{}_ougis.ogg", ougisChar->getSourceName()).c_str());
 		}
 
 		_hudLayer->setOugis(ougisChar->getName(), ougisChar->getGroup());

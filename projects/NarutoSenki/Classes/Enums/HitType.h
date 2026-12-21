@@ -10,6 +10,7 @@ namespace HitType
 	mk_const(f_hit);
 	mk_const(f2_hit);
 	mk_const(f3_hit);
+	mk_const(f4_hit);
 	mk_const(c_hit);
 	mk_const(o_hit);
 	mk_const(o2_hit);

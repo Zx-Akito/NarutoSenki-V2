@@ -278,6 +278,7 @@ public:
 
 	void				idle();
 	void				walk(Vec2 direction);
+	void				faceDirection(float horizontalDirection);
 	void				attack(ABType type);
 	void				sAttack(ABType type);
 	void				nAttack();

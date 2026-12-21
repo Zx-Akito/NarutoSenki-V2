@@ -13,6 +13,7 @@ ActionButton::ActionButton()
 	_isMarkVisable = true;
 	_isLock = false;
 	_isColdChanged = false;
+	_isPressed = false;
 	clipper = nullptr;
 	_cost = nullptr;
 	_gearType = GearType::None;
@@ -46,6 +47,7 @@ void ActionButton::onEnter()
 
 void ActionButton::onExit()
 {
+	endPress();
 	Sprite::onExit();
 	Director::sharedDirector()->getTouchDispatcher()->removeDelegate(this);
 }
@@ -63,18 +65,58 @@ bool ActionButton::containsTouchLocation(Touch *touch)
 
 bool ActionButton::ccTouchBegan(Touch *touch, Event *event)
 {
-	if (!containsTouchLocation(touch) || _delegate->_isAllButtonLocked)
+	if (!containsTouchLocation(touch) || !_delegate || _delegate->_isAllButtonLocked)
 	{
 		return false;
 	}
+	_isPressed = true;
 	click();
+	if (_abType != NAttack && _abType != GearBtn)
+		scheduleOnce(schedule_selector(ActionButton::startLongPress), 0.35f);
 
 	return true;
 }
 
+void ActionButton::ccTouchMoved(Touch *touch, Event *event)
+{
+	if (_isPressed && !containsTouchLocation(touch))
+		endPress();
+}
+
 void ActionButton::ccTouchEnded(Touch *touch, Event *event)
 {
-	if (_abType == NAttack)
+	endPress();
+}
+
+void ActionButton::ccTouchCancelled(Touch *touch, Event *event)
+{
+	endPress();
+}
+
+void ActionButton::startLongPress(float dt)
+{
+	if (!_isPressed)
+		return;
+
+	click();
+	schedule(schedule_selector(ActionButton::repeatLongPress), 0.12f);
+}
+
+void ActionButton::repeatLongPress(float dt)
+{
+	if (_isPressed)
+		click();
+}
+
+void ActionButton::endPress()
+{
+	if (!_isPressed)
+		return;
+
+	_isPressed = false;
+	unschedule(schedule_selector(ActionButton::startLongPress));
+	unschedule(schedule_selector(ActionButton::repeatLongPress));
+	if (_abType == NAttack && _delegate)
 		_delegate->attackButtonRelease();
 }
 

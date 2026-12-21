@@ -12,6 +12,7 @@ public:
 	LoadLayer();
 
 	bool init();
+	void onEnterTransitionDidFinish() override;
 
 	int loadNum;
 
@@ -23,7 +24,7 @@ public:
 	bool _enableGear;
 
 	void preloadAudio();
-	void preloadIMG();
+	void preloadIMG(float dt);
 	void playBGM(float dt);
 	void onLoadFinish(float dt);
 

@@ -283,8 +283,14 @@ void CharacterBase::update(float dt)
 		_dehealBuffEffect->setPositionX(getContentSize().width / 2);
 	}
 
+	if (!_shadow && displayFrame())
+		setShadows();
+
 	if (_shadow)
 	{
+		if (displayFrame() && _shadow->displayFrame() != displayFrame())
+			_shadow->setDisplayFrame(displayFrame());
+		_shadow->setFlipX(_isFlipped);
 		_shadow->setPosition(Vec2(getPositionX(), _originY ? _originY : getPositionY()));
 	}
 
@@ -4010,15 +4016,7 @@ void CharacterBase::walk(Vec2 direction)
 		_state = State::WALK;
 
 		// NOTE: FIXED when direction.x is zero but still set to flipped
-		if (direction.x != 0)
-		{
-			_isFlipped = direction.x > 0 ? false : true;
-			setFlipX(_isFlipped);
-			if (_healBuffEffect)
-			{
-				_healBuffEffect->setFlipX(_isFlipped);
-			}
-		}
+		faceDirection(direction.x);
 
 		if (getSourceName() == HeroEnum::Itachi ||
 			getSourceName() == HeroEnum::ImmortalSasuke ||
@@ -4044,6 +4042,17 @@ void CharacterBase::walk(Vec2 direction)
 
 		_velocity = Vec2(direction.x * _walkSpeed * kSpeedBase, direction.y * _walkSpeed * kSpeedBase);
 	}
+}
+
+void CharacterBase::faceDirection(float horizontalDirection)
+{
+	if (horizontalDirection == 0)
+		return;
+
+	_isFlipped = horizontalDirection < 0;
+	setFlipX(_isFlipped);
+	if (_healBuffEffect)
+		_healBuffEffect->setFlipX(_isFlipped);
 }
 
 bool CharacterBase::hurt()

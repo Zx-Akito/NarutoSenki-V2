@@ -286,7 +286,7 @@ public:
 	void				jump() {}; // No reference
 	void				knockDown();
 	virtual void		dead();
-	void				floatUP(float floatHeight, bool isCancelSkill);
+	void				floatUP(float floatHeight, bool isCancelSkill, bool isHorizontalKnockback = true);
 	void				airHurt();
 
 	virtual void		doAI();

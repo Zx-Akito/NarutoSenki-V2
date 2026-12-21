@@ -63,8 +63,15 @@ bool LoadLayer::init()
 	return true;
 }
 
-void LoadLayer::preloadIMG()
+void LoadLayer::onEnterTransitionDidFinish()
 {
+	Layer::onEnterTransitionDidFinish();
+	scheduleOnce(schedule_selector(LoadLayer::preloadIMG), 0.0f);
+}
+
+void LoadLayer::preloadIMG(float dt)
+{
+	(void)dt;
 	auto herosDataVector = getGameModeHandler()->getHerosArray();
 	int count = herosDataVector.size();
 	if (count == 2) // 1v1
@@ -398,7 +405,6 @@ void LoadLayer::preloadAudio()
 	bgSprite->setPosition(Vec2(0, 0));
 	addChild(bgSprite, -5);
 
-	preloadIMG();
 }
 
 void LoadLayer::onLoadFinish(float dt)

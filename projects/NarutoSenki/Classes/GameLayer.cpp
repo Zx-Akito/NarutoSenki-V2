@@ -576,9 +576,6 @@ void GameLayer::initEffects()
 	damageEffectBatch = SpriteBatchNode::create("Effects/DamageEffect.png");
 	addChild(damageEffectBatch, kDamageEffectOrder);
 
-	addSprites("Effects/Shadows.plist");
-	shadowBatch = SpriteBatchNode::create("Effects/Shadows.png");
-	addChild(shadowBatch, kShadowOrder);
 }
 
 void GameLayer::updateGameTime(float dt)
@@ -744,8 +741,10 @@ void GameLayer::JoyStickUpdate(Vec2 direction)
 {
 	if (!ougisChar)
 	{
-		// CCLOG("x:%f,y:%f",direction.x,direction.y);
-		currentPlayer->walk(direction);
+		if (!_isAttackButtonRelease && currentPlayer->getState() == State::NATTACK)
+			currentPlayer->faceDirection(direction.x);
+		else
+			currentPlayer->walk(direction);
 	}
 }
 

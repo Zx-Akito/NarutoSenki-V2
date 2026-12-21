@@ -338,13 +338,17 @@ public:
 
 	void setShadows()
 	{
-		if (!_shadow)
-		{
-			_shadow = Sprite::createWithSpriteFrameName("shadows");
-			_shadow->setAnchorPoint(Vec2(0.5, 0.5));
-			_shadow->setPosition(getPosition());
-			getGameLayer()->shadowBatch->addChild(_shadow);
-		}
+		if (_shadow || !displayFrame())
+			return;
+
+		_shadow = Sprite::createWithSpriteFrame(displayFrame());
+		_shadow->setAnchorPoint(Vec2(0.5f, 0));
+		_shadow->setColor(Color3B(0, 0, 0));
+		_shadow->setOpacity(96);
+		_shadow->setScaleY(0.16f);
+		_shadow->setFlipX(_isFlipped);
+		_shadow->setPosition(getPosition());
+		getGameLayer()->addChild(_shadow, kShadowOrder);
 	}
 
 	void setHPbar()

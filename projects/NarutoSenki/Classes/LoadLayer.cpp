@@ -372,9 +372,13 @@ void LoadLayer::setLoadingAnimation(const char *player, int index)
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));
+	addChild(loadingAvator);
 
 	// FIXME: Use the other way get animation frame count
 	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
+	if (frameCount <= 1)
+		return;
+
 	Vector<SpriteFrame *> animeFrames(frameCount);
 	for (int i = 1; i < frameCount; i++)
 	{
@@ -386,7 +390,6 @@ void LoadLayer::setLoadingAnimation(const char *player, int index)
 	auto tempAction = Animate::create(tempAnimation);
 	auto animAction = RepeatForever::create(tempAction);
 
-	addChild(loadingAvator);
 	loadingAvator->runAction(animAction);
 }
 

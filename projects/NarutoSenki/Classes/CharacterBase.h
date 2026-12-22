@@ -38,8 +38,11 @@ public:
 	virtual void		setHPbar();
 	virtual void		changeHPbar();
 	virtual void		setShadows();
+	// Keep the displayed custom name separate from the source form used by gameplay.
+	const string		&getSourceName() const { return _sourceName.empty() ? _name : _sourceName; }
 
 	PPROP(string, _name, Name);
+	string				_sourceName;
 	PPROP(Role, _role, Role);
 	PPROP(Group, _group, Group);
 	VPROP(int, _charId, CharId);
@@ -275,6 +278,7 @@ public:
 
 	void				idle();
 	void				walk(Vec2 direction);
+	void				faceDirection(float horizontalDirection);
 	void				attack(ABType type);
 	void				sAttack(ABType type);
 	void				nAttack();
@@ -286,7 +290,7 @@ public:
 	void				jump() {}; // No reference
 	void				knockDown();
 	virtual void		dead();
-	void				floatUP(float floatHeight, bool isCancelSkill);
+	void				floatUP(float floatHeight, bool isCancelSkill, bool isHorizontalKnockback = true);
 	void				airHurt();
 
 	virtual void		doAI();

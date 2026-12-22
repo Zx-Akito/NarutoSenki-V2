@@ -52,6 +52,7 @@ public:
     virtual std::string getWritablePath();
     virtual bool isFileExist(const std::string& strFilePath);
     virtual bool isAbsolutePath(const std::string& strPath);
+    virtual std::vector<std::string> listFiles(const std::string& dirPath);
     
     /** This function is android specific. It is used for CCTextureCache::addImageAsync(). 
      Don't use it in your codes.

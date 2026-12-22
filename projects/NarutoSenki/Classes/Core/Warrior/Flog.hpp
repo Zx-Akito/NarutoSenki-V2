@@ -32,7 +32,7 @@ public:
 		setGroup(group);
 
 		CCArray *animationArray = CCArray::create();
-		auto filePath = format("Unit/Flog/{}.xml", name);
+		auto filePath = AppFormat::format("Unit/Flog/{}.xml", name);
 		KTools::readXMLToArray(filePath, animationArray);
 
 		CCArray *tmpAction = (CCArray *)(animationArray->objectAtIndex(0));

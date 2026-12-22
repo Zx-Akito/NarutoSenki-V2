@@ -1,0 +1,145 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish the APK to GitHub Releases"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Android Debug APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools and NDK
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-32" \
+            "build-tools;32.0.0" \
+            "ndk;21.4.7075529"
+          yes | sdkmanager --licenses
+
+      - name: Locate Android Gradle project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidates=(
+            "projects/NarutoSenki/proj.android-studio"
+            "projects/NarutoSenki/proj.android"
+          )
+          project=""
+          for dir in "${candidates[@]}"; do
+            if [[ -f "$dir/gradlew" ]]; then
+              project="$dir"
+              break
+            fi
+          done
+
+          if [[ -z "$project" ]]; then
+            echo "::error::Gradle wrapper not found in the documented Android project locations."
+            echo "Checked: ${candidates[*]}"
+            echo "Confirm the Android project path and that gradlew is committed."
+            exit 1
+          fi
+
+          echo "dir=$project" >> "$GITHUB_OUTPUT"
+          echo "Android project: $project"
+          ls -la "$project"
+
+      - name: Build Debug APK
+        working-directory: ${{ steps.project.outputs.dir }}
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_HOME }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Collect APK files
+        if: success()
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/apk"
+          find "${{ steps.project.outputs.dir }}" -type f -name "*.apk" \
+            -path "*/build/outputs/apk/*" -print -exec cp {} "$RUNNER_TEMP/apk/" \;
+
+          if ! compgen -G "$RUNNER_TEMP/apk/*.apk" > /dev/null; then
+            echo "::error::Build completed but no APK was found under build/outputs/apk."
+            exit 1
+          fi
+
+          ls -lh "$RUNNER_TEMP/apk"
+          echo "path=$RUNNER_TEMP/apk/*.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NarutoSenki-debug-apk
+          path: ${{ runner.temp }}/apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Naruto Senki build ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('#{0}', github.run_number) }}
+          generate_release_notes: true
+          files: ${{ runner.temp }}/apk/*.apk
+
+      - name: Print build diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          echo "---- Java ----"
+          java -version || true
+          echo "---- Android SDK ----"
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          echo "ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-unset}"
+          echo "---- Gradle project files ----"
+          find projects/NarutoSenki -maxdepth 4 \
+            \( -name gradlew -o -name gradle-wrapper.properties -o -name build.gradle -o -name settings.gradle \) \
+            -print 2>/dev/null | head -200 || true

@@ -3,6 +3,7 @@
 #include "script_support/CCScriptSupport.h"
 
 #include "Systems/Initializer.hpp"
+#include "Utils/ModCustomXml.hpp"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
 #include <CoreFoundation/CoreFoundation.h>
@@ -95,6 +96,9 @@ bool AppDelegate::applicationDidFinishLaunching()
 	CCLOG("---------------------------\n");
 
 #endif
+
+	// Custom asset names (#Assets / custom prefixes) fall back to source frames when a frame is missing.
+	CCSpriteFrameCache::setMissingFrameResolver(&ModCustomXml::assetResolver);
 
 	auto eglView = GLView::sharedOpenGLView();
 

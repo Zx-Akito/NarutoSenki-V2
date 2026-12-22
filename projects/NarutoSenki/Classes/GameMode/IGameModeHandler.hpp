@@ -3,6 +3,7 @@
 #include "GameLayer.h"
 #include "LoadLayer.h"
 #include "SelectLayer.h"
+#include "Utils/HeroPool.hpp"
 
 class IGameModeHandler;
 
@@ -248,18 +249,18 @@ protected:
 
 		// init com heros
 		vector<string> realHeroVector;
-		for (size_t i = 0; i < kHeroNum; i++)
+		for (size_t i = 0; i < HeroPool::size(); i++)
 		{
-			if (is_same(selectLayer->_playerSelect, kHeroList[i]))
+			if (is_same(selectLayer->_playerSelect, HeroPool::at(i)))
 				continue;
-			if (selectLayer->_com1Select && is_same(selectLayer->_com1Select, kHeroList[i]))
+			if (selectLayer->_com1Select && is_same(selectLayer->_com1Select, HeroPool::at(i)))
 				continue;
-			if (selectLayer->_com2Select && is_same(selectLayer->_com2Select, kHeroList[i]))
+			if (selectLayer->_com2Select && is_same(selectLayer->_com2Select, HeroPool::at(i)))
 				continue;
-			if (selectLayer->_com3Select && is_same(selectLayer->_com3Select, kHeroList[i]))
+			if (selectLayer->_com3Select && is_same(selectLayer->_com3Select, HeroPool::at(i)))
 				continue;
 
-			realHeroVector.push_back(kHeroList[i]);
+			realHeroVector.push_back(HeroPool::at(i));
 		}
 
 		string hero;
@@ -322,7 +323,7 @@ protected:
 	static inline const char *getRandomHero()
 	{
 		setRand();
-		return kHeroList[random(kHeroNum)];
+		return HeroPool::at(random(HeroPool::size()));
 	}
 
 	static inline const char *getRandomHeroExcept(const char *except)
@@ -330,14 +331,14 @@ protected:
 		if (except)
 		{
 			setRand();
-			int i = random(kHeroNum);
-			while (is_same(kHeroList[i], except))
-				i = random(kHeroNum);
-			return kHeroList[i];
+			int i = random(HeroPool::size());
+			while (is_same(HeroPool::at(i), except))
+				i = random(HeroPool::size());
+			return HeroPool::at(i);
 		}
 		else
 		{
-			return kHeroList[random(kHeroNum)];
+			return HeroPool::at(random(HeroPool::size()));
 		}
 	}
 
@@ -346,12 +347,12 @@ protected:
 		auto _begin = excepts.begin();
 		auto _end = excepts.end();
 		int idx;
-		for (size_t i = 0; i < kHeroNum * 2; i++) // Max loops is kHeroNum * 2
+		for (size_t i = 0; i < HeroPool::size() * 2; i++) // Max loops is HeroPool::size() * 2
 		{
 			setRand();
-			idx = random(kHeroNum);
-			if (std::find(_begin, _end, kHeroList[idx]) == _end)
-				return kHeroList[idx];
+			idx = random(HeroPool::size());
+			if (std::find(_begin, _end, HeroPool::at(idx)) == _end)
+				return HeroPool::at(idx);
 		}
 		return defaultChar;
 	}

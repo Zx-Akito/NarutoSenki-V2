@@ -73,22 +73,22 @@ void GameOver::listResult()
 	auto currPlayer = getGameLayer()->currentPlayer;
 	auto half = Sprite::createWithSpriteFrameName(format("{}_half.png", currPlayer->getName()).c_str());
 
-	if (currPlayer->getName() == HeroEnum::Konan ||
-		currPlayer->getName() == HeroEnum::Karin ||
-		currPlayer->getName() == HeroEnum::Suigetsu ||
-		currPlayer->getName() == HeroEnum::Hidan ||
-		currPlayer->getName() == HeroEnum::Tobirama ||
-		currPlayer->getName() == HeroEnum::Tsunade ||
-		currPlayer->getName() == HeroEnum::Kankuro ||
-		currPlayer->getName() == HeroEnum::SageJiraiya ||
-		currPlayer->getName() == HeroEnum::Minato ||
-		currPlayer->getName() == HeroEnum::Tobi ||
-		currPlayer->getName() == HeroEnum::Lee ||
-		currPlayer->getName() == HeroEnum::RockLee ||
-		currPlayer->getName() == HeroEnum::Hinata ||
-		currPlayer->getName() == HeroEnum::Asuma ||
-		currPlayer->getName() == HeroEnum::Chiyo ||
-		currPlayer->getName() == HeroEnum::Kisame)
+	if (currPlayer->getSourceName() == HeroEnum::Konan ||
+		currPlayer->getSourceName() == HeroEnum::Karin ||
+		currPlayer->getSourceName() == HeroEnum::Suigetsu ||
+		currPlayer->getSourceName() == HeroEnum::Hidan ||
+		currPlayer->getSourceName() == HeroEnum::Tobirama ||
+		currPlayer->getSourceName() == HeroEnum::Tsunade ||
+		currPlayer->getSourceName() == HeroEnum::Kankuro ||
+		currPlayer->getSourceName() == HeroEnum::SageJiraiya ||
+		currPlayer->getSourceName() == HeroEnum::Minato ||
+		currPlayer->getSourceName() == HeroEnum::Tobi ||
+		currPlayer->getSourceName() == HeroEnum::Lee ||
+		currPlayer->getSourceName() == HeroEnum::RockLee ||
+		currPlayer->getSourceName() == HeroEnum::Hinata ||
+		currPlayer->getSourceName() == HeroEnum::Asuma ||
+		currPlayer->getSourceName() == HeroEnum::Chiyo ||
+		currPlayer->getSourceName() == HeroEnum::Kisame)
 	{
 		half->setFlipX(true);
 	}
@@ -375,17 +375,17 @@ void GameOver::listResult()
 		if (Cheats < kMaxCheats)
 		{
 			resultChar = currPlayer->getName().c_str();
-			if (currPlayer->getName() == HeroEnum::SageNaruto)
+			if (currPlayer->getSourceName() == HeroEnum::SageNaruto)
 				resultChar = HeroEnum::Naruto;
-			else if (currPlayer->getName() == HeroEnum::RikudoNaruto)
+			else if (currPlayer->getSourceName() == HeroEnum::RikudoNaruto)
 				resultChar = HeroEnum::Naruto;
-			else if (currPlayer->getName() == HeroEnum::SageJiraiya)
+			else if (currPlayer->getSourceName() == HeroEnum::SageJiraiya)
 				resultChar = HeroEnum::Jiraiya;
-			else if (currPlayer->getName() == HeroEnum::ImmortalSasuke)
+			else if (currPlayer->getSourceName() == HeroEnum::ImmortalSasuke)
 				resultChar = HeroEnum::Sasuke;
-			else if (currPlayer->getName() == HeroEnum::RockLee)
+			else if (currPlayer->getSourceName() == HeroEnum::RockLee)
 				resultChar = HeroEnum::Lee;
-			else if (currPlayer->getName() == HeroEnum::Nagato)
+			else if (currPlayer->getSourceName() == HeroEnum::Nagato)
 				resultChar = HeroEnum::Pain;
 
 			if (_isWin)

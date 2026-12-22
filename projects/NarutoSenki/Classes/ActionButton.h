@@ -40,6 +40,7 @@ public:
 	CCLabelBMFont *lockLabel2;
 
 	bool _isMarkVisable;
+	bool _isPressed;
 
 	PROP(ABType, _abType, ABType);
 	GearType _gearType;
@@ -57,6 +58,9 @@ public:
 	PROP(HudLayer *, _delegate, Delegate);
 	void beganAnimation(bool isLock = false);
 	void updateCDLabel(float dt);
+	void startLongPress(float dt);
+	void repeatLongPress(float dt);
+	void endPress();
 
 	static ActionButton *create(const string &szImage);
 
@@ -64,7 +68,9 @@ protected:
 	void onEnter();
 	void onExit();
 	bool ccTouchBegan(Touch *touch, Event *event);
+	void ccTouchMoved(Touch *touch, Event *event);
 	void ccTouchEnded(Touch *touch, Event *event);
+	void ccTouchCancelled(Touch *touch, Event *event);
 
 	void createFreezeAnimation();
 	void clearClick();

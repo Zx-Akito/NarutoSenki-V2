@@ -1,13 +1,17 @@
 #include "Effect.h"
 #include "CharacterBase.h"
 #include "GameLayer.h"
+#include "Utils/ModCustomXml.hpp"
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
 
-bool Effect::init(const string &name, CharacterBase *attacker)
+bool Effect::init(const string &rawName, CharacterBase *attacker)
 {
 	RETURN_FALSE_IF(!Sprite::init());
+
+	// Custom skill effect -> source skill effect (lua/class/ModCustomXml.lua #SkillEffects)
+	const string name = ModCustomXml::skillEffect(rawName);
 
 	at = attacker;
 	if (!at)
@@ -20,7 +24,7 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 
 	// hit effects
 	static const std::unordered_set<string> kHitMinor = {"n_hit", "b_hit"};
-	static const std::unordered_set<string> kHitMajor = {"l_hit", "f_hit", "f2_hit", "c_hit", "o_hit", "o2_hit", "ob_hit", "ab_hit", "ac_hit", "ct_hit", "ts_hit", "s_hit"};
+	static const std::unordered_set<string> kHitMajor = {"l_hit", "f_hit", "f2_hit", "f3_hit", "f4_hit", "c_hit", "o_hit", "o2_hit", "ob_hit", "ab_hit", "ac_hit", "ct_hit", "ts_hit", "s_hit"};
 	static const std::unordered_set<string> kHitBlue = {"bl_hit", "bc_hit", "bf_hit", "sl_hit"};
 
 	if (kHitMinor.count(name) > 0)

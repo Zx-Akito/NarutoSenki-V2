@@ -144,6 +144,12 @@ public:
      */
     CCSpriteFrame* spriteFrameByName(const char *pszName);
 
+    /** Optional hook used when a frame name is not found.
+     The resolver may return another frame name (or NULL) that is looked up instead.
+     Used by the mod layer to map custom asset names to source asset names. */
+    typedef const char* (*MissingFrameResolver)(const char *pszName);
+    static void setMissingFrameResolver(MissingFrameResolver resolver);
+
 public:
     /** Returns the shared instance of the Sprite Frame cache 
      *  @js getInstance

@@ -2,6 +2,7 @@
 #include "Defines.h"
 #include "HudLayer.h"
 #include "LoadLayer.h"
+#include "Utils/ModCustomXml.hpp"
 
 Monster::Monster()
 {
@@ -33,7 +34,14 @@ void Monster::setID(const string &name, Role role, Group group)
 	setGroup(group);
 
 	CCArray *animationArray = CCArray::create();
+	// Custom mon: prefer its own xml, otherwise use the mapped source mon xml (lua/class/ModCustomXml.lua).
 	auto filePath = format("Unit/Mon/{}.xml", name);
+	if (!FileUtils::sharedFileUtils()->isFileExist(FileUtils::sharedFileUtils()->fullPathForFilename(filePath.c_str())))
+	{
+		const string source = ModCustomXml::resolveMon(name);
+		if (source != name)
+			filePath = format("Unit/Mon/{}.xml", source);
+	}
 	KTools::readXMLToArray(filePath, animationArray);
 
 	CCArray *tmpAction = (CCArray *)(animationArray->objectAtIndex(0));
@@ -87,11 +95,12 @@ void Monster::initAction()
 	setWalkAction(createAnimation(walkArray, 10, true, false));
 	setDeadAction(createAnimation(deadArray, 10, false, false));
 
-	if (getName() == SkillEnum::Kage ||
-		getName() == SkillEnum::KageHand ||
-		getName() == SkillEnum::FutonSRK ||
-		getName() == SkillEnum::FutonSRK2 ||
-		getName() == SkillEnum::Kubi)
+	const string sourceName = ModCustomXml::resolveMon(getName());
+	if (sourceName == SkillEnum::Kage ||
+		sourceName == SkillEnum::KageHand ||
+		sourceName == SkillEnum::FutonSRK ||
+		sourceName == SkillEnum::FutonSRK2 ||
+		sourceName == SkillEnum::Kubi)
 	{
 		setNAttackAction(createAnimation(nattackArray, 10, false, false));
 	}
@@ -160,8 +169,8 @@ void Monster::changeHPbar()
 
 void Monster::setAI(float dt)
 {
-	auto charName = getName();
-	if (charName == SkillEnum::Kage)
+	const string sourceName = ModCustomXml::resolveMon(getName());
+	if (sourceName == SkillEnum::Kage)
 	{
 		for (auto hero : getGameLayer()->_CharacterArray)
 		{
@@ -188,13 +197,13 @@ void Monster::setAI(float dt)
 		}
 		return;
 	}
-	else if (charName == SkillEnum::Mouse)
+	else if (sourceName == SkillEnum::Mouse)
 	{
 		if (notFindHero(0))
 			_mainTarget = nullptr;
 	}
-	else if (charName == SkillEnum::Spider ||
-			 charName == SkillEnum::ClayBird)
+	else if (sourceName == SkillEnum::Spider ||
+			 sourceName == SkillEnum::ClayBird)
 	{
 		if (notFindHero(0))
 		{
@@ -202,8 +211,8 @@ void Monster::setAI(float dt)
 				_mainTarget = nullptr;
 		}
 	}
-	else if (charName == SkillEnum::FutonSRK2 ||
-			 charName == SkillEnum::FutonSRK)
+	else if (sourceName == SkillEnum::FutonSRK2 ||
+			 sourceName == SkillEnum::FutonSRK)
 	{
 	}
 	else
@@ -222,8 +231,8 @@ void Monster::setAI(float dt)
 		Vec2 sp = Vec2(_mainTarget->getPositionX(), _mainTarget->_originY ? _mainTarget->_originY : _mainTarget->getPositionY()) -
 				  Vec2(getPositionX(), _originY ? _originY : getPositionY());
 
-		if (charName == SkillEnum::FutonSRK2 ||
-			charName == SkillEnum::FutonSRK)
+		if (sourceName == SkillEnum::FutonSRK2 ||
+			sourceName == SkillEnum::FutonSRK)
 		{
 			if (abs(sp.x) > 48 || abs(sp.y) > 32)
 			{
@@ -239,7 +248,7 @@ void Monster::setAI(float dt)
 				dealloc();
 			}
 		}
-		else if (charName == "Traps")
+		else if (sourceName == "Traps")
 		{
 			if (abs(sp.x) > 32 || abs(sp.y) > 32)
 			{
@@ -251,11 +260,11 @@ void Monster::setAI(float dt)
 		}
 		else if (abs(sp.x) > 32 || abs(sp.y) > 16)
 		{
-			if (charName != "Dogs" &&
-				charName != "Mine" &&
-				charName != "Traps" &&
-				charName != "Yominuma" &&
-				charName != "Tsukuyomi")
+			if (sourceName != "Dogs" &&
+				sourceName != "Mine" &&
+				sourceName != "Traps" &&
+				sourceName != "Yominuma" &&
+				sourceName != "Tsukuyomi")
 			{
 				moveDirection = sp.getNormalized();
 
@@ -264,7 +273,7 @@ void Monster::setAI(float dt)
 		}
 		else
 		{
-			if (charName == "Mine")
+			if (sourceName == "Mine")
 			{
 				if (_mainTarget->isPlayerOrCom())
 				{
@@ -277,7 +286,7 @@ void Monster::setAI(float dt)
 				changeSide(sp);
 				attack(NAttack);
 
-				if (charName != SummonEnum::SmallSlug)
+				if (sourceName != SummonEnum::SmallSlug)
 				{
 					unschedule(schedule_selector(CharacterBase::setAI));
 				}
@@ -286,9 +295,9 @@ void Monster::setAI(float dt)
 	}
 	else
 	{
-		if (charName == "Rocket" ||
-			charName == "Spider" ||
-			charName == "ClayBird")
+		if (sourceName == "Rocket" ||
+			sourceName == "Spider" ||
+			sourceName == "ClayBird")
 		{
 			stepOn();
 		}
@@ -305,14 +314,15 @@ void Monster::dealloc()
 	unschedule(schedule_selector(CharacterBase::setAI));
 	setState(State::DEAD);
 
-	if (getName() == SkillEnum::FutonSRK || getName() == SkillEnum::FutonSRK2)
+	const string sourceName = ModCustomXml::resolveMon(getName());
+	if (sourceName == SkillEnum::FutonSRK || sourceName == SkillEnum::FutonSRK2)
 	{
 		auto call = CallFunc::create(std::bind(&Monster::removeFromParent, this));
 		auto seq = newSequence(getDeadAction(), call);
 		runAction(seq);
 		return;
 	}
-	if (getName() == SkillEnum::HiraishinMark)
+	if (sourceName == SkillEnum::HiraishinMark)
 	{
 		_master->_isCanSkill1 = false;
 		_master->setActionResume();
@@ -331,7 +341,7 @@ void Monster::dealloc()
 		return;
 	}
 
-	if (getName() == SummonEnum::SmallSlug)
+	if (sourceName == SummonEnum::SmallSlug)
 	{
 		if (_secmaster)
 			_secmaster->removeMon(this);
@@ -342,7 +352,7 @@ void Monster::dealloc()
 			_master->removeMon(this);
 	}
 
-	if (getName() == SkillEnum::KageHand || getName() == SkillEnum::Kage)
+	if (sourceName == SkillEnum::KageHand || sourceName == SkillEnum::Kage)
 	{
 		auto call = CallFunc::create(std::bind(&Monster::setResume, this));
 		auto call2 = CallFunc::create(std::bind(&Monster::removeFromParent, this));
@@ -423,7 +433,7 @@ void Monster::setResume()
 	}
 	else
 	{
-		if (_master && _master->getName() == HeroEnum::Shikamaru)
+		if (_master && _master->getSourceName() == HeroEnum::Shikamaru)
 		{
 			_master->idle();
 		}

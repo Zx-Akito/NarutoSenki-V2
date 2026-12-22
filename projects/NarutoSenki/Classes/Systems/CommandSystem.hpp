@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/Hero.hpp"
 #include "Enums/Enums.hpp"
+#include "Utils/ModCustomXml.hpp"
 
 #include <unordered_map>
 
@@ -79,7 +80,7 @@ private:
 		   {
 			   Vector<SpriteFrame *> spriteFrames;
 
-			   if (thiz->getName() == HeroEnum::Tenten)
+			   if (thiz->getSourceName() == HeroEnum::Tenten)
 			   {
 				   int i = 1;
 				   while (i < 11)
@@ -112,30 +113,31 @@ private:
 		   });
 		on(Command::findTarget, [](CharacterBase *thiz)
 		   {
+			   const string sourceMonName = ModCustomXml::resolveMon(thiz->getName());
 			   if (thiz->notFindHero(0))
 			   {
 				   if (thiz->notFindFlog(0) ||
-					   thiz->getName() == HeroEnum::RikudoNaruto || thiz->getName() == HeroEnum::SageNaruto)
+					   thiz->getSourceName() == HeroEnum::RikudoNaruto || thiz->getSourceName() == HeroEnum::SageNaruto)
 					   thiz->_mainTarget = nullptr;
 			   }
 
 			   if (thiz->_mainTarget)
 			   {
-				   if (thiz->getName() == SkillEnum::Dogs ||
-					   thiz->getName() == SkillEnum::Yominuma ||
-					   thiz->getName() == SkillEnum::SandBall ||
-					   thiz->getName() == SkillEnum::Sabaku ||
-					   thiz->getName() == SkillEnum::Yataikuzu ||
-					   thiz->getName() == HeroEnum::Lee ||
-					   thiz->getName() == HeroEnum::RockLee)
+				   if (sourceMonName == SkillEnum::Dogs ||
+					   sourceMonName == SkillEnum::Yominuma ||
+					   sourceMonName == SkillEnum::SandBall ||
+					   sourceMonName == SkillEnum::Sabaku ||
+					   sourceMonName == SkillEnum::Yataikuzu ||
+					   thiz->getSourceName() == HeroEnum::Lee ||
+					   thiz->getSourceName() == HeroEnum::RockLee)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY : thiz->_mainTarget->getPositionY());
 				   }
-				   else if (thiz->getName() == SkillEnum::Tsukuyomi)
+				   else if (sourceMonName == SkillEnum::Tsukuyomi)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY : thiz->_mainTarget->getPositionY() + 2);
 				   }
-				   else if (thiz->getName() == SkillEnum::KageFeng)
+				   else if (sourceMonName == SkillEnum::KageFeng)
 				   {
 					   thiz->_markPoint = Vec2(thiz->_mainTarget->getPositionX(), thiz->_mainTarget->_originY ? thiz->_mainTarget->_originY - 6 : thiz->_mainTarget->getPositionY() - 6);
 				   }
@@ -200,7 +202,7 @@ private:
 				   }
 			   }
 
-			   if (thiz->getName() == HeroEnum::Sakura)
+			   if (thiz->getSourceName() == HeroEnum::Sakura)
 			   {
 				   float posY = thiz->getPositionY();
 				   if (!thiz->_originY)
@@ -232,7 +234,7 @@ private:
 			   thiz->setPosition(Vec2(tsPosX, tsPosY));
 			   CCNotificationCenter::sharedNotificationCenter()->postNotification("updateMap", thiz);
 
-			   if (thiz->getName() != SkillEnum::Yominuma)
+			   if (ModCustomXml::resolveMon(thiz->getName()) != SkillEnum::Yominuma)
 			   {
 				   getGameLayer()->reorderChild(thiz, -tsPosY);
 			   }
@@ -318,7 +320,7 @@ private:
 					   hero->_state == State::DEAD &&
 					   hero->rebornSprite &&
 					   hero->isPlayerOrCom() &&
-					   hero->getName() != HeroEnum::Kakuzu)
+					   hero->getSourceName() != HeroEnum::Kakuzu)
 				   {
 					   Vec2 sp = hero->getPosition() - thiz->getPosition();
 					   if (abs(sp.x) <= 48 && abs(sp.y) <= 48)

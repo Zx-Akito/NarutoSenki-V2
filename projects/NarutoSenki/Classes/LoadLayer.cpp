@@ -1,4 +1,5 @@
 #include "LoadLayer.h"
+#include "Utils/ModCustomXml.hpp"
 #include "GameMode/GameModeImpl.h"
 
 LoadLayer::LoadLayer()
@@ -62,8 +63,15 @@ bool LoadLayer::init()
 	return true;
 }
 
-void LoadLayer::preloadIMG()
+void LoadLayer::onEnterTransitionDidFinish()
 {
+	Layer::onEnterTransitionDidFinish();
+	scheduleOnce(schedule_selector(LoadLayer::preloadIMG), 0.0f);
+}
+
+void LoadLayer::preloadIMG(float dt)
+{
+	(void)dt;
 	auto herosDataVector = getGameModeHandler()->getHerosArray();
 	int count = herosDataVector.size();
 	if (count == 2) // 1v1
@@ -92,6 +100,14 @@ void LoadLayer::preloadIMG()
 		i++;
 	}
 
+	for (const auto &plist : ModCustomXml::monSpritePlists())
+	{
+		if (FileUtils::sharedFileUtils()->isFileExist(plist.c_str()))
+			addSprites(plist);
+		else
+			CCLOG("[ModCustomXml] monster sprite plist not found: %s", plist.c_str());
+	}
+
 	if (_isHardCoreMode)
 	{
 		addSprites(kGuardian_Han);
@@ -113,7 +129,7 @@ void LoadLayer::preloadIMG()
 
 	setRand();
 	int num = rand() % 3 + 1;
-	Sprite *tips = Sprite::createWithSpriteFrameName(format("tip{}.png", num).c_str());
+	Sprite *tips = Sprite::createWithSpriteFrameName(AppFormat::format("tip{}.png", num).c_str());
 	tips->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
 	addChild(tips);
 
@@ -128,20 +144,68 @@ void LoadLayer::preloadIMG()
 	scheduleOnce(schedule_selector(LoadLayer::onLoadFinish), 3.0f);
 }
 
-void LoadLayer::perloadCharIMG(const string &name)
+// Plist owner of a unit: the custom folder when it has its own plist, otherwise the mapped source unit.
+static string resolvePlistOwner(const string &name, const string &base)
+{
+	if (name == base)
+		return name;
+	for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
+	{
+		auto folder = string("Unit/") + dir + "/" + name;
+		for (const auto &file : FileUtils::sharedFileUtils()->listFiles(folder))
+		{
+			if (file.size() >= 6 && file.compare(file.size() - 6, 6, ".plist") == 0)
+				return name;
+		}
+	}
+	return base;
+}
+
+static vector<string> listUnitPlists(const string &name)
+{
+	vector<string> plists;
+	for (const char *dir : {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"})
+	{
+		auto folder = string("Unit/") + dir + "/" + name;
+		for (const auto &file : FileUtils::sharedFileUtils()->listFiles(folder))
+		{
+			if (file.size() >= 6 && file.compare(file.size() - 6, 6, ".plist") == 0)
+				plists.push_back(file);
+		}
+	}
+	std::sort(plists.begin(), plists.end());
+	plists.erase(std::unique(plists.begin(), plists.end()), plists.end());
+	return plists;
+}
+
+static void loadUnitPlists(const string &name)
+{
+	for (const auto &plist : listUnitPlists(name))
+		addSprites(plist);
+}
+
+static void unloadUnitPlists(const string &name)
+{
+	for (const auto &plist : listUnitPlists(name))
+		removeSprites(plist);
+}
+
+void LoadLayer::perloadCharIMG(const string &rawName)
 {
 	Texture2D::PVRImagesHavePremultipliedAlpha(true);
 
-	auto path = format("Unit/Ninja/{}/{}_Skill.plist", name, name);
-	if (FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
-		addSprites(path);
-	// else
-	// CCLOG("Not found file %s", path);
+	// Custom characters (lua/class/ModCustomXml.lua) reuse the source character's extra assets.
+	const string name = ModCustomXml::resolveUnit(rawName);
+	const string owner = resolvePlistOwner(rawName, name);
 
-	KTools::prepareFileOGG(name);
-
-	path = format("Unit/Ninja/{}/{}.plist", name, name);
-	addSprites(path);
+	KTools::prepareFileOGG(owner);
+	loadUnitPlists(owner);
+	if (owner != name)
+	{
+		// Custom plists are loaded, the source plists are still needed for shared frames.
+		loadUnitPlists(name);
+		KTools::prepareFileOGG(name);
+	}
 	// Add extra sprites
 	if (name == HeroEnum::Jiraiya)
 	{
@@ -217,8 +281,16 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	}
 
 	auto name = c->getName();
-	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
-	removeSprites(path);
+	unloadUnitPlists(name);
+	{
+		// Custom character mapped to a source character: also release the source plist.
+		const string base = ModCustomXml::resolveUnit(name);
+		if (base != name)
+		{
+			unloadUnitPlists(base);
+			name = base;
+		}
+	}
 
 	if (c->isPlayerOrCom())
 	{
@@ -296,13 +368,17 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
-	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
+	auto loadingAvator = Sprite::createWithSpriteFrameName(AppFormat::format("{}_Walk_01", player).c_str());
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));
+	addChild(loadingAvator);
 
 	// FIXME: Use the other way get animation frame count
 	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
+	if (frameCount <= 1)
+		return;
+
 	Vector<SpriteFrame *> animeFrames(frameCount);
 	for (int i = 1; i < frameCount; i++)
 	{
@@ -314,7 +390,6 @@ void LoadLayer::setLoadingAnimation(const char *player, int index)
 	auto tempAction = Animate::create(tempAnimation);
 	auto animAction = RepeatForever::create(tempAction);
 
-	addChild(loadingAvator);
 	loadingAvator->runAction(animAction);
 }
 
@@ -333,7 +408,6 @@ void LoadLayer::preloadAudio()
 	bgSprite->setPosition(Vec2(0, 0));
 	addChild(bgSprite, -5);
 
-	preloadIMG();
 }
 
 void LoadLayer::onLoadFinish(float dt)

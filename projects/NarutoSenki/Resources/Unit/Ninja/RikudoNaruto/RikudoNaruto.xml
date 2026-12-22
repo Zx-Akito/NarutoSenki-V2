@@ -172,7 +172,7 @@
 			<f>RikudoNaruto_Skill03_04</f>
 			<e type="setMove">8</e>
 			<e type="setCommand">findTarget</e>
-			<e type="setMon">FutonSRK2</e>
+			<e type="setMon">NarutoRikudouFudonSRK2</e>
 			<e type="setDelay">10</e>
 			<f>RikudoNaruto_NAttack_003</f>
 		</frame>

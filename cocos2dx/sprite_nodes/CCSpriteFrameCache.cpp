@@ -38,6 +38,7 @@ THE SOFTWARE.
 #include "cocoa/CCArray.h"
 #include "cocoa/CCDictionary.h"
 #include <vector>
+#include <string.h>
 
 using namespace std;
 
@@ -407,9 +408,26 @@ void CCSpriteFrameCache::removeSpriteFramesFromTexture(CCTexture2D *texture)
     m_pSpriteFrames->removeObjectsForKeys(keysToRemove);
 }
 
+static CCSpriteFrameCache::MissingFrameResolver s_missingFrameResolver = NULL;
+
+void CCSpriteFrameCache::setMissingFrameResolver(MissingFrameResolver resolver)
+{
+    s_missingFrameResolver = resolver;
+}
+
 CCSpriteFrame *CCSpriteFrameCache::spriteFrameByName(const char *pszName)
 {
     CCSpriteFrame *frame = (CCSpriteFrame *)m_pSpriteFrames->objectForKey(pszName);
+    if (!frame && s_missingFrameResolver)
+    {
+        const char *mapped = s_missingFrameResolver(pszName);
+        if (mapped && strcmp(mapped, pszName) != 0)
+        {
+            frame = (CCSpriteFrame *)m_pSpriteFrames->objectForKey(mapped);
+            if (frame)
+                return frame;
+        }
+    }
     if (!frame)
     {
         // try alias dictionary
